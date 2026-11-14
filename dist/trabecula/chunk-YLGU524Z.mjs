@@ -2376,6 +2376,10 @@ var FilterMenu = Comp(
         store.loadFiltered({ noCache: true, page: 1 });
       }
     };
+    const handleSearchClick = (onClose) => {
+      onClose();
+      handleSearch();
+    };
     const renderButton = (onOpen) => /* @__PURE__ */ jsxs12(View, { display: "inline-flex", position: "relative", flex: "none", children: [
       /* @__PURE__ */ jsx22(
         Button,
@@ -2392,13 +2396,13 @@ var FilterMenu = Comp(
       ),
       store.hasChanges && /* @__PURE__ */ jsx22(View, { className: css.badge })
     ] });
-    return /* @__PURE__ */ jsx22(MenuButton, __spreadProps(__spreadValues({ button: renderButton }, menuProps), { children: /* @__PURE__ */ jsxs12(View, __spreadProps(__spreadValues({ column: true, padding: { all: "0.5rem" }, spacing: "0.5rem", overflow: "auto" }, viewProps), { children: [
+    return /* @__PURE__ */ jsx22(MenuButton, __spreadProps(__spreadValues({ button: renderButton }, menuProps), { children: (onClose) => /* @__PURE__ */ jsxs12(View, __spreadProps(__spreadValues({ column: true, padding: { all: "0.5rem" }, spacing: "0.5rem", overflow: "auto" }, viewProps), { children: [
       /* @__PURE__ */ jsxs12(View, { row: true, spacing: "0.5rem", width: "100%", children: [
         /* @__PURE__ */ jsx22(
           Button,
           {
             icon: "Search",
-            onClick: handleSearch,
+            onClick: () => handleSearchClick(onClose),
             disabled: store.isLoading,
             color: store.hasChanges ? colors.custom.purple : colors.custom.blue
           }
@@ -7262,4 +7266,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-JD7M5RAJ.mjs.map
+//# sourceMappingURL=chunk-YLGU524Z.mjs.map

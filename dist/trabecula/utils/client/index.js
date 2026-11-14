@@ -7880,6 +7880,10 @@ var FilterMenu = Comp(
         store.loadFiltered({ noCache: true, page: 1 });
       }
     };
+    const handleSearchClick = (onClose) => {
+      onClose();
+      handleSearch();
+    };
     const renderButton = (onOpen) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(View, { display: "inline-flex", position: "relative", flex: "none", children: [
       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
         Button,
@@ -7896,13 +7900,13 @@ var FilterMenu = Comp(
       ),
       store.hasChanges && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(View, { className: css.badge })
     ] });
-    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(MenuButton, __spreadProps(__spreadValues({ button: renderButton }, menuProps), { children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(View, __spreadProps(__spreadValues({ column: true, padding: { all: "0.5rem" }, spacing: "0.5rem", overflow: "auto" }, viewProps), { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(MenuButton, __spreadProps(__spreadValues({ button: renderButton }, menuProps), { children: (onClose) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(View, __spreadProps(__spreadValues({ column: true, padding: { all: "0.5rem" }, spacing: "0.5rem", overflow: "auto" }, viewProps), { children: [
       /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(View, { row: true, spacing: "0.5rem", width: "100%", children: [
         /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
           Button,
           {
             icon: "Search",
-            onClick: handleSearch,
+            onClick: () => handleSearchClick(onClose),
             disabled: store.isLoading,
             color: store.hasChanges ? colors.custom.purple : colors.custom.blue
           }

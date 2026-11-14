@@ -86,6 +86,12 @@ export const FilterMenu = Comp(
       }
     };
 
+    /** Searching from the menu closes it, so the results show. */
+    const handleSearchClick = (onClose: () => void) => {
+      onClose();
+      handleSearch();
+    };
+
     // The icon's own margins widen the left side, which the extra right padding balances.
     const renderButton = (onOpen: (event: React.MouseEvent<HTMLButtonElement>) => void) => (
       <View display="inline-flex" position="relative" flex="none">
@@ -110,40 +116,42 @@ export const FilterMenu = Comp(
 
     return (
       <MenuButton button={renderButton} {...menuProps}>
-        <View column padding={{ all: "0.5rem" }} spacing="0.5rem" overflow="auto" {...viewProps}>
-          <View row spacing="0.5rem" width="100%">
-            <Button
-              icon="Search"
-              onClick={handleSearch}
-              disabled={store.isLoading}
-              color={store.hasChanges ? colors.custom.purple : colors.custom.blue}
-            />
+        {(onClose) => (
+          <View column padding={{ all: "0.5rem" }} spacing="0.5rem" overflow="auto" {...viewProps}>
+            <View row spacing="0.5rem" width="100%">
+              <Button
+                icon="Search"
+                onClick={() => handleSearchClick(onClose)}
+                disabled={store.isLoading}
+                color={store.hasChanges ? colors.custom.purple : colors.custom.blue}
+              />
 
-            <Button
-              icon="Refresh"
-              onClick={handleReset}
-              disabled={store.isLoading}
-              colorOnHover={colors.custom.red}
-            />
+              <Button
+                icon="Refresh"
+                onClick={handleReset}
+                disabled={store.isLoading}
+                colorOnHover={colors.custom.red}
+              />
 
-            <SortMenu
-              rows={sortOptions}
-              value={store.sortValue}
-              setValue={store.setSortValue}
-              width="9rem"
-            />
+              <SortMenu
+                rows={sortOptions}
+                value={store.sortValue}
+                setValue={store.setSortValue}
+                width="9rem"
+              />
 
-            {hasSavedSearchApi && (
-              <>
-                <Divider orientation="vertical" />
+              {hasSavedSearchApi && (
+                <>
+                  <Divider orientation="vertical" />
 
-                <SavedSearchMenu store={store} searchFn={searchFn} />
-              </>
-            )}
+                  <SavedSearchMenu store={store} searchFn={searchFn} />
+                </>
+              )}
+            </View>
+
+            {children}
           </View>
-
-          {children}
-        </View>
+        )}
       </MenuButton>
     );
   },
