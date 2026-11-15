@@ -25,7 +25,9 @@ export const createRpcServer = (router: RpcRouter) =>
   createServer(async (req, res) => {
     try {
       if (req.method !== "POST")
-        return sendJson(res, 405, { error: { message: `RPC requests use POST, not ${req.method}` } });
+        return sendJson(res, 405, {
+          error: { message: `RPC requests use POST, not ${req.method}` },
+        });
 
       const body = await readJsonBody(req);
       const url = new URL(req.url, "http://127.0.0.1");

@@ -35,7 +35,9 @@ var sendJson = (res, status, body) => {
 var createRpcServer = (router) => createServer((req, res) => __async(null, null, function* () {
   try {
     if (req.method !== "POST")
-      return sendJson(res, 405, { error: { message: `RPC requests use POST, not ${req.method}` } });
+      return sendJson(res, 405, {
+        error: { message: `RPC requests use POST, not ${req.method}` }
+      });
     const body = yield readJsonBody(req);
     const url = new URL(req.url, "http://127.0.0.1");
     if (url.searchParams.has("batch")) {
