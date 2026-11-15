@@ -148,7 +148,7 @@ interface MenuButtonProps extends Omit<IconButtonProps, "children"> {
     menuWidth?: CSS["width"];
     transformOrigin?: MenuProps["transformOrigin"];
 }
-declare const MenuButton: ({ anchorOrigin, bgColor, button, children, color, icon, keepMounted, menuClassName, menuWidth, transformOrigin, ...props }: MenuButtonProps) => react.JSX.Element;
+declare const MenuButton: react.ForwardRefExoticComponent<Omit<MenuButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 
 interface MultiActionButtonProps extends IconButtonProps {
 }

@@ -1,6 +1,6 @@
 import { MouseEvent, ReactNode, useState } from "react";
 import { Menu, MenuProps } from "@mui/material";
-import { IconName } from "trabecula/components";
+import { Comp, IconName } from "trabecula/components";
 import { IconButton, IconButtonProps } from "trabecula/components/buttons";
 import { colors, CSS, CssColor, makeClasses } from "trabecula/utils/client";
 
@@ -16,52 +16,57 @@ export interface MenuButtonProps extends Omit<IconButtonProps, "children"> {
   transformOrigin?: MenuProps["transformOrigin"];
 }
 
-export const MenuButton = ({
-  anchorOrigin = { horizontal: "right", vertical: "bottom" },
-  bgColor = colors.overlay,
-  button,
-  children,
-  color,
-  icon = "MoreVert",
-  keepMounted = true,
-  menuClassName,
-  menuWidth,
-  transformOrigin = { horizontal: "right", vertical: "top" },
-  ...props
-}: MenuButtonProps) => {
-  const { css, cx } = useClasses({ bgColor, menuWidth });
+export const MenuButton = Comp<MenuButtonProps, HTMLButtonElement>(
+  (
+    {
+      anchorOrigin = { horizontal: "right", vertical: "bottom" },
+      bgColor = colors.overlay,
+      button,
+      children,
+      color,
+      icon = "MoreVert",
+      keepMounted = true,
+      menuClassName,
+      menuWidth,
+      transformOrigin = { horizontal: "right", vertical: "top" },
+      ...props
+    }: MenuButtonProps,
+    ref,
+  ) => {
+    const { css, cx } = useClasses({ bgColor, menuWidth });
 
-  const [anchorEl, setAnchorEl] = useState(null);
+    const [anchorEl, setAnchorEl] = useState(null);
 
-  const handleClose = () => setAnchorEl(null);
+    const handleClose = () => setAnchorEl(null);
 
-  const handleOpen = (event: MouseEvent) => {
-    event.stopPropagation();
-    setAnchorEl(event.currentTarget);
-  };
+    const handleOpen = (event: MouseEvent) => {
+      event.stopPropagation();
+      setAnchorEl(event.currentTarget);
+    };
 
-  return (
-    <>
-      {button ? (
-        button(handleOpen)
-      ) : (
-        <IconButton name={icon} onClick={handleOpen} iconProps={{ color }} {...props} />
-      )}
+    return (
+      <>
+        {button ? (
+          button(handleOpen)
+        ) : (
+          <IconButton ref={ref} name={icon} onClick={handleOpen} iconProps={{ color }} {...props} />
+        )}
 
-      <Menu
-        anchorEl={anchorEl}
-        keepMounted={keepMounted}
-        open={Boolean(anchorEl)}
-        onClose={handleClose}
-        anchorOrigin={anchorOrigin}
-        transformOrigin={transformOrigin}
-        className={cx(css.menu, menuClassName)}
-      >
-        {typeof children === "function" ? children(handleClose) : children}
-      </Menu>
-    </>
-  );
-};
+        <Menu
+          anchorEl={anchorEl}
+          keepMounted={keepMounted}
+          open={Boolean(anchorEl)}
+          onClose={handleClose}
+          anchorOrigin={anchorOrigin}
+          transformOrigin={transformOrigin}
+          className={cx(css.menu, menuClassName)}
+        >
+          {typeof children === "function" ? children(handleClose) : children}
+        </Menu>
+      </>
+    );
+  },
+);
 
 interface ClassesProps extends Pick<MenuButtonProps, "bgColor" | "menuWidth"> {}
 

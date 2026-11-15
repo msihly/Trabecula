@@ -6435,54 +6435,56 @@ var IconPicker = Comp(
 var import_react6 = require("react");
 var import_material6 = require("@mui/material");
 var import_jsx_runtime9 = require("react/jsx-runtime");
-var MenuButton = (_a) => {
-  var _b = _a, {
-    anchorOrigin = { horizontal: "right", vertical: "bottom" },
-    bgColor = colors.overlay,
-    button,
-    children,
-    color,
-    icon = "MoreVert",
-    keepMounted = true,
-    menuClassName,
-    menuWidth,
-    transformOrigin = { horizontal: "right", vertical: "top" }
-  } = _b, props = __objRest(_b, [
-    "anchorOrigin",
-    "bgColor",
-    "button",
-    "children",
-    "color",
-    "icon",
-    "keepMounted",
-    "menuClassName",
-    "menuWidth",
-    "transformOrigin"
-  ]);
-  const { css, cx } = useClasses6({ bgColor, menuWidth });
-  const [anchorEl, setAnchorEl] = (0, import_react6.useState)(null);
-  const handleClose = () => setAnchorEl(null);
-  const handleOpen = (event) => {
-    event.stopPropagation();
-    setAnchorEl(event.currentTarget);
-  };
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-    button ? button(handleOpen) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, __spreadValues({ name: icon, onClick: handleOpen, iconProps: { color } }, props)),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-      import_material6.Menu,
-      {
-        anchorEl,
-        keepMounted,
-        open: Boolean(anchorEl),
-        onClose: handleClose,
-        anchorOrigin,
-        transformOrigin,
-        className: cx(css.menu, menuClassName),
-        children: typeof children === "function" ? children(handleClose) : children
-      }
-    )
-  ] });
-};
+var MenuButton = Comp(
+  (_a, ref) => {
+    var _b = _a, {
+      anchorOrigin = { horizontal: "right", vertical: "bottom" },
+      bgColor = colors.overlay,
+      button,
+      children,
+      color,
+      icon = "MoreVert",
+      keepMounted = true,
+      menuClassName,
+      menuWidth,
+      transformOrigin = { horizontal: "right", vertical: "top" }
+    } = _b, props = __objRest(_b, [
+      "anchorOrigin",
+      "bgColor",
+      "button",
+      "children",
+      "color",
+      "icon",
+      "keepMounted",
+      "menuClassName",
+      "menuWidth",
+      "transformOrigin"
+    ]);
+    const { css, cx } = useClasses6({ bgColor, menuWidth });
+    const [anchorEl, setAnchorEl] = (0, import_react6.useState)(null);
+    const handleClose = () => setAnchorEl(null);
+    const handleOpen = (event) => {
+      event.stopPropagation();
+      setAnchorEl(event.currentTarget);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+      button ? button(handleOpen) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, __spreadValues({ ref, name: icon, onClick: handleOpen, iconProps: { color } }, props)),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        import_material6.Menu,
+        {
+          anchorEl,
+          keepMounted,
+          open: Boolean(anchorEl),
+          onClose: handleClose,
+          anchorOrigin,
+          transformOrigin,
+          className: cx(css.menu, menuClassName),
+          children: typeof children === "function" ? children(handleClose) : children
+        }
+      )
+    ] });
+  }
+);
 var useClasses6 = makeClasses((props) => {
   var _a;
   return {

@@ -1129,54 +1129,56 @@ var IconPicker = Comp(
 import { useState as useState5 } from "react";
 import { Menu } from "@mui/material";
 import { Fragment, jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
-var MenuButton = (_a) => {
-  var _b = _a, {
-    anchorOrigin = { horizontal: "right", vertical: "bottom" },
-    bgColor = colors.overlay,
-    button,
-    children,
-    color,
-    icon = "MoreVert",
-    keepMounted = true,
-    menuClassName,
-    menuWidth,
-    transformOrigin = { horizontal: "right", vertical: "top" }
-  } = _b, props = __objRest(_b, [
-    "anchorOrigin",
-    "bgColor",
-    "button",
-    "children",
-    "color",
-    "icon",
-    "keepMounted",
-    "menuClassName",
-    "menuWidth",
-    "transformOrigin"
-  ]);
-  const { css, cx } = useClasses5({ bgColor, menuWidth });
-  const [anchorEl, setAnchorEl] = useState5(null);
-  const handleClose = () => setAnchorEl(null);
-  const handleOpen = (event) => {
-    event.stopPropagation();
-    setAnchorEl(event.currentTarget);
-  };
-  return /* @__PURE__ */ jsxs7(Fragment, { children: [
-    button ? button(handleOpen) : /* @__PURE__ */ jsx8(IconButton, __spreadValues({ name: icon, onClick: handleOpen, iconProps: { color } }, props)),
-    /* @__PURE__ */ jsx8(
-      Menu,
-      {
-        anchorEl,
-        keepMounted,
-        open: Boolean(anchorEl),
-        onClose: handleClose,
-        anchorOrigin,
-        transformOrigin,
-        className: cx(css.menu, menuClassName),
-        children: typeof children === "function" ? children(handleClose) : children
-      }
-    )
-  ] });
-};
+var MenuButton = Comp(
+  (_a, ref) => {
+    var _b = _a, {
+      anchorOrigin = { horizontal: "right", vertical: "bottom" },
+      bgColor = colors.overlay,
+      button,
+      children,
+      color,
+      icon = "MoreVert",
+      keepMounted = true,
+      menuClassName,
+      menuWidth,
+      transformOrigin = { horizontal: "right", vertical: "top" }
+    } = _b, props = __objRest(_b, [
+      "anchorOrigin",
+      "bgColor",
+      "button",
+      "children",
+      "color",
+      "icon",
+      "keepMounted",
+      "menuClassName",
+      "menuWidth",
+      "transformOrigin"
+    ]);
+    const { css, cx } = useClasses5({ bgColor, menuWidth });
+    const [anchorEl, setAnchorEl] = useState5(null);
+    const handleClose = () => setAnchorEl(null);
+    const handleOpen = (event) => {
+      event.stopPropagation();
+      setAnchorEl(event.currentTarget);
+    };
+    return /* @__PURE__ */ jsxs7(Fragment, { children: [
+      button ? button(handleOpen) : /* @__PURE__ */ jsx8(IconButton, __spreadValues({ ref, name: icon, onClick: handleOpen, iconProps: { color } }, props)),
+      /* @__PURE__ */ jsx8(
+        Menu,
+        {
+          anchorEl,
+          keepMounted,
+          open: Boolean(anchorEl),
+          onClose: handleClose,
+          anchorOrigin,
+          transformOrigin,
+          className: cx(css.menu, menuClassName),
+          children: typeof children === "function" ? children(handleClose) : children
+        }
+      )
+    ] });
+  }
+);
 var useClasses5 = makeClasses((props) => {
   var _a;
   return {
@@ -7266,4 +7268,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-YLGU524Z.mjs.map
+//# sourceMappingURL=chunk-XJUEVPCW.mjs.map
