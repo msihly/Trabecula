@@ -656,6 +656,8 @@ var releaseProcessTreeForRelaunch = () => {
 var import_fdir = require("fdir");
 var import_trash = __toESM(require("trash"));
 var import_md5_file = __toESM(require("md5-file"));
+var _a;
+var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 
 // trabecula/utils/server/logging.ts
 var import_fs = __toESM(require("fs"));
@@ -685,9 +687,9 @@ var stringify = (args) => {
   }
 };
 var fileLog = (args, options) => __async(null, null, function* () {
-  var _a, _b;
+  var _a2, _b;
   try {
-    if (!logsPath) return console[(_a = options == null ? void 0 : options.type) != null ? _a : "debug"]("[LOG]", args);
+    if (!logsPath) return console[(_a2 = options == null ? void 0 : options.type) != null ? _a2 : "debug"]("[LOG]", args);
     const timestamp = (0, import_dayjs.default)().format("YYYY-MM-DD HH:mm:ss");
     const logType = ((_b = options == null ? void 0 : options.type) != null ? _b : "debug").toUpperCase();
     const logContent = `[${timestamp}] [${logType}] ${stringify(args)}
@@ -750,7 +752,7 @@ var ManagedProcess = class {
   }
   handleMainRequest(_0, _1) {
     return __async(this, arguments, function* (child, { action, args, requestId }) {
-      var _a, _b;
+      var _a2, _b;
       const reply = (response) => {
         if (!child.connected) return;
         child.send(__spreadProps(__spreadValues({}, response), { requestId, type: "main-response" }), (error) => {
@@ -761,7 +763,7 @@ var ManagedProcess = class {
         });
       };
       try {
-        const handler = (_a = this.options.mainRequestHandlers) == null ? void 0 : _a[action];
+        const handler = (_a2 = this.options.mainRequestHandlers) == null ? void 0 : _a2[action];
         if (!handler) throw new Error(`Unknown main process request: ${action}`);
         reply({ data: yield handler(args) });
       } catch (error) {
@@ -770,8 +772,8 @@ var ManagedProcess = class {
     });
   }
   prepareStop() {
-    var _a;
-    (_a = this.rejectStartup) == null ? void 0 : _a.call(this, new Error(`${this.def.label} startup was stopped.`));
+    var _a2;
+    (_a2 = this.rejectStartup) == null ? void 0 : _a2.call(this, new Error(`${this.def.label} startup was stopped.`));
     this.rejectStartup = null;
     this.resolveStartup = null;
     this.startup = null;
@@ -785,11 +787,11 @@ var ManagedProcess = class {
     });
   }
   scheduleRestart() {
-    var _a;
+    var _a2;
     if (this.intentionalStop || this.restartTimer) return;
     if (this.restartCount >= MAX_RESTARTS) {
       this.setState("failed");
-      (_a = this.rejectStartup) == null ? void 0 : _a.call(this, new Error(`${this.def.label} failed after ${MAX_RESTARTS} restarts.`));
+      (_a2 = this.rejectStartup) == null ? void 0 : _a2.call(this, new Error(`${this.def.label} failed after ${MAX_RESTARTS} restarts.`));
       fileLog(`${this.def.label} hit max restarts (${MAX_RESTARTS}). Giving up.`, {
         type: "error"
       });
@@ -843,10 +845,10 @@ var ManagedProcess = class {
         }
       };
       const timeout = setInterval(() => {
-        var _a;
+        var _a2;
         if (message.type === "start") {
           fileLog(
-            `${this.def.label} is still starting: ${(_a = this.message) != null ? _a : "waiting for the service to report progress"}`
+            `${this.def.label} is still starting: ${(_a2 = this.message) != null ? _a2 : "waiting for the service to report progress"}`
           );
         } else {
           cleanup();
@@ -867,7 +869,7 @@ var ManagedProcess = class {
   }
   spawn() {
     return __async(this, null, function* () {
-      var _a, _b, _c, _d, _e;
+      var _a2, _b, _c, _d, _e;
       if (this.intentionalStop) throw new Error(`${this.def.label} is stopping.`);
       this.message = null;
       this.setState(this.restartCount ? "restarting" : "starting");
@@ -881,7 +883,7 @@ var ManagedProcess = class {
           LOGS_PATH: logsPath2,
           NODE_PATH: isPackaged ? import_path3.default.join(resourcesPath, "app.asar", "node_modules") : import_path3.default.resolve("node_modules"),
           RESOURCES_PATH: resourcesPath
-        }), (_b = (_a = this.def).getEnv) == null ? void 0 : _b.call(_a)),
+        }), (_b = (_a2 = this.def).getEnv) == null ? void 0 : _b.call(_a2)),
         stdio: ["ignore", "pipe", "pipe", "ipc"],
         windowsHide: true
       };
@@ -898,14 +900,14 @@ var ManagedProcess = class {
         if (!child.pid) this.handleExit(child, 1);
       });
       child.on("message", (message2) => {
-        var _a2, _b2;
+        var _a3, _b2;
         if ((message2 == null ? void 0 : message2.type) === "main-request") this.handleMainRequest(child, message2);
         else if (this.proc === child) {
           if ((message2 == null ? void 0 : message2.type) === "startup-progress" && !this.intentionalStop) {
             this.message = message2.message;
             this.onStatusChange();
           } else if ((message2 == null ? void 0 : message2.type) === "error" || (message2 == null ? void 0 : message2.type) === "shutdown-error") {
-            this.message = (_a2 = message2.error) == null ? void 0 : _a2.split(/\r?\n/)[0];
+            this.message = (_a3 = message2.error) == null ? void 0 : _a3.split(/\r?\n/)[0];
             if (message2.type === "shutdown-error") {
               this.setState("failed");
               (_b2 = this.rejectStartup) == null ? void 0 : _b2.call(this, new Error(message2.error));
@@ -1041,14 +1043,14 @@ var ServerManager = class {
   }
   start() {
     return __async(this, null, function* () {
-      var _a, _b;
+      var _a2, _b;
       const revision = ++this.lifecycleRevision;
       this.isStopping = false;
       for (const stage of this.stages) {
         const responses = yield Promise.all(stage.map((serverProcess) => serverProcess.start()));
         if (this.isStopping || revision !== this.lifecycleRevision)
           throw new Error("Startup cancelled by a later lifecycle request.");
-        this.uri = (_b = (_a = responses.find((response) => response.uri)) == null ? void 0 : _a.uri) != null ? _b : this.uri;
+        this.uri = (_b = (_a2 = responses.find((response) => response.uri)) == null ? void 0 : _a2.uri) != null ? _b : this.uri;
       }
       fileLog("All services started.");
     });
@@ -1115,8 +1117,8 @@ var registerMainProcess = ({
   );
   import_electron.ipcMain.handle("getConfigPath", () => configPath);
   import_electron.ipcMain.handle(SERVER_STATUS_IPC.get, () => {
-    var _a;
-    return (_a = servers == null ? void 0 : servers.getStatuses()) != null ? _a : [];
+    var _a2;
+    return (_a2 = servers == null ? void 0 : servers.getStatuses()) != null ? _a2 : [];
   });
   import_electron.app.on("before-quit", (event) => {
     if (shutdownComplete) return;

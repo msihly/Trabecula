@@ -12,8 +12,10 @@ import {
 import { promises as fs } from "fs";
 import path from "path";
 import { fdir } from "fdir";
-import trash from "trash";
+import trashModule from "trash";
 import { default as default2 } from "md5-file";
+var _a;
+var trash = (_a = trashModule.default) != null ? _a : trashModule;
 var checkFileExists = (path3) => __async(null, null, function* () {
   return !!(yield fs.stat(path3).catch(() => false));
 });
@@ -80,8 +82,8 @@ var removeEmptyFolder = (dir, removedFolders) => __async(null, null, function* (
   }
 });
 var removeEmptyFolders = (..._0) => __async(null, [..._0], function* (dirPath = ".", options = {}) {
-  var _a;
-  const excludedPaths = ((_a = options.excludedPaths) != null ? _a : []).map((excluded) => path.resolve(excluded));
+  var _a2;
+  const excludedPaths = ((_a2 = options.excludedPaths) != null ? _a2 : []).map((excluded) => path.resolve(excluded));
   const rootDir = path.resolve(dirPath);
   const dirPathsDeepToShallow = [
     ...new Set([rootDir, ...yield dirToFolderPaths(rootDir)].map((dir) => path.resolve(dir)))
@@ -143,9 +145,9 @@ var stringify = (args) => {
   }
 };
 var fileLog = (args, options) => __async(null, null, function* () {
-  var _a, _b;
+  var _a2, _b;
   try {
-    if (!logsPath) return console[(_a = options == null ? void 0 : options.type) != null ? _a : "debug"]("[LOG]", args);
+    if (!logsPath) return console[(_a2 = options == null ? void 0 : options.type) != null ? _a2 : "debug"]("[LOG]", args);
     const timestamp = dayjs().format("YYYY-MM-DD HH:mm:ss");
     const logType = ((_b = options == null ? void 0 : options.type) != null ? _b : "debug").toUpperCase();
     const logContent = `[${timestamp}] [${logType}] ${stringify(args)}
@@ -194,4 +196,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-C43CDQ55.mjs.map
+//# sourceMappingURL=chunk-KHRMWJJO.mjs.map

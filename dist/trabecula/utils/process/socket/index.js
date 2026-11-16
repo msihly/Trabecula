@@ -645,6 +645,8 @@ var PALETTE_LABS = [...PALETTE_NAMES.keys()].map((hex) => ({
 
 // trabecula/utils/server/files.ts
 var import_md5_file = __toESM(require("md5-file"));
+var _a;
+var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 
 // trabecula/utils/server/logging.ts
 var import_fs = __toESM(require("fs"));
@@ -674,9 +676,9 @@ var stringify = (args) => {
   }
 };
 var fileLog = (args, options) => __async(null, null, function* () {
-  var _a, _b;
+  var _a2, _b;
   try {
-    if (!logsPath) return console[(_a = options == null ? void 0 : options.type) != null ? _a : "debug"]("[LOG]", args);
+    if (!logsPath) return console[(_a2 = options == null ? void 0 : options.type) != null ? _a2 : "debug"]("[LOG]", args);
     const timestamp = (0, import_dayjs.default)().format("YYYY-MM-DD HH:mm:ss");
     const logType = ((_b = options == null ? void 0 : options.type) != null ? _b : "debug").toUpperCase();
     const logContent = `[${timestamp}] [${logType}] ${stringify(args)}
@@ -748,7 +750,7 @@ var registerProcessLifecycle = ({
     else request.resolve(message.data);
   });
   process.on("message", (message) => __async(null, null, function* () {
-    var _a;
+    var _a2;
     try {
       if ((message == null ? void 0 : message.type) === "stop") yield shutdownProcess();
       else if ((message == null ? void 0 : message.type) === "start") {
@@ -764,7 +766,7 @@ var registerProcessLifecycle = ({
     } catch (error) {
       console.error(`[${message == null ? void 0 : message.type}] Failed:`, error);
       reply({
-        error: (_a = error.stack) != null ? _a : error.message,
+        error: (_a2 = error.stack) != null ? _a2 : error.message,
         requestId: message == null ? void 0 : message.requestId,
         type: "error"
       });
@@ -782,8 +784,8 @@ var registerProcessLifecycle = ({
   process.on(
     "unhandledRejection",
     (error) => {
-      var _a;
-      return fileLog(["Unhandled rejection", (_a = error == null ? void 0 : error.stack) != null ? _a : String(error)], { type: "error" });
+      var _a2;
+      return fileLog(["Unhandled rejection", (_a2 = error == null ? void 0 : error.stack) != null ? _a2 : String(error)], { type: "error" });
     }
   );
   for (const signal of ["SIGINT", "SIGTERM"])

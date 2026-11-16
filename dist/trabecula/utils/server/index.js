@@ -271,11 +271,11 @@ var round = (num, decimals = 2) => {
 var import_es_toolkit = require("es-toolkit");
 var import_compat = require("es-toolkit/compat");
 var handleErrors = (fn) => __async(null, null, function* () {
-  var _a;
+  var _a2;
   try {
     return { data: yield fn(), success: true };
   } catch (err) {
-    const errorStr = (_a = err == null ? void 0 : err.message) != null ? _a : String(err);
+    const errorStr = (_a2 = err == null ? void 0 : err.message) != null ? _a2 : String(err);
     console.error(errorStr);
     return { error: errorStr, success: false };
   }
@@ -482,6 +482,8 @@ var PALETTE_LABS = [...PALETTE_NAMES.keys()].map((hex) => ({
 
 // trabecula/utils/server/files.ts
 var import_md5_file = __toESM(require("md5-file"));
+var _a;
+var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 var checkFileExists = (path3) => __async(null, null, function* () {
   return !!(yield import_fs.promises.stat(path3).catch(() => false));
 });
@@ -548,8 +550,8 @@ var removeEmptyFolder = (dir, removedFolders) => __async(null, null, function* (
   }
 });
 var removeEmptyFolders = (..._0) => __async(null, [..._0], function* (dirPath = ".", options = {}) {
-  var _a;
-  const excludedPaths = ((_a = options.excludedPaths) != null ? _a : []).map((excluded) => import_path.default.resolve(excluded));
+  var _a2;
+  const excludedPaths = ((_a2 = options.excludedPaths) != null ? _a2 : []).map((excluded) => import_path.default.resolve(excluded));
   const rootDir = import_path.default.resolve(dirPath);
   const dirPathsDeepToShallow = [
     ...new Set([rootDir, ...yield dirToFolderPaths(rootDir)].map((dir) => import_path.default.resolve(dir)))
@@ -579,7 +581,7 @@ var removeEmptyFolders = (..._0) => __async(null, [..._0], function* (dirPath = 
         emptyFolders.add(dir);
     }
     const rootDirsToEmpty = [...emptyFolders].filter((dir) => !emptyFolders.has(import_path.default.dirname(dir)));
-    yield Promise.all(rootDirsToEmpty.map((dir) => (0, import_trash.default)(dir)));
+    yield Promise.all(rootDirsToEmpty.map((dir) => trash(dir)));
   }
 });
 
@@ -611,9 +613,9 @@ var stringify = (args) => {
   }
 };
 var fileLog = (args, options) => __async(null, null, function* () {
-  var _a, _b;
+  var _a2, _b;
   try {
-    if (!logsPath) return console[(_a = options == null ? void 0 : options.type) != null ? _a : "debug"]("[LOG]", args);
+    if (!logsPath) return console[(_a2 = options == null ? void 0 : options.type) != null ? _a2 : "debug"]("[LOG]", args);
     const timestamp = (0, import_dayjs.default)().format("YYYY-MM-DD HH:mm:ss");
     const logType = ((_b = options == null ? void 0 : options.type) != null ? _b : "debug").toUpperCase();
     const logContent = `[${timestamp}] [${logType}] ${stringify(args)}

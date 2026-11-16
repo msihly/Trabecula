@@ -1,10 +1,18 @@
 import { Dirent, promises as fs } from "fs";
 import path from "path";
 import { fdir } from "fdir";
-import trash from "trash";
+import trashModule from "trash";
 import { handleErrors, sleep } from "trabecula/utils/common";
 
 export { default as md5File } from "md5-file";
+
+/**
+ * Bundlers that turn this module into CommonJS, such as esbuild for an app's server, load trash
+ * with `require`, which gives its module namespace, holding the function as `default`, in place of
+ * the function itself.
+ */
+const trash =
+  (trashModule as typeof trashModule & { default?: typeof trashModule }).default ?? trashModule;
 
 export const checkFileExists = async (path: string) => !!(await fs.stat(path).catch(() => false));
 

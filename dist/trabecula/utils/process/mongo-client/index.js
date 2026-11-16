@@ -451,6 +451,8 @@ var PALETTE_LABS = [...PALETTE_NAMES.keys()].map((hex) => ({
 
 // trabecula/utils/server/files.ts
 var import_md5_file = __toESM(require("md5-file"));
+var _a;
+var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 
 // trabecula/utils/server/logging.ts
 var import_fs = __toESM(require("fs"));
@@ -480,9 +482,9 @@ var stringify = (args) => {
   }
 };
 var fileLog = (args, options) => __async(null, null, function* () {
-  var _a, _b;
+  var _a2, _b;
   try {
-    if (!logsPath) return console[(_a = options == null ? void 0 : options.type) != null ? _a : "debug"]("[LOG]", args);
+    if (!logsPath) return console[(_a2 = options == null ? void 0 : options.type) != null ? _a2 : "debug"]("[LOG]", args);
     const timestamp = (0, import_dayjs.default)().format("YYYY-MM-DD HH:mm:ss");
     const logType = ((_b = options == null ? void 0 : options.type) != null ? _b : "debug").toUpperCase();
     const logContent = `[${timestamp}] [${logType}] ${stringify(args)}
