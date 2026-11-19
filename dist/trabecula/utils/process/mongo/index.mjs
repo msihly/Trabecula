@@ -1,7 +1,7 @@
 import {
   isServerStopping,
   registerProcessLifecycle
-} from "../../../chunk-K7XOBDY4.mjs";
+} from "../../../chunk-5I6EVYHH.mjs";
 import {
   fileLog
 } from "../../../chunk-KHRMWJJO.mjs";
@@ -72,7 +72,7 @@ var registerMongoProcess = (getOptions) => {
           if (isServerStopping()) return;
           if (Date.now() >= deadline)
             throw new Error(
-              `${replicaSet} did not become PRIMARY. Existing replication metadata was preserved; review the database startup log.`
+              `${replicaSet} did not become PRIMARY. Replication metadata was kept. Check the database startup log.`
             );
           yield sleep(1e3);
         }

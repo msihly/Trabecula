@@ -983,7 +983,11 @@ var ManagedProcess = class {
           );
         } else {
           cleanup();
-          reject(new Error(`${this.def.label} process response timed out; process retained.`));
+          reject(
+            new Error(
+              `${this.def.label} process response timed out. The process is still running.`
+            )
+          );
         }
       }, timeoutMs);
       child.on("error", handleError);
