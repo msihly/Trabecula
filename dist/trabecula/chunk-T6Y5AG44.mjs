@@ -6069,13 +6069,14 @@ var useClasses44 = makeClasses((props) => {
     },
     /**
      * The sides fill the chip, which clips the denominator's background to its rounded corners.
-     * Equal columns size both sides to the wider one, so a short numerator stays as wide as its
-     * denominator.
+     * Equal columns size both sides to the wider one, so a short numerator stays as wide as its denominator.
+     * The label grows to a chip given a fixed width, so the sides split that width instead of centering at their own.
      */
     fraction: {
       overflow: "hidden",
       "& > .MuiChip-label": {
         display: "grid",
+        flex: 1,
         gridTemplateColumns: "1fr 1fr",
         height: "100%",
         padding: 0
@@ -7268,4 +7269,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-XJUEVPCW.mjs.map
+//# sourceMappingURL=chunk-T6Y5AG44.mjs.map
