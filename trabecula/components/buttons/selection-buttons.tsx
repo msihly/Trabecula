@@ -30,6 +30,26 @@ export interface SelectionButtonProps<
 export type SelectionButtonsProps<StoreKey extends keyof SelectionStore = keyof SelectionStore> =
   Pick<SelectionButtonProps<StoreKey>, "itemLabel" | "store" | "toast">;
 
+export const deselectAll = ({
+  itemLabel,
+  store,
+  toast,
+}: SelectionButtonsProps<"selectedIds" | "toggleSelected">) => {
+  store.toggleSelected(store.selectedIds.map((id) => ({ id, isSelected: false })));
+  toast.info(`Deselected all ${itemLabel}`);
+};
+
+export const selectAllInQuery = async ({
+  itemLabel,
+  store,
+  toast,
+}: SelectionButtonsProps<"selectAllInQuery">) => {
+  const res = await store.selectAllInQuery();
+
+  if (!res.success) toast.error(res.error);
+  else if (res.data !== null) toast.info(`Selected ${res.data} ${itemLabel}`);
+};
+
 export const selectAllInView = ({
   itemLabel,
   store,
@@ -46,10 +66,7 @@ export const DeselectAllButton = Comp(
     toast,
     ...props
   }: SelectionButtonProps<"selectedIds" | "toggleSelected">) => {
-    const handleClick = () => {
-      store.toggleSelected(store.selectedIds.map((id) => ({ id, isSelected: false })));
-      toast.info(`Deselected all ${itemLabel}`);
-    };
+    const handleClick = () => deselectAll({ itemLabel, store, toast });
 
     return (
       <MultiActionButton
@@ -80,12 +97,7 @@ export const SelectAllButton = Comp(
 
 export const SelectAllInQueryButton = Comp(
   ({ itemLabel, store, toast, ...props }: SelectionButtonProps<"selectAllInQuery">) => {
-    const handleClick = async () => {
-      const res = await store.selectAllInQuery();
-
-      if (!res.success) toast.error(res.error);
-      else if (res.data !== null) toast.info(`Selected ${res.data} ${itemLabel}`);
-    };
+    const handleClick = () => selectAllInQuery({ itemLabel, store, toast });
 
     return (
       <MultiActionButton

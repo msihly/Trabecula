@@ -169,11 +169,13 @@ __export(components_exports, {
   compareDataGridValues: () => compareDataGridValues,
   createAutoCompleteOptions: () => createAutoCompleteOptions,
   dataGridCellClasses: () => dataGridCellClasses,
+  deselectAll: () => deselectAll,
   getDataGridCellLayout: () => getDataGridCellLayout,
   getDataGridColumnValue: () => getDataGridColumnValue,
   getDataGridValueText: () => getDataGridValueText,
   getTextTruncation: () => getTextTruncation,
   makeTheme: () => makeTheme,
+  selectAllInQuery: () => selectAllInQuery,
   selectAllInView: () => selectAllInView,
   useAccordionGroup: () => useAccordionGroup,
   useAccordionGroupSection: () => useAccordionGroupSection,
@@ -6510,6 +6512,23 @@ var MultiActionButton = (_a) => {
 
 // trabecula/components/buttons/selection-buttons.tsx
 var import_jsx_runtime11 = require("react/jsx-runtime");
+var deselectAll = ({
+  itemLabel,
+  store,
+  toast: toast2
+}) => {
+  store.toggleSelected(store.selectedIds.map((id) => ({ id, isSelected: false })));
+  toast2.info(`Deselected all ${itemLabel}`);
+};
+var selectAllInQuery = (_0) => __async(null, [_0], function* ({
+  itemLabel,
+  store,
+  toast: toast2
+}) {
+  const res = yield store.selectAllInQuery();
+  if (!res.success) toast2.error(res.error);
+  else if (res.data !== null) toast2.info(`Selected ${res.data} ${itemLabel}`);
+});
 var selectAllInView = ({
   itemLabel,
   store,
@@ -6529,10 +6548,7 @@ var DeselectAllButton = Comp(
       "store",
       "toast"
     ]);
-    const handleClick = () => {
-      store.toggleSelected(store.selectedIds.map((id) => ({ id, isSelected: false })));
-      toast2.info(`Deselected all ${itemLabel}`);
-    };
+    const handleClick = () => deselectAll({ itemLabel, store, toast: toast2 });
     return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
       MultiActionButton,
       __spreadProps(__spreadValues({
@@ -6563,11 +6579,7 @@ var SelectAllButton = Comp(
 var SelectAllInQueryButton = Comp(
   (_a) => {
     var _b = _a, { itemLabel, store, toast: toast2 } = _b, props = __objRest(_b, ["itemLabel", "store", "toast"]);
-    const handleClick = () => __async(null, null, function* () {
-      const res = yield store.selectAllInQuery();
-      if (!res.success) toast2.error(res.error);
-      else if (res.data !== null) toast2.info(`Selected ${res.data} ${itemLabel}`);
-    });
+    const handleClick = () => selectAllInQuery({ itemLabel, store, toast: toast2 });
     return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
       MultiActionButton,
       __spreadProps(__spreadValues({
@@ -12420,11 +12432,13 @@ var MuiProvider = ({
   compareDataGridValues,
   createAutoCompleteOptions,
   dataGridCellClasses,
+  deselectAll,
   getDataGridCellLayout,
   getDataGridColumnValue,
   getDataGridValueText,
   getTextTruncation,
   makeTheme,
+  selectAllInQuery,
   selectAllInView,
   useAccordionGroup,
   useAccordionGroupSection,
