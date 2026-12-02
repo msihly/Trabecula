@@ -89,4 +89,4 @@ export {
   getTranslationLanguage,
   makeTranslationPrompt
 };
-//# sourceMappingURL=chunk-MQTMRBUL.mjs.map
+//# sourceMappingURL=chunk-L5MSIXDT.mjs.map

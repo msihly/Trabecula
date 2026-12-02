@@ -1,6 +1,6 @@
 import {
   callRpc
-} from "../../../chunk-LPF6KYQQ.mjs";
+} from "../../../chunk-CB5XIYF3.mjs";
 import {
   __async,
   __forAwait

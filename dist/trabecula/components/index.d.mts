@@ -306,6 +306,8 @@ interface DropdownProps<T = string> extends Omit<InputProps, "header" | "label" 
     menuItemMinHeight?: CSS["minHeight"];
     menuItemPadding?: CSS["padding"];
     menuItemSelectedBgColor?: CssColor;
+    /** Called when the selected option is picked again, which leaves the value as it is. */
+    onReselect?: (value: T) => void;
     optionTextProps?: Partial<TextProps>;
     options: DropdownOption<T>[];
     paperBorder?: CSS["border"];
@@ -317,7 +319,7 @@ interface DropdownProps<T = string> extends Omit<InputProps, "header" | "label" 
     withClearButton?: boolean;
     withValueTest?: boolean;
 }
-declare function Dropdown<T = string>({ autoHighlight, autoSelect, borderColor, caretColor, caretSize, dense, disabled, freeSolo, header, headerProps, inputFontSize, inputFontWeight, inputHeight, inputLineHeight, inputOutlineWidth, inputPadding, inputRootAlignItems, inputRootHeight, inputRootMinHeight, inputRootPadding, itemBgColor, label, labelProps, labelTextProps, listboxBorder, listboxBorderRadius, menuItemBorder, menuItemMinHeight, menuItemPadding, menuItemSelectedBgColor, optionTextProps, options, paperBorder, paperBorderRadius, pillPosition, required, setValue, slotProps, textColor, value, withClearButton, withValueTest, ...props }: DropdownProps<T>): react.JSX.Element;
+declare function Dropdown<T = string>({ autoHighlight, autoSelect, borderColor, caretColor, caretSize, dense, disabled, freeSolo, header, headerProps, inputFontSize, inputFontWeight, inputHeight, inputLineHeight, inputOutlineWidth, inputPadding, inputRootAlignItems, inputRootHeight, inputRootMinHeight, inputRootPadding, itemBgColor, label, labelProps, labelTextProps, listboxBorder, listboxBorderRadius, menuItemBorder, menuItemMinHeight, menuItemPadding, menuItemSelectedBgColor, onReselect, optionTextProps, options, paperBorder, paperBorderRadius, pillPosition, required, setValue, slotProps, textColor, value, withClearButton, withValueTest, ...props }: DropdownProps<T>): react.JSX.Element;
 
 interface FilterHeaderProps {
     label: string;

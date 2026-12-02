@@ -60,6 +60,8 @@ export interface DropdownProps<T = string> extends Omit<
   menuItemMinHeight?: CSS["minHeight"];
   menuItemPadding?: CSS["padding"];
   menuItemSelectedBgColor?: CssColor;
+  /** Called when the selected option is picked again, which leaves the value as it is. */
+  onReselect?: (value: T) => void;
   optionTextProps?: Partial<TextProps>;
   options: DropdownOption<T>[];
   paperBorder?: CSS["border"];
@@ -103,6 +105,7 @@ export function Dropdown<T = string>({
   menuItemMinHeight,
   menuItemPadding,
   menuItemSelectedBgColor,
+  onReselect,
   optionTextProps,
   options,
   paperBorder,
@@ -127,6 +130,7 @@ export function Dropdown<T = string>({
   const [valueOption, setValueOption] = useState<DropdownOption<T> | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const isChangedRef = useRef(false);
   const isTypingRef = useRef(false);
 
   const { width: inputWidth } = useElementResize(containerRef);
@@ -199,6 +203,7 @@ export function Dropdown<T = string>({
   };
 
   const handleChange = (_: unknown, newValue: DropdownOption<T> | string | null) => {
+    isChangedRef.current = true;
     isTypingRef.current = false;
 
     if (typeof newValue === "string") {
@@ -238,12 +243,21 @@ export function Dropdown<T = string>({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => event.stopPropagation();
 
+  const handleOpen = () => {
+    isChangedRef.current = false;
+  };
+
+  // MUI calls onChange before closing on a pick, except when the picked option is the selected one, so a pick without a change is the selected option again.
   const handleClose = (_: unknown, reason: string) => {
-    if (reason !== "blur" && reason !== "escape") return;
+    if (reason === "selectOption") {
+      if (!isChangedRef.current && valueOption) onReselect?.(valueOption.value);
+    } else if (reason === "blur" || reason === "escape") {
+      isTypingRef.current = false;
 
-    isTypingRef.current = false;
+      if (!freeSolo) setInputValue(valueOption?.label ?? "");
+    }
 
-    if (!freeSolo) setInputValue(valueOption?.label ?? "");
+    isChangedRef.current = false;
   };
 
   const renderInput = (params: AutocompleteRenderInputParams) => (
@@ -316,6 +330,7 @@ export function Dropdown<T = string>({
         onClose={handleClose}
         onInputChange={handleInputChange}
         onKeyDown={handleKeyDown}
+        onOpen={handleOpen}
         options={options}
         popupIcon={<Icon name="ArrowDropDown" color={caretColor} size={caretSize} />}
         renderInput={renderInput}

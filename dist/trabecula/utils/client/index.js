@@ -7530,6 +7530,7 @@ function Dropdown(_a) {
     menuItemMinHeight,
     menuItemPadding,
     menuItemSelectedBgColor,
+    onReselect,
     optionTextProps,
     options,
     paperBorder,
@@ -7573,6 +7574,7 @@ function Dropdown(_a) {
     "menuItemMinHeight",
     "menuItemPadding",
     "menuItemSelectedBgColor",
+    "onReselect",
     "optionTextProps",
     "options",
     "paperBorder",
@@ -7594,6 +7596,7 @@ function Dropdown(_a) {
   );
   const [valueOption, setValueOption] = (0, import_react11.useState)(null);
   const containerRef = (0, import_react11.useRef)(null);
+  const isChangedRef = (0, import_react11.useRef)(false);
   const isTypingRef = (0, import_react11.useRef)(false);
   const { width: inputWidth } = useElementResize(containerRef);
   const { css, cx } = useClasses12({
@@ -7645,6 +7648,7 @@ function Dropdown(_a) {
   };
   const handleChange = (_, newValue) => {
     var _a3;
+    isChangedRef.current = true;
     isTypingRef.current = false;
     if (typeof newValue === "string") {
       setValue(newValue);
@@ -7675,11 +7679,18 @@ function Dropdown(_a) {
     setInputValue(inputValue);
   };
   const handleKeyDown = (event) => event.stopPropagation();
+  const handleOpen = () => {
+    isChangedRef.current = false;
+  };
   const handleClose = (_, reason) => {
     var _a3;
-    if (reason !== "blur" && reason !== "escape") return;
-    isTypingRef.current = false;
-    if (!freeSolo) setInputValue((_a3 = valueOption == null ? void 0 : valueOption.label) != null ? _a3 : "");
+    if (reason === "selectOption") {
+      if (!isChangedRef.current && valueOption) onReselect == null ? void 0 : onReselect(valueOption.value);
+    } else if (reason === "blur" || reason === "escape") {
+      isTypingRef.current = false;
+      if (!freeSolo) setInputValue((_a3 = valueOption == null ? void 0 : valueOption.label) != null ? _a3 : "");
+    }
+    isChangedRef.current = false;
   };
   const renderInput = (params) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
     Input,
@@ -7745,6 +7756,7 @@ function Dropdown(_a) {
           onClose: handleClose,
           onInputChange: handleInputChange,
           onKeyDown: handleKeyDown,
+          onOpen: handleOpen,
           options,
           popupIcon: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "ArrowDropDown", color: caretColor, size: caretSize }),
           renderInput,

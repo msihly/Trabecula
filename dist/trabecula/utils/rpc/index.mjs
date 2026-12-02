@@ -2,7 +2,7 @@ import {
   callRpc,
   createHttpRpcClient,
   createRpcClient
-} from "../../chunk-LPF6KYQQ.mjs";
+} from "../../chunk-CB5XIYF3.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {
   callRpc,

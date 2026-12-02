@@ -1,7 +1,7 @@
 import {
   TRANSLATION_MODEL,
   makeTranslationPrompt
-} from "../../../chunk-MQTMRBUL.mjs";
+} from "../../../chunk-L5MSIXDT.mjs";
 import {
   __async,
   __require
