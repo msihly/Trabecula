@@ -1,3 +1,6 @@
+/** The header carrying the instance's key, which an instance's HTTP RPC server requires on every request. */
+export const INSTANCE_KEY_HEADER = "x-instance-key";
+
 /** Called with its input, plus the transport's context when it has one, such as the calling tab. */
 export type RpcProcedure = (input?: any, context?: any) => unknown;
 

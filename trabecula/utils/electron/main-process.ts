@@ -1,6 +1,12 @@
-import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, NativeImage } from "electron";
 import path from "path";
 import { dayjs, SERVER_STATUS_IPC, ServerProcessStatus } from "trabecula/utils/common";
+import {
+  getInstanceAppId,
+  listOtherInstanceConfigs,
+  resolveInstance,
+} from "trabecula/utils/electron/instance";
+import { addBadgeToIcon, makeBadgeDot } from "trabecula/utils/electron/instance-badge";
 import {
   ownProcessTree,
   PROCESS_SHUTDOWN_TIMEOUT_MS,
@@ -9,10 +15,10 @@ import {
   ServerManagerOptions,
   ServerProcessMessage,
 } from "trabecula/utils/process";
-import { fileLog, setLogsPath } from "trabecula/utils/server";
+import { fileLog, readOrCreateInstanceKey, setLogsPath } from "trabecula/utils/server";
 
 export interface MainProcessOptions {
-  /** Names the app in the dialog shown when another instance holds the lock. */
+  /** Names the app in its lock dialog and instance titles. */
   appName: string;
   /** Port of the development server that unbundled runs load windows from. */
   devPort: number;
@@ -22,7 +28,7 @@ export interface MainProcessOptions {
   resourcesFolder: string;
 }
 
-/** Owns the app's process tree, single instance, paths and logs, and stops its servers on quit. */
+/** Owns the app's process tree, its instance's lock, paths, and logs, and stops its servers on quit. */
 export const registerMainProcess = ({
   appName,
   devPort,
@@ -46,38 +52,118 @@ export const registerMainProcess = ({
     ? `file://${path.resolve(rootDir, "..", isPackaged ? "" : "build", "index.html")}`
     : `http://localhost:${devPort}${!!process.env.HMR ? "/index.hmr.html" : ""}`;
 
-  const configPath = path.resolve(folderPath, "..", "config.json");
-  const logsDir = path.resolve(folderPath, "..", "logs", dayjs().format("YYYY-MM-DD"));
+  const appDir = path.resolve(folderPath, "..");
+  const instance = resolveInstance({ appDir, folderPath, isPackaged });
+  const instanceDir = instance.folder;
+  const instanceName = instance.name;
+  const instanceTitle = instanceName ? `${appName} · ${instanceName}` : appName;
+
+  // A launch refused before it has an instance logs beside the app.
+  const dataDir = instanceDir ?? appDir;
+  const configPath = path.resolve(dataDir, "config.json");
+  const logsDir = path.resolve(dataDir, "logs", dayjs().format("YYYY-MM-DD"));
   const logsPath = path.resolve(logsDir, `${dayjs().format("HH[h]mm[m]ss[s]")}.log`);
 
+  let badgeColor: string = null;
+  let badgeDot: NativeImage = null;
+  let instanceKey: string = null;
   let relaunchAfterShutdown = false;
   let servers: ServerManager = null;
   let shutdown: Promise<void> = null;
   let shutdownComplete = false;
 
-  if (!app.requestSingleInstanceLock()) {
-    console.error(
-      `${appName} is already running or still shutting down. This launch cannot start services.`,
-    );
-
-    dialog.showErrorBox(
-      `${appName} is already running`,
-      `Another ${appName} instance still holds the application lock. It may be waiting for active work to finish shutting down. This launch has not started any services.`,
-    );
-
+  /** Ends a launch that can't start services, saying why. */
+  const refuseLaunch = (title: string, message: string) => {
+    console.error(`${message} This launch cannot start services.`);
+    dialog.showErrorBox(title, message);
     app.exit(1);
+  };
+
+  app.setPath("appData", folderPath);
+
+  if (instance.error) refuseLaunch(`${appName} can't start`, instance.error);
+  else {
+    // Electron keys the lock on the user data folder, so each instance's lock is its own, spelled in lower case on Windows so every spelling of its folder shares it.
+    app.setPath(
+      "userData",
+      process.platform === "win32" ? instance.userDataPath.toLowerCase() : instance.userDataPath,
+    );
+
+    if (!app.requestSingleInstanceLock())
+      refuseLaunch(
+        `${instanceTitle} is already running`,
+        `Another ${instanceTitle} instance still holds the application lock. It may be waiting for active work to finish shutting down.`,
+      );
+    else {
+      try {
+        instanceKey = readOrCreateInstanceKey(instance.userDataPath);
+      } catch (error) {
+        refuseLaunch(`${instanceTitle} can't start`, `Its key couldn't be read: ${error.message}`);
+      }
+    }
   }
 
+  const appId = instanceDir ? getInstanceAppId(appName, instanceDir) : null;
+
+  // Each instance's windows group on the taskbar apart from other instances'.
+  if (appId) app.setAppUserModelId(appId);
+
   app.setAppLogsPath(logsDir);
-  app.setPath("appData", folderPath);
-  app.setPath("userData", path.resolve(folderPath, "userData"));
 
   const logsReady = setLogsPath(logsPath).catch((error) =>
     console.error("Failed to initialize file logging:", error),
   );
 
   ipcMain.handle("getConfigPath", () => configPath);
+  ipcMain.handle("getInstanceKey", () => instanceKey);
+  ipcMain.handle("getInstanceName", () => instanceName);
   ipcMain.handle(SERVER_STATUS_IPC.get, () => servers?.getStatuses() ?? []);
+
+  /** Shows the instance's badge on the window's taskbar button on Windows, which alone has overlay icons, or clears it without a badge. */
+  const applyInstanceBadge = (window: BrowserWindow) => {
+    if (process.platform === "win32" && !window.isDestroyed())
+      window.setOverlayIcon(badgeDot, badgeDot ? instanceTitle : "");
+  };
+
+  /** The command that started this launch, which a pinned taskbar group of the instance runs to start it again. */
+  const relaunchCommand = [process.execPath, ...process.argv.slice(1)]
+    .map((arg) => `"${arg}"`)
+    .join(" ");
+
+  // The instance's windows end their titles with its name, relaunch it from a pinned taskbar group, and show its badge whenever they're shown.
+  if (instanceName)
+    app.on("browser-window-created", (_, window) => {
+      const suffix = ` · ${instanceName}`;
+
+      window.on("page-title-updated", (event, title) => {
+        if (title.endsWith(suffix)) return;
+
+        event.preventDefault();
+        window.setTitle(`${title}${suffix}`);
+      });
+
+      if (process.platform === "win32")
+        window.setAppDetails({
+          appIconPath: process.execPath,
+          appId,
+          relaunchCommand,
+          relaunchDisplayName: instanceTitle,
+        });
+
+      window.on("show", () => applyInstanceBadge(window));
+      applyInstanceBadge(window);
+    });
+
+  /** Shows a dot of the color on the instance's taskbar buttons, or none for null or an invalid color. */
+  const setInstanceBadge = (color: string | null) => {
+    badgeDot = color ? makeBadgeDot(color, 16) : null;
+    badgeColor = badgeDot ? color : null;
+    BrowserWindow.getAllWindows().forEach(applyInstanceBadge);
+  };
+
+  /** The icon with the instance's badge, or the icon itself without one. */
+  const addInstanceBadge = (icon: NativeImage) =>
+    badgeColor ? addBadgeToIcon(icon, badgeColor) : icon;
 
   app.on("before-quit", (event) => {
     if (shutdownComplete) return;
@@ -144,11 +230,19 @@ export const registerMainProcess = ({
     mainRequestHandlers,
     stages,
   }: Pick<ServerManagerOptions, "mainRequestHandlers" | "stages">) => {
+    // A refused launch has no key, so it never starts services, even before Electron has exited.
+    if (!instanceKey) {
+      fileLog("This launch was refused, so its services don't start.", { type: "error" });
+      return null;
+    }
+
     servers = new ServerManager({
       base: isPackaged
         ? path.join(process.resourcesPath, "extraResources", resourcesFolder, "server")
         : mainDir,
       configPath,
+      instanceDir,
+      instanceKey,
       isPackaged,
       logsPath,
       mainRequestHandlers,
@@ -165,17 +259,29 @@ export const registerMainProcess = ({
   };
 
   return {
+    addInstanceBadge,
     baseUrl,
     configPath,
     folderPath,
     getServers: () => servers,
+    /** The instance's folder, holding its config and logs, its user data and key unless it runs standalone, and for a build, the app. */
+    instanceDir,
+    /** The key the instance's servers require of their clients. */
+    instanceKey,
+    /** The instance's name. */
+    instanceName,
+    /** The app's name followed by the instance's name. */
+    instanceTitle,
     isBundled,
     isPackaged,
     isShuttingDown: () => !!shutdown,
+    /** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
+    listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instanceName),
     logsPath,
     /** Settles once file logging is set up, or has failed and falls back to the console. */
     logsReady,
     relaunch,
+    setInstanceBadge,
     startServers,
   };
 };

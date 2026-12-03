@@ -1,5 +1,5 @@
-import { a as RpcProcedure, b as RpcRequest } from '../../rpc-router-C9wpjhK3.js';
-export { c as RpcResponse, R as RpcRouter, d as callRpc } from '../../rpc-router-C9wpjhK3.js';
+import { a as RpcProcedure, b as RpcRequest } from '../../rpc-router-D5bkwNgA.js';
+export { I as INSTANCE_KEY_HEADER, c as RpcResponse, R as RpcRouter, d as callRpc } from '../../rpc-router-D5bkwNgA.js';
 
 interface RpcCallOptions {
     signal?: AbortSignal;
@@ -23,12 +23,14 @@ interface HttpRpcClientOptions {
     batch?: {
         exclude?: string[];
     };
+    /** The instance's key, sent with every request when given, for a server that requires it. */
+    key?: string;
     url: string;
 }
 /** Makes a client whose nested calls, such as `client.a.b(input)`, send `{ input, path: "a.b" }`. */
 declare const createRpcClient: <Router>(send: RpcSend) => RpcClient<Router>;
-/** Makes a client that sends each call as `POST <url>/<path>`, with the input as the JSON body. */
-declare const createHttpRpcClient: <Router>({ batch, url }: HttpRpcClientOptions) => RpcClient<Router>;
+/** Makes a client that sends each call as `POST <url>/<path>`, with the input as the JSON body and the instance's key as a header. */
+declare const createHttpRpcClient: <Router>({ batch, key, url }: HttpRpcClientOptions) => RpcClient<Router>;
 
 export { RpcProcedure, RpcRequest, createHttpRpcClient, createRpcClient };
 export type { HttpRpcClientOptions, RpcCallOptions, RpcClient, RpcSend };

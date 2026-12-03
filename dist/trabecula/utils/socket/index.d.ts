@@ -3,6 +3,8 @@ import { Socket } from 'socket.io-client';
 
 type SocketListener = (...args: any[]) => void;
 interface SocketClientOptions {
+    /** The instance's key, sent when connecting, for a relay that requires it. */
+    getKey?: () => string;
     getPort: () => number;
     /** Records connection changes and failures, such as in the app's log file or console. */
     log: (message: string, type: "debug" | "error") => void;

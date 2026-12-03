@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { setMaxListeners } from "events";
 import { Server } from "http";
 import { ownProcessTree } from "trabecula/utils/process/process-job";
-import { fileLog, setLogsPath } from "trabecula/utils/server";
+import { fileLog, getInstanceKey, setLogsPath } from "trabecula/utils/server";
 
 /** Work a server process asks the main process to do, such as anything needing Electron. */
 export interface MainRequest {
@@ -113,6 +113,9 @@ export const registerProcessLifecycle = ({
 }) => {
   ownProcessTree();
   setMaxListeners(0, serverShutdownSignal);
+
+  // Read before the process starts any program, which then can't inherit the key.
+  getInstanceKey();
 
   let shutdown: Promise<void>;
   let startup: Promise<Pick<ServerProcessMessage, "uri"> | void>;

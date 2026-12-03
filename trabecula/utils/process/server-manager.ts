@@ -17,6 +17,10 @@ export interface ServerManagerOptions {
   /** Folder containing each process's built `<fileName>.js`. */
   base: string;
   configPath: string;
+  /** The instance's folder, which the processes read as `INSTANCE_DIR`. */
+  instanceDir?: string;
+  /** The key the processes can require of their clients, which they read as `INSTANCE_KEY`. */
+  instanceKey?: string;
   isPackaged: boolean;
   logsPath: string;
   mainRequestHandlers?: Record<string, (args: any) => unknown>;
@@ -222,7 +226,8 @@ class ManagedProcess {
     this.message = null;
     this.setState(this.restartCount ? "restarting" : "starting");
 
-    const { base, configPath, isPackaged, logsPath, resourcesPath } = this.options;
+    const { base, configPath, instanceDir, instanceKey, isPackaged, logsPath, resourcesPath } =
+      this.options;
 
     const options: ForkOptions & { windowsHide: boolean } = {
       // Isolate terminal signals while keeping descendants inside the owner's Windows job.
@@ -230,6 +235,8 @@ class ManagedProcess {
       env: {
         ...process.env,
         CONFIG_PATH: configPath,
+        INSTANCE_DIR: instanceDir ?? "",
+        INSTANCE_KEY: instanceKey ?? "",
         IS_PACKAGED: isPackaged ? "1" : "0",
         LOGS_PATH: logsPath,
         NODE_PATH: isPackaged

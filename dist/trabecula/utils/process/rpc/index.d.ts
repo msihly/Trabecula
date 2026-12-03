@@ -3,9 +3,9 @@ import { IncomingMessage, ServerResponse } from 'http';
 import { RpcRouter } from '../../rpc/index.js';
 
 /**
- * Serves a router's procedures as `POST /<path>`, with the input as the JSON body.
+ * Serves a router's procedures as `POST /<path>`, with the input as the JSON body. Given the instance's key, it serves only clients that send it.
  * `POST /?batch=1` takes an array of requests and answers once all of them settle, in order.
  */
-declare const createRpcServer: (router: RpcRouter) => http.Server<typeof IncomingMessage, typeof ServerResponse>;
+declare const createRpcServer: (router: RpcRouter, key?: string) => http.Server<typeof IncomingMessage, typeof ServerResponse>;
 
 export { createRpcServer };

@@ -666,6 +666,29 @@ var import_md5_file = __toESM(require("md5-file"));
 var _a;
 var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 
+// trabecula/utils/server/instances.ts
+var APP_FILES_FILE = "app-files.json";
+var INSTANCE_BUILD_FILE = "instance.json";
+var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCE_DATA_NAMES = [
+  APP_FILES_FILE,
+  "config.json",
+  INSTANCE_BUILD_FILE,
+  INSTANCE_KEY_FILE,
+  "logs",
+  "userData"
+].map((name) => name.toLowerCase());
+var INSTANCE_KEY_SLOT = /* @__PURE__ */ Symbol.for("trabecula.instanceKey");
+var getInstanceKey = () => {
+  var _a2;
+  const slots = globalThis;
+  if (slots[INSTANCE_KEY_SLOT] === void 0 && process.env.INSTANCE_KEY) {
+    slots[INSTANCE_KEY_SLOT] = process.env.INSTANCE_KEY;
+    delete process.env.INSTANCE_KEY;
+  }
+  return (_a2 = slots[INSTANCE_KEY_SLOT]) != null ? _a2 : null;
+};
+
 // trabecula/utils/server/logging.ts
 var import_fs = __toESM(require("fs"));
 var import_promises = __toESM(require("fs/promises"));
@@ -761,6 +784,7 @@ var registerProcessLifecycle = ({
 }) => {
   ownProcessTree();
   (0, import_events.setMaxListeners)(0, serverShutdownSignal);
+  getInstanceKey();
   let shutdown;
   let startup;
   const reply = (message) => {
@@ -1008,12 +1032,14 @@ var ManagedProcess = class {
       if (this.intentionalStop) throw new Error(`${this.def.label} is stopping.`);
       this.message = null;
       this.setState(this.restartCount ? "restarting" : "starting");
-      const { base, configPath, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
+      const { base, configPath, instanceDir, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
       const options = {
         // Isolate terminal signals while keeping descendants inside the owner's Windows job.
         detached: true,
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
           CONFIG_PATH: configPath,
+          INSTANCE_DIR: instanceDir != null ? instanceDir : "",
+          INSTANCE_KEY: instanceKey != null ? instanceKey : "",
           IS_PACKAGED: isPackaged ? "1" : "0",
           LOGS_PATH: logsPath2,
           NODE_PATH: isPackaged ? import_path3.default.join(resourcesPath, "app.asar", "node_modules") : import_path3.default.resolve("node_modules"),

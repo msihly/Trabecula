@@ -3,6 +3,8 @@ import { io, Socket } from "socket.io-client";
 type SocketListener = (...args: any[]) => void;
 
 export interface SocketClientOptions {
+  /** The instance's key, sent when connecting, for a relay that requires it. */
+  getKey?: () => string;
   getPort: () => number;
   /** Records connection changes and failures, such as in the app's log file or console. */
   log: (message: string, type: "debug" | "error") => void;
@@ -25,7 +27,12 @@ export class SocketClient<
     try {
       this.port = this.options.getPort();
       // In Node, polling runs through xmlhttprequest-ssl, which calls the deprecated `url.parse()`.
-      this.socket = io(`ws://127.0.0.1:${this.port}`, { transports: ["websocket"] });
+      const key = this.options.getKey?.();
+
+      this.socket = io(`ws://127.0.0.1:${this.port}`, {
+        ...(key ? { auth: { key } } : {}),
+        transports: ["websocket"],
+      });
 
       this.socket.on("connected", () =>
         this.options.log(

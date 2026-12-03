@@ -73,8 +73,8 @@ __export(electron_exports, {
 module.exports = __toCommonJS(electron_exports);
 
 // trabecula/utils/electron/main-process.ts
-var import_electron = require("electron");
-var import_path4 = __toESM(require("path"));
+var import_electron2 = require("electron");
+var import_path6 = __toESM(require("path"));
 
 // trabecula/utils/common/constants.ts
 var AUDIO_CODECS_COMMON = [
@@ -473,8 +473,309 @@ var SERVER_STATUS_IPC = {
   get: "getServerStatuses"
 };
 
-// trabecula/utils/process/process-job.ts
+// trabecula/utils/electron/instance.ts
+var import_fs4 = __toESM(require("fs"));
+var import_path3 = __toESM(require("path"));
+
+// trabecula/utils/server/files.ts
+var import_fs = require("fs");
+var import_fdir = require("fdir");
+var import_trash = __toESM(require("trash"));
+var import_md5_file = __toESM(require("md5-file"));
+var _a;
+var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
+var checkFileExists = (path7) => __async(null, null, function* () {
+  return !!(yield import_fs.promises.stat(path7).catch(() => false));
+});
+
+// trabecula/utils/server/instances.ts
+var import_fs2 = __toESM(require("fs"));
 var import_path = __toESM(require("path"));
+var import_crypto = require("crypto");
+var APP_FILES_FILE = "app-files.json";
+var INSTANCE_BUILD_FILE = "instance.json";
+var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCES_FILE = "instances.json";
+var INSTANCE_NAME_REGEX = /^[\w-]+$/;
+var INSTANCE_DATA_NAMES = [
+  APP_FILES_FILE,
+  "config.json",
+  INSTANCE_BUILD_FILE,
+  INSTANCE_KEY_FILE,
+  "logs",
+  "userData"
+].map((name) => name.toLowerCase());
+var getFolderKey = (folder) => {
+  const resolved = `${import_path.default.resolve(folder).replace(/[\\/]+$/, "")}${import_path.default.sep}`;
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+};
+var getIsOverlapping = (a, b) => {
+  const aKey = getFolderKey(a);
+  const bKey = getFolderKey(b);
+  return aKey.startsWith(bKey) || bKey.startsWith(aKey);
+};
+var hasInstance = (instances, name) => typeof name === "string" && Object.prototype.hasOwnProperty.call(instances, name);
+var getInstanceId = (folder) => (0, import_crypto.createHash)("sha1").update(getFolderKey(folder)).digest("hex").slice(0, 12);
+var parseInstanceMap = (value, source) => {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error(`${source} needs an "instances" object naming each instance's folder.`);
+  const entries = Object.entries(value);
+  for (const [index, [name, folder]] of entries.entries()) {
+    if (!INSTANCE_NAME_REGEX.test(name))
+      throw new Error(
+        `"${name}" in ${source} isn't a valid instance name. Use letters, digits, underscores, and hyphens.`
+      );
+    if (typeof folder !== "string" || !import_path.default.isAbsolute(folder))
+      throw new Error(`The ${name} instance in ${source} needs a full folder path.`);
+    const overlapping = entries.slice(0, index).find(([, other]) => getIsOverlapping(folder, other));
+    if (overlapping)
+      throw new Error(`The ${name} and ${overlapping[0]} instances in ${source} share a folder.`);
+  }
+  return value;
+};
+var readInstanceBuild = (appDir) => {
+  const buildPath = import_path.default.resolve(appDir, INSTANCE_BUILD_FILE);
+  let build;
+  try {
+    build = JSON.parse(import_fs2.default.readFileSync(buildPath, "utf-8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw new Error(`${buildPath} can't be read: ${error.message}`);
+  }
+  const instances = parseInstanceMap(build == null ? void 0 : build.instances, buildPath);
+  if (!hasInstance(instances, build.name))
+    throw new Error(`${buildPath} doesn't name one of its instances.`);
+  return { instances, name: build.name };
+};
+var readInstances = (repoDir) => {
+  const definitionsPath = import_path.default.resolve(repoDir, INSTANCES_FILE);
+  let definitions;
+  try {
+    definitions = JSON.parse(import_fs2.default.readFileSync(definitionsPath, "utf-8"));
+  } catch (error) {
+    throw new Error(
+      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as { "dev": "dev", "instances": { "dev": "C:\\\\Instances\\\\Dev" } }.` : `${definitionsPath} can't be read: ${error.message}`
+    );
+  }
+  const instances = parseInstanceMap(definitions == null ? void 0 : definitions.instances, definitionsPath);
+  if (definitions.dev !== void 0 && !hasInstance(instances, definitions.dev))
+    throw new Error(`The dev instance in ${definitionsPath} isn't one of its instances.`);
+  return { dev: definitions.dev, instances };
+};
+var readOrCreateInstanceKey = (folder) => {
+  const keyPath = import_path.default.resolve(folder, INSTANCE_KEY_FILE);
+  try {
+    import_fs2.default.mkdirSync(folder, { recursive: true });
+    import_fs2.default.writeFileSync(keyPath, (0, import_crypto.randomBytes)(32).toString("hex"), { flag: "wx", mode: 384 });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
+  const key = import_fs2.default.readFileSync(keyPath, "utf-8").trim();
+  if (!key) throw new Error(`${keyPath} is empty.`);
+  return key;
+};
+
+// trabecula/utils/server/logging.ts
+var import_fs3 = __toESM(require("fs"));
+var import_promises = __toESM(require("fs/promises"));
+var import_path2 = __toESM(require("path"));
+var logsPath;
+var logStream = null;
+var setLogsPath = (filePath) => __async(null, null, function* () {
+  const nextLogsPath = import_path2.default.resolve(filePath);
+  yield import_promises.default.mkdir(import_path2.default.dirname(nextLogsPath), { recursive: true });
+  const previousStream = logStream;
+  const stream = import_fs3.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
+  stream.on("error", (err) => {
+    console.error("Log stream error:", err);
+    if (logStream === stream) logStream = null;
+  });
+  logsPath = nextLogsPath;
+  logStream = stream;
+  previousStream == null ? void 0 : previousStream.end();
+});
+var stringify = (args) => {
+  try {
+    if (Array.isArray(args)) return args.map((arg) => JSON.stringify(arg, null, 2)).join(" ");
+    else return JSON.stringify(args, null, 2);
+  } catch (e) {
+    return String(args);
+  }
+};
+var fileLog = (args, options) => __async(null, null, function* () {
+  var _a2, _b;
+  try {
+    if (!logsPath) return console[(_a2 = options == null ? void 0 : options.type) != null ? _a2 : "debug"]("[LOG]", args);
+    const timestamp = (0, import_dayjs.default)().format("YYYY-MM-DD HH:mm:ss");
+    const logType = ((_b = options == null ? void 0 : options.type) != null ? _b : "debug").toUpperCase();
+    const logContent = `[${timestamp}] [${logType}] ${stringify(args)}
+`;
+    if (!logStream) yield setLogsPath(logsPath);
+    const stream = logStream;
+    yield new Promise((resolve, reject) => {
+      stream.write(logContent, (error) => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+  } catch (err) {
+    console.error("Failed to log to file:", err);
+  }
+});
+
+// trabecula/utils/electron/instance.ts
+var INSTANCE_ARG = "--instance=";
+var getInstanceAppId = (appName, folder) => `${appName}.${getInstanceId(folder)}`;
+var resolveInstance = ({
+  appDir,
+  folderPath,
+  isPackaged
+}) => {
+  var _a2, _b, _c;
+  const arg = (_a2 = process.argv.find((value) => value.startsWith(INSTANCE_ARG))) == null ? void 0 : _a2.slice(INSTANCE_ARG.length);
+  const standaloneName = import_path3.default.basename(appDir);
+  let folder = null;
+  let instances = {};
+  let name = null;
+  let userDataPath = null;
+  try {
+    if (isPackaged) {
+      const build = readInstanceBuild(appDir);
+      folder = appDir;
+      name = (_b = build == null ? void 0 : build.name) != null ? _b : standaloneName;
+      instances = (_c = build == null ? void 0 : build.instances) != null ? _c : { [name]: appDir };
+      userDataPath = import_path3.default.resolve(build ? appDir : folderPath, "userData");
+    } else if (!import_fs4.default.existsSync(import_path3.default.resolve(appDir, INSTANCES_FILE))) {
+      if (arg !== void 0)
+        throw new Error(`"${arg}" can't be run, as ${appDir} has no instances.json.`);
+      folder = appDir;
+      name = standaloneName;
+      instances = { [name]: appDir };
+      userDataPath = import_path3.default.resolve(folderPath, "userData");
+    } else {
+      const definitions = readInstances(appDir);
+      name = arg != null ? arg : definitions.dev;
+      if (!name)
+        throw new Error(`Name the instance to run, or set "dev" in ${appDir}'s instances.json.`);
+      else if (!hasInstance(definitions.instances, name))
+        throw new Error(`"${name}" isn't one of the instances in ${appDir}'s instances.json.`);
+      folder = definitions.instances[name];
+      instances = definitions.instances;
+      userDataPath = import_path3.default.resolve(folder, "userData");
+    }
+    import_fs4.default.mkdirSync(userDataPath, { recursive: true });
+    return { error: null, folder: import_path3.default.resolve(folder), instances, name, userDataPath };
+  } catch (error) {
+    return {
+      error: error.message,
+      folder: null,
+      instances,
+      name: null,
+      userDataPath: null
+    };
+  }
+};
+var listOtherInstanceConfigs = (instances, ownName) => __async(null, null, function* () {
+  const configs = [];
+  for (const [name, folder] of Object.entries(instances)) {
+    const configPath = import_path3.default.resolve(folder, "config.json");
+    if (name !== ownName && (yield checkFileExists(configPath))) configs.push({ configPath, name });
+  }
+  return configs;
+});
+
+// trabecula/utils/electron/instance-badge.ts
+var import_electron = require("electron");
+var import_zlib = require("zlib");
+var RING_COLOR = [255, 255, 255];
+var CRC_TABLE = Array.from({ length: 256 }, (_, index) => {
+  let crc = index;
+  for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 3988292384 ^ crc >>> 1 : crc >>> 1;
+  return crc >>> 0;
+});
+var crc32 = (buffer) => {
+  let crc = 4294967295;
+  for (const byte of buffer) crc = CRC_TABLE[(crc ^ byte) & 255] ^ crc >>> 8;
+  return (crc ^ 4294967295) >>> 0;
+};
+var makePngChunk = (type, data) => {
+  const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+  const length = Buffer.alloc(4);
+  const checksum = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  checksum.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, checksum]);
+};
+var parseHexColor = (color) => {
+  var _a2, _b;
+  const hex = (_b = /^#([\da-f]{3}|[\da-f]{6})$/i.exec((_a2 = color == null ? void 0 : color.trim()) != null ? _a2 : "")) == null ? void 0 : _b[1];
+  if (!hex) return null;
+  const digits = hex.length === 3 ? [...hex].map((digit) => digit + digit) : hex.match(/../g);
+  return digits.map((pair) => parseInt(pair, 16));
+};
+var makeDotPng = (rgb, size) => {
+  const center = (size - 1) / 2;
+  const radius = size / 2;
+  const rows = [];
+  for (let y = 0; y < size; y++) {
+    const row = Buffer.alloc(1 + size * 4);
+    for (let x = 0; x < size; x++) {
+      const distance = Math.hypot(x - center, y - center);
+      if (distance <= radius) {
+        const [red, green, blue] = distance > radius - 1.5 ? RING_COLOR : rgb;
+        row.set([red, green, blue, 255], 1 + x * 4);
+      }
+    }
+    rows.push(row);
+  }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    makePngChunk("IHDR", header),
+    makePngChunk("IDAT", (0, import_zlib.deflateSync)(Buffer.concat(rows))),
+    makePngChunk("IEND", Buffer.alloc(0))
+  ]);
+};
+var makeBadgeDot = (color, size) => {
+  const rgb = parseHexColor(color);
+  if (!rgb) {
+    fileLog(`Instance badge color "${color}" isn't a #rgb or #rrggbb color.`, { type: "error" });
+    return null;
+  }
+  return import_electron.nativeImage.createFromBuffer(makeDotPng(rgb, size));
+};
+var addBadgeToIcon = (icon, color) => {
+  const { height, width } = icon.getSize();
+  const size = Math.round(Math.min(width, height) * 0.55);
+  if (icon.isEmpty() || size < 6) return icon;
+  const dot = makeBadgeDot(color, size);
+  if (!dot) return icon;
+  const dotPixels = dot.toBitmap();
+  const pixels = icon.toBitmap();
+  if (pixels.length !== width * height * 4 || dotPixels.length !== size * size * 4) {
+    fileLog(`The ${width}x${height} icon's pixels can't take a badge.`, { type: "error" });
+    return icon;
+  }
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const from = (y * size + x) * 4;
+      if (dotPixels.readUInt32LE(from))
+        dotPixels.copy(
+          pixels,
+          ((height - size + y) * width + (width - size + x)) * 4,
+          from,
+          from + 4
+        );
+    }
+  }
+  return import_electron.nativeImage.createFromBitmap(pixels, { height, width });
+};
+
+// trabecula/utils/process/process-job.ts
+var import_path4 = __toESM(require("path"));
 var import_child_process = require("child_process");
 var PROCESS_SHUTDOWN_TIMEOUT_MS = 3e4;
 var ownedJobHandle;
@@ -500,7 +801,7 @@ try {
   process.stderr.write(String(error.stderr ?? error.message));
   process.exitCode = 1;
 }`,
-      import_path.default.join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+      import_path4.default.join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
       Buffer.from(
         `$ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
@@ -652,69 +953,14 @@ var releaseProcessTreeForRelaunch = () => {
   runProcessJob(`ReleaseForRelaunch(${process.pid}, ${ownedJobHandle})`);
 };
 
-// trabecula/utils/server/files.ts
-var import_fdir = require("fdir");
-var import_trash = __toESM(require("trash"));
-var import_md5_file = __toESM(require("md5-file"));
-var _a;
-var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
-
-// trabecula/utils/server/logging.ts
-var import_fs = __toESM(require("fs"));
-var import_promises = __toESM(require("fs/promises"));
-var import_path2 = __toESM(require("path"));
-var logsPath;
-var logStream = null;
-var setLogsPath = (filePath) => __async(null, null, function* () {
-  const nextLogsPath = import_path2.default.resolve(filePath);
-  yield import_promises.default.mkdir(import_path2.default.dirname(nextLogsPath), { recursive: true });
-  const previousStream = logStream;
-  const stream = import_fs.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
-  stream.on("error", (err) => {
-    console.error("Log stream error:", err);
-    if (logStream === stream) logStream = null;
-  });
-  logsPath = nextLogsPath;
-  logStream = stream;
-  previousStream == null ? void 0 : previousStream.end();
-});
-var stringify = (args) => {
-  try {
-    if (Array.isArray(args)) return args.map((arg) => JSON.stringify(arg, null, 2)).join(" ");
-    else return JSON.stringify(args, null, 2);
-  } catch (e) {
-    return String(args);
-  }
-};
-var fileLog = (args, options) => __async(null, null, function* () {
-  var _a2, _b;
-  try {
-    if (!logsPath) return console[(_a2 = options == null ? void 0 : options.type) != null ? _a2 : "debug"]("[LOG]", args);
-    const timestamp = (0, import_dayjs.default)().format("YYYY-MM-DD HH:mm:ss");
-    const logType = ((_b = options == null ? void 0 : options.type) != null ? _b : "debug").toUpperCase();
-    const logContent = `[${timestamp}] [${logType}] ${stringify(args)}
-`;
-    if (!logStream) yield setLogsPath(logsPath);
-    const stream = logStream;
-    yield new Promise((resolve, reject) => {
-      stream.write(logContent, (error) => {
-        if (error) reject(error);
-        else resolve();
-      });
-    });
-  } catch (err) {
-    console.error("Failed to log to file:", err);
-  }
-});
-
 // trabecula/utils/process/lifecycle.ts
 var shutdownController = new AbortController();
 var serverShutdownSignal = shutdownController.signal;
 
 // trabecula/utils/process/server-manager.ts
-var import_path3 = __toESM(require("path"));
+var import_path5 = __toESM(require("path"));
 var import_child_process2 = require("child_process");
-var import_crypto = require("crypto");
+var import_crypto2 = require("crypto");
 var BASE_RESTART_DELAY_MS = 2e3;
 var MAX_RESTARTS = 5;
 var READY_TIMEOUT_MS = 3e4;
@@ -819,7 +1065,7 @@ var ManagedProcess = class {
     return new Promise((resolve, reject) => {
       const child = this.proc;
       if (!(child == null ? void 0 : child.connected)) return reject(new Error(`${this.def.label} process is unavailable.`));
-      const requestId = (0, import_crypto.randomUUID)();
+      const requestId = (0, import_crypto2.randomUUID)();
       const cleanup = () => {
         clearTimeout(timeout);
         child.off("error", handleError);
@@ -877,21 +1123,23 @@ var ManagedProcess = class {
       if (this.intentionalStop) throw new Error(`${this.def.label} is stopping.`);
       this.message = null;
       this.setState(this.restartCount ? "restarting" : "starting");
-      const { base, configPath, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
+      const { base, configPath, instanceDir, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
       const options = {
         // Isolate terminal signals while keeping descendants inside the owner's Windows job.
         detached: true,
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
           CONFIG_PATH: configPath,
+          INSTANCE_DIR: instanceDir != null ? instanceDir : "",
+          INSTANCE_KEY: instanceKey != null ? instanceKey : "",
           IS_PACKAGED: isPackaged ? "1" : "0",
           LOGS_PATH: logsPath2,
-          NODE_PATH: isPackaged ? import_path3.default.join(resourcesPath, "app.asar", "node_modules") : import_path3.default.resolve("node_modules"),
+          NODE_PATH: isPackaged ? import_path5.default.join(resourcesPath, "app.asar", "node_modules") : import_path5.default.resolve("node_modules"),
           RESOURCES_PATH: resourcesPath
         }), (_b = (_a2 = this.def).getEnv) == null ? void 0 : _b.call(_a2)),
         stdio: ["ignore", "pipe", "pipe", "ipc"],
         windowsHide: true
       };
-      const child = (0, import_child_process2.fork)(import_path3.default.resolve(base, `${this.def.fileName}.js`), [], options);
+      const child = (0, import_child_process2.fork)(import_path5.default.resolve(base, `${this.def.fileName}.js`), [], options);
       this.proc = child;
       (_c = child.stdout) == null ? void 0 : _c.on("data", (data) => fileLog(`[${this.def.label}] ${data}`));
       (_d = child.stderr) == null ? void 0 : _d.on("data", (data) => {
@@ -960,7 +1208,7 @@ var ManagedProcess = class {
         });
       } else {
         yield new Promise((resolve, reject) => {
-          const requestId = (0, import_crypto.randomUUID)();
+          const requestId = (0, import_crypto2.randomUUID)();
           const warning = setInterval(
             () => fileLog(`Waiting for ${this.def.label} to shut down cleanly...`),
             3e4
@@ -1089,42 +1337,97 @@ var registerMainProcess = ({
     ownProcessTree();
   } catch (error) {
     console.error("Process ownership could not be established:", error);
-    import_electron.app.exit(1);
+    import_electron2.app.exit(1);
   }
-  const isPackaged = import_electron.app.isPackaged;
+  const isPackaged = import_electron2.app.isPackaged;
   const isBundled = isPackaged || !!process.env.BUILD_DEV;
-  const rootDir = import_path4.default.resolve(mainDir, "..", "..");
+  const rootDir = import_path6.default.resolve(mainDir, "..", "..");
   const folderPath = isPackaged ? process.resourcesPath : rootDir;
-  const baseUrl = isBundled ? `file://${import_path4.default.resolve(rootDir, "..", isPackaged ? "" : "build", "index.html")}` : `http://localhost:${devPort}${!!process.env.HMR ? "/index.hmr.html" : ""}`;
-  const configPath = import_path4.default.resolve(folderPath, "..", "config.json");
-  const logsDir = import_path4.default.resolve(folderPath, "..", "logs", (0, import_dayjs.default)().format("YYYY-MM-DD"));
-  const logsPath2 = import_path4.default.resolve(logsDir, `${(0, import_dayjs.default)().format("HH[h]mm[m]ss[s]")}.log`);
+  const baseUrl = isBundled ? `file://${import_path6.default.resolve(rootDir, "..", isPackaged ? "" : "build", "index.html")}` : `http://localhost:${devPort}${!!process.env.HMR ? "/index.hmr.html" : ""}`;
+  const appDir = import_path6.default.resolve(folderPath, "..");
+  const instance = resolveInstance({ appDir, folderPath, isPackaged });
+  const instanceDir = instance.folder;
+  const instanceName = instance.name;
+  const instanceTitle = instanceName ? `${appName} \xB7 ${instanceName}` : appName;
+  const dataDir = instanceDir != null ? instanceDir : appDir;
+  const configPath = import_path6.default.resolve(dataDir, "config.json");
+  const logsDir = import_path6.default.resolve(dataDir, "logs", (0, import_dayjs.default)().format("YYYY-MM-DD"));
+  const logsPath2 = import_path6.default.resolve(logsDir, `${(0, import_dayjs.default)().format("HH[h]mm[m]ss[s]")}.log`);
+  let badgeColor = null;
+  let badgeDot = null;
+  let instanceKey = null;
   let relaunchAfterShutdown = false;
   let servers = null;
   let shutdown = null;
   let shutdownComplete = false;
-  if (!import_electron.app.requestSingleInstanceLock()) {
-    console.error(
-      `${appName} is already running or still shutting down. This launch cannot start services.`
+  const refuseLaunch = (title, message) => {
+    console.error(`${message} This launch cannot start services.`);
+    import_electron2.dialog.showErrorBox(title, message);
+    import_electron2.app.exit(1);
+  };
+  import_electron2.app.setPath("appData", folderPath);
+  if (instance.error) refuseLaunch(`${appName} can't start`, instance.error);
+  else {
+    import_electron2.app.setPath(
+      "userData",
+      process.platform === "win32" ? instance.userDataPath.toLowerCase() : instance.userDataPath
     );
-    import_electron.dialog.showErrorBox(
-      `${appName} is already running`,
-      `Another ${appName} instance still holds the application lock. It may be waiting for active work to finish shutting down. This launch has not started any services.`
-    );
-    import_electron.app.exit(1);
+    if (!import_electron2.app.requestSingleInstanceLock())
+      refuseLaunch(
+        `${instanceTitle} is already running`,
+        `Another ${instanceTitle} instance still holds the application lock. It may be waiting for active work to finish shutting down.`
+      );
+    else {
+      try {
+        instanceKey = readOrCreateInstanceKey(instance.userDataPath);
+      } catch (error) {
+        refuseLaunch(`${instanceTitle} can't start`, `Its key couldn't be read: ${error.message}`);
+      }
+    }
   }
-  import_electron.app.setAppLogsPath(logsDir);
-  import_electron.app.setPath("appData", folderPath);
-  import_electron.app.setPath("userData", import_path4.default.resolve(folderPath, "userData"));
+  const appId = instanceDir ? getInstanceAppId(appName, instanceDir) : null;
+  if (appId) import_electron2.app.setAppUserModelId(appId);
+  import_electron2.app.setAppLogsPath(logsDir);
   const logsReady = setLogsPath(logsPath2).catch(
     (error) => console.error("Failed to initialize file logging:", error)
   );
-  import_electron.ipcMain.handle("getConfigPath", () => configPath);
-  import_electron.ipcMain.handle(SERVER_STATUS_IPC.get, () => {
+  import_electron2.ipcMain.handle("getConfigPath", () => configPath);
+  import_electron2.ipcMain.handle("getInstanceKey", () => instanceKey);
+  import_electron2.ipcMain.handle("getInstanceName", () => instanceName);
+  import_electron2.ipcMain.handle(SERVER_STATUS_IPC.get, () => {
     var _a2;
     return (_a2 = servers == null ? void 0 : servers.getStatuses()) != null ? _a2 : [];
   });
-  import_electron.app.on("before-quit", (event) => {
+  const applyInstanceBadge = (window) => {
+    if (process.platform === "win32" && !window.isDestroyed())
+      window.setOverlayIcon(badgeDot, badgeDot ? instanceTitle : "");
+  };
+  const relaunchCommand = [process.execPath, ...process.argv.slice(1)].map((arg) => `"${arg}"`).join(" ");
+  if (instanceName)
+    import_electron2.app.on("browser-window-created", (_, window) => {
+      const suffix = ` \xB7 ${instanceName}`;
+      window.on("page-title-updated", (event, title) => {
+        if (title.endsWith(suffix)) return;
+        event.preventDefault();
+        window.setTitle(`${title}${suffix}`);
+      });
+      if (process.platform === "win32")
+        window.setAppDetails({
+          appIconPath: process.execPath,
+          appId,
+          relaunchCommand,
+          relaunchDisplayName: instanceTitle
+        });
+      window.on("show", () => applyInstanceBadge(window));
+      applyInstanceBadge(window);
+    });
+  const setInstanceBadge = (color) => {
+    badgeDot = color ? makeBadgeDot(color, 16) : null;
+    badgeColor = badgeDot ? color : null;
+    import_electron2.BrowserWindow.getAllWindows().forEach(applyInstanceBadge);
+  };
+  const addInstanceBadge = (icon) => badgeColor ? addBadgeToIcon(icon, badgeColor) : icon;
+  import_electron2.app.on("before-quit", (event) => {
     if (shutdownComplete) return;
     event.preventDefault();
     shutdown != null ? shutdown : shutdown = (() => __async(null, null, function* () {
@@ -1132,7 +1435,7 @@ var registerMainProcess = ({
         fileLog("Shutdown deadline exceeded; terminating the owned process tree.", {
           type: "error"
         });
-        import_electron.app.exit(1);
+        import_electron2.app.exit(1);
       }, PROCESS_SHUTDOWN_TIMEOUT_MS);
       try {
         yield servers == null ? void 0 : servers.stop();
@@ -1146,39 +1449,45 @@ var registerMainProcess = ({
             );
           else {
             releaseProcessTreeForRelaunch();
-            import_electron.app.relaunch();
+            import_electron2.app.relaunch();
           }
         }
         shutdownComplete = true;
-        import_electron.app.exit(0);
+        import_electron2.app.exit(0);
       } finally {
         clearTimeout(deadline);
       }
     }))().catch((error) => {
       fileLog(`Shutdown failed: ${error.message}`, { type: "error" });
-      import_electron.app.exit(1);
+      import_electron2.app.exit(1);
     });
   });
-  process.on("SIGINT", () => import_electron.app.quit());
-  process.on("SIGTERM", () => import_electron.app.quit());
-  process.on("disconnect", () => import_electron.app.quit());
+  process.on("SIGINT", () => import_electron2.app.quit());
+  process.on("SIGTERM", () => import_electron2.app.quit());
+  process.on("disconnect", () => import_electron2.app.quit());
   process.on("message", (message) => {
-    if ((message == null ? void 0 : message.type) === "stop") import_electron.app.quit();
+    if ((message == null ? void 0 : message.type) === "stop") import_electron2.app.quit();
   });
-  const broadcastServerStatuses = (statuses) => import_electron.BrowserWindow.getAllWindows().forEach(
+  const broadcastServerStatuses = (statuses) => import_electron2.BrowserWindow.getAllWindows().forEach(
     (window) => window.webContents.send(SERVER_STATUS_IPC.changed, statuses)
   );
   const relaunch = () => {
     relaunchAfterShutdown = true;
-    import_electron.app.quit();
+    import_electron2.app.quit();
   };
   const startServers = ({
     mainRequestHandlers,
     stages
   }) => {
+    if (!instanceKey) {
+      fileLog("This launch was refused, so its services don't start.", { type: "error" });
+      return null;
+    }
     servers = new ServerManager({
-      base: isPackaged ? import_path4.default.join(process.resourcesPath, "extraResources", resourcesFolder, "server") : mainDir,
+      base: isPackaged ? import_path6.default.join(process.resourcesPath, "extraResources", resourcesFolder, "server") : mainDir,
       configPath,
+      instanceDir,
+      instanceKey,
       isPackaged,
       logsPath: logsPath2,
       mainRequestHandlers,
@@ -1192,17 +1501,29 @@ var registerMainProcess = ({
     return servers;
   };
   return {
+    addInstanceBadge,
     baseUrl,
     configPath,
     folderPath,
     getServers: () => servers,
+    /** The instance's folder, holding its config and logs, its user data and key unless it runs standalone, and for a build, the app. */
+    instanceDir,
+    /** The key the instance's servers require of their clients. */
+    instanceKey,
+    /** The instance's name. */
+    instanceName,
+    /** The app's name followed by the instance's name. */
+    instanceTitle,
     isBundled,
     isPackaged,
     isShuttingDown: () => !!shutdown,
+    /** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
+    listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instanceName),
     logsPath: logsPath2,
     /** Settles once file logging is set up, or has failed and falls back to the console. */
     logsReady,
     relaunch,
+    setInstanceBadge,
     startServers
   };
 };

@@ -11,6 +11,10 @@ interface ServerManagerOptions {
     /** Folder containing each process's built `<fileName>.js`. */
     base: string;
     configPath: string;
+    /** The instance's folder, which the processes read as `INSTANCE_DIR`. */
+    instanceDir?: string;
+    /** The key the processes can require of their clients, which they read as `INSTANCE_KEY`. */
+    instanceKey?: string;
     isPackaged: boolean;
     logsPath: string;
     mainRequestHandlers?: Record<string, (args: any) => unknown>;

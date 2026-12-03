@@ -1,5 +1,7 @@
 import {
-  __publicField
+  __publicField,
+  __spreadProps,
+  __spreadValues
 } from "../../chunk-5Q6I7MMU.mjs";
 
 // trabecula/utils/socket/socket-client.ts
@@ -12,10 +14,14 @@ var SocketClient = class {
     __publicField(this, "socket");
   }
   connect() {
+    var _a, _b;
     if (this.socket) return this.socket;
     try {
       this.port = this.options.getPort();
-      this.socket = io(`ws://127.0.0.1:${this.port}`, { transports: ["websocket"] });
+      const key = (_b = (_a = this.options).getKey) == null ? void 0 : _b.call(_a);
+      this.socket = io(`ws://127.0.0.1:${this.port}`, __spreadProps(__spreadValues({}, key ? { auth: { key } } : {}), {
+        transports: ["websocket"]
+      }));
       this.socket.on(
         "connected",
         () => this.options.log(

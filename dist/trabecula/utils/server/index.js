@@ -49,6 +49,10 @@ var __async = (__this, __arguments, generator) => {
 // trabecula/utils/server/index.ts
 var server_exports = {};
 __export(server_exports, {
+  APP_FILES_FILE: () => APP_FILES_FILE,
+  INSTANCES_FILE: () => INSTANCES_FILE,
+  INSTANCE_BUILD_FILE: () => INSTANCE_BUILD_FILE,
+  INSTANCE_KEY_FILE: () => INSTANCE_KEY_FILE,
   checkFileExists: () => checkFileExists,
   createTree: () => createTree,
   deleteFile: () => deleteFile,
@@ -56,10 +60,22 @@ __export(server_exports, {
   dirToFolderPaths: () => dirToFolderPaths,
   extendFileName: () => extendFileName,
   fileLog: () => fileLog,
+  findInstanceClash: () => findInstanceClash,
+  getInstanceId: () => getInstanceId,
+  getInstanceKey: () => getInstanceKey,
+  getInstanceTempPath: () => getInstanceTempPath,
+  hasInstance: () => hasInstance,
+  installBuild: () => installBuild,
+  isSamePath: () => isSamePath,
   isWithinFolder: () => isWithinFolder,
   makeFolder: () => makeFolder,
   makePerfLog: () => makePerfLog,
+  matchesInstanceKey: () => matchesInstanceKey,
   md5File: () => import_md5_file.default,
+  pickInstancePorts: () => pickInstancePorts,
+  readInstanceBuild: () => readInstanceBuild,
+  readInstances: () => readInstances,
+  readOrCreateInstanceKey: () => readOrCreateInstanceKey,
   removeEmptyFolders: () => removeEmptyFolders,
   setLogsPath: () => setLogsPath
 });
@@ -484,8 +500,8 @@ var PALETTE_LABS = [...PALETTE_NAMES.keys()].map((hex) => ({
 var import_md5_file = __toESM(require("md5-file"));
 var _a;
 var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
-var checkFileExists = (path3) => __async(null, null, function* () {
-  return !!(yield import_fs.promises.stat(path3).catch(() => false));
+var checkFileExists = (path4) => __async(null, null, function* () {
+  return !!(yield import_fs.promises.stat(path4).catch(() => false));
 });
 var createTreeNode = (dirPath, tree) => {
   const dirNames = import_path.default.normalize(dirPath).split(import_path.default.sep);
@@ -499,13 +515,13 @@ var createTree = (paths) => paths.reduce((acc, cur) => {
   createTreeNode(cur, acc);
   return acc;
 }, []);
-var deleteFile = (path3, copiedPath) => handleErrors(() => __async(null, null, function* () {
-  if (!(yield checkFileExists(path3))) return false;
+var deleteFile = (path4, copiedPath) => handleErrors(() => __async(null, null, function* () {
+  if (!(yield checkFileExists(path4))) return false;
   if (copiedPath && !(yield checkFileExists(copiedPath)))
     throw new Error(
-      `Failed to delete ${path3}. File does not exist at copied path ${copiedPath}.`
+      `Failed to delete ${path4}. File does not exist at copied path ${copiedPath}.`
     );
-  yield import_fs.promises.unlink(path3);
+  yield import_fs.promises.unlink(path4);
   return true;
 }));
 var dirToFilePaths = (dirPath, filterFn) => __async(null, null, function* () {
@@ -520,8 +536,8 @@ var isWithinFolder = (parent, child) => {
   const relative = import_path.default.relative(parent, child);
   return !import_path.default.isAbsolute(relative) && relative !== ".." && !relative.startsWith(`..${import_path.default.sep}`);
 };
-var makeFolder = (path3) => __async(null, null, function* () {
-  return yield import_fs.promises.mkdir(path3, { recursive: true });
+var makeFolder = (path4) => __async(null, null, function* () {
+  return yield import_fs.promises.mkdir(path4, { recursive: true });
 });
 var PENDING_REMOVAL_DELAY = 100;
 var PENDING_REMOVAL_RETRIES = 20;
@@ -585,17 +601,256 @@ var removeEmptyFolders = (..._0) => __async(null, [..._0], function* (dirPath = 
   }
 });
 
-// trabecula/utils/server/logging.ts
+// trabecula/utils/server/instances.ts
 var import_fs2 = __toESM(require("fs"));
-var import_promises = __toESM(require("fs/promises"));
 var import_path2 = __toESM(require("path"));
+var import_crypto = require("crypto");
+var import_os = __toESM(require("os"));
+var APP_FILES_FILE = "app-files.json";
+var INSTANCE_BUILD_FILE = "instance.json";
+var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCES_FILE = "instances.json";
+var INSTANCE_NAME_REGEX = /^[\w-]+$/;
+var INSTANCE_DATA_NAMES = [
+  APP_FILES_FILE,
+  "config.json",
+  INSTANCE_BUILD_FILE,
+  INSTANCE_KEY_FILE,
+  "logs",
+  "userData"
+].map((name) => name.toLowerCase());
+var getFolderKey = (folder) => {
+  const resolved = `${import_path2.default.resolve(folder).replace(/[\\/]+$/, "")}${import_path2.default.sep}`;
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+};
+var getIsOverlapping = (a, b) => {
+  const aKey = getFolderKey(a);
+  const bKey = getFolderKey(b);
+  return aKey.startsWith(bKey) || bKey.startsWith(aKey);
+};
+var hasInstance = (instances, name) => typeof name === "string" && Object.prototype.hasOwnProperty.call(instances, name);
+var getInstanceId = (folder) => (0, import_crypto.createHash)("sha1").update(getFolderKey(folder)).digest("hex").slice(0, 12);
+var INSTANCE_KEY_SLOT = /* @__PURE__ */ Symbol.for("trabecula.instanceKey");
+var getInstanceKey = () => {
+  var _a2;
+  const slots = globalThis;
+  if (slots[INSTANCE_KEY_SLOT] === void 0 && process.env.INSTANCE_KEY) {
+    slots[INSTANCE_KEY_SLOT] = process.env.INSTANCE_KEY;
+    delete process.env.INSTANCE_KEY;
+  }
+  return (_a2 = slots[INSTANCE_KEY_SLOT]) != null ? _a2 : null;
+};
+var getInstanceTempPath = (folderName) => {
+  const instanceDir = process.env.INSTANCE_DIR;
+  return import_path2.default.join(
+    import_os.default.tmpdir(),
+    instanceDir ? `${folderName}-${getInstanceId(instanceDir)}` : folderName
+  );
+};
+var isSamePath = (a, b) => getFolderKey(a) === getFolderKey(b);
+var matchesInstanceKey = (given, key) => {
+  if (!key || typeof given !== "string") return false;
+  const givenBuffer = Buffer.from(given);
+  const keyBuffer = Buffer.from(key);
+  return givenBuffer.length === keyBuffer.length && (0, import_crypto.timingSafeEqual)(givenBuffer, keyBuffer);
+};
+var parseInstanceMap = (value, source) => {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error(`${source} needs an "instances" object naming each instance's folder.`);
+  const entries = Object.entries(value);
+  for (const [index, [name, folder]] of entries.entries()) {
+    if (!INSTANCE_NAME_REGEX.test(name))
+      throw new Error(
+        `"${name}" in ${source} isn't a valid instance name. Use letters, digits, underscores, and hyphens.`
+      );
+    if (typeof folder !== "string" || !import_path2.default.isAbsolute(folder))
+      throw new Error(`The ${name} instance in ${source} needs a full folder path.`);
+    const overlapping = entries.slice(0, index).find(([, other]) => getIsOverlapping(folder, other));
+    if (overlapping)
+      throw new Error(`The ${name} and ${overlapping[0]} instances in ${source} share a folder.`);
+  }
+  return value;
+};
+var readInstanceBuild = (appDir) => {
+  const buildPath = import_path2.default.resolve(appDir, INSTANCE_BUILD_FILE);
+  let build;
+  try {
+    build = JSON.parse(import_fs2.default.readFileSync(buildPath, "utf-8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw new Error(`${buildPath} can't be read: ${error.message}`);
+  }
+  const instances = parseInstanceMap(build == null ? void 0 : build.instances, buildPath);
+  if (!hasInstance(instances, build.name))
+    throw new Error(`${buildPath} doesn't name one of its instances.`);
+  return { instances, name: build.name };
+};
+var readInstances = (repoDir) => {
+  const definitionsPath = import_path2.default.resolve(repoDir, INSTANCES_FILE);
+  let definitions;
+  try {
+    definitions = JSON.parse(import_fs2.default.readFileSync(definitionsPath, "utf-8"));
+  } catch (error) {
+    throw new Error(
+      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as { "dev": "dev", "instances": { "dev": "C:\\\\Instances\\\\Dev" } }.` : `${definitionsPath} can't be read: ${error.message}`
+    );
+  }
+  const instances = parseInstanceMap(definitions == null ? void 0 : definitions.instances, definitionsPath);
+  if (definitions.dev !== void 0 && !hasInstance(instances, definitions.dev))
+    throw new Error(`The dev instance in ${definitionsPath} isn't one of its instances.`);
+  return { dev: definitions.dev, instances };
+};
+var readOrCreateInstanceKey = (folder) => {
+  const keyPath = import_path2.default.resolve(folder, INSTANCE_KEY_FILE);
+  try {
+    import_fs2.default.mkdirSync(folder, { recursive: true });
+    import_fs2.default.writeFileSync(keyPath, (0, import_crypto.randomBytes)(32).toString("hex"), { flag: "wx", mode: 384 });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
+  const key = import_fs2.default.readFileSync(keyPath, "utf-8").trim();
+  if (!key) throw new Error(`${keyPath} is empty.`);
+  return key;
+};
+var getIsAppFilePath = (relativePath) => {
+  const parts = import_path2.default.normalize(relativePath).split(import_path2.default.sep);
+  return !import_path2.default.isAbsolute(relativePath) && !parts.includes("..") && !parts.some((part) => /:|[. ]$/.test(part)) && !INSTANCE_DATA_NAMES.includes(parts[0].toLowerCase());
+};
+var listParentFolders = (relativePath) => {
+  const folders = [];
+  for (let folder = import_path2.default.dirname(relativePath); folder !== "."; folder = import_path2.default.dirname(folder))
+    folders.push(folder);
+  return folders;
+};
+var listFiles = (folder, relativeFolder = "") => __async(null, null, function* () {
+  const files = [];
+  for (const entry of yield import_fs2.default.promises.readdir(import_path2.default.join(folder, relativeFolder), {
+    withFileTypes: true
+  })) {
+    const relativePath = import_path2.default.join(relativeFolder, entry.name);
+    if (entry.isDirectory()) files.push(...yield listFiles(folder, relativePath));
+    else files.push(relativePath);
+  }
+  return files;
+});
+var readAppFiles = (folder) => __async(null, null, function* () {
+  const manifestPath = import_path2.default.join(folder, APP_FILES_FILE);
+  let listed;
+  try {
+    listed = JSON.parse(yield import_fs2.default.promises.readFile(manifestPath, "utf-8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw new Error(`${manifestPath} can't be read: ${error.message}`);
+  }
+  if (!Array.isArray(listed) || !listed.every((entry) => typeof entry === "string" && getIsAppFilePath(entry)))
+    throw new Error(`${manifestPath} lists files outside the instance's app.`);
+  return listed;
+});
+var statOrNull = (entryPath) => __async(null, null, function* () {
+  try {
+    return yield import_fs2.default.promises.stat(entryPath);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+});
+var assertInstallable = (folder, name, previousFiles, files) => __async(null, null, function* () {
+  var _a2;
+  const previousKeys = new Set(previousFiles.map((file) => import_path2.default.normalize(file).toLowerCase()));
+  for (const file of files) {
+    for (const parent of listParentFolders(file)) {
+      const parentStats = yield statOrNull(import_path2.default.join(folder, parent));
+      if (parentStats && !parentStats.isDirectory() && !previousKeys.has(import_path2.default.normalize(parent).toLowerCase()))
+        throw new Error(`${import_path2.default.join(folder, parent)} is a file where the build has a folder.`);
+    }
+    if ((_a2 = yield statOrNull(import_path2.default.join(folder, file))) == null ? void 0 : _a2.isDirectory())
+      throw new Error(`${import_path2.default.join(folder, file)} is a folder where the build has a file.`);
+  }
+  for (const file of /* @__PURE__ */ new Set([...previousFiles, ...files])) {
+    const filePath = import_path2.default.join(folder, file);
+    const stats = yield statOrNull(filePath);
+    if (stats && !stats.isDirectory()) {
+      try {
+        yield (yield import_fs2.default.promises.open(filePath, "r+")).close();
+      } catch (error) {
+        throw new Error(
+          `Close the ${name} instance, or free ${filePath}, before building it: ${error.message}`
+        );
+      }
+    }
+  }
+});
+var installBuild = (_0) => __async(null, [_0], function* ({
+  from,
+  instances,
+  name
+}) {
+  if (!hasInstance(instances, name)) throw new Error(`"${name}" isn't one of the instances.`);
+  const folder = instances[name];
+  if (getIsOverlapping(from, folder))
+    throw new Error(`The build in ${from} and the ${name} instance's folder overlap.`);
+  const files = yield listFiles(from);
+  const dataFile = files.find((file) => !getIsAppFilePath(file));
+  if (dataFile)
+    throw new Error(
+      `The build in ${from} has ${dataFile}, which only the instance's own data uses.`
+    );
+  const previousFiles = yield readAppFiles(folder);
+  yield assertInstallable(folder, name, previousFiles, files);
+  for (const file of previousFiles) yield import_fs2.default.promises.rm(import_path2.default.join(folder, file), { force: true });
+  const emptiedFolders = [...new Set(previousFiles.flatMap(listParentFolders))].sort(
+    (a, b) => b.length - a.length
+  );
+  for (const emptied of emptiedFolders) {
+    try {
+      yield import_fs2.default.promises.rmdir(import_path2.default.join(folder, emptied));
+    } catch (error) {
+      if (!["ENOENT", "ENOTEMPTY"].includes(error.code)) throw error;
+    }
+  }
+  yield import_fs2.default.promises.mkdir(folder, { recursive: true });
+  yield import_fs2.default.promises.writeFile(import_path2.default.join(folder, APP_FILES_FILE), JSON.stringify(files, null, 2));
+  yield import_fs2.default.promises.cp(from, folder, { force: true, recursive: true });
+  yield import_fs2.default.promises.writeFile(
+    import_path2.default.join(folder, INSTANCE_BUILD_FILE),
+    JSON.stringify({ instances, name }, null, 2)
+  );
+});
+var findInstanceClash = (own, others) => {
+  const ownFolders = own.folders.filter(Boolean);
+  for (const { name, resources } of others) {
+    const port = own.ports.find((ownPort) => resources.ports.includes(ownPort));
+    if (port !== void 0) return `Port ${port} is also set for the ${name} instance.`;
+    for (const folder of ownFolders) {
+      const shared = resources.folders.filter(Boolean).find((otherFolder) => getIsOverlapping(folder, otherFolder));
+      if (shared) return `${folder} overlaps ${shared}, which the ${name} instance uses.`;
+    }
+  }
+  return null;
+};
+var pickInstancePorts = (ports, usedPorts, step = 10) => {
+  const used = new Set(usedPorts);
+  const highestPort = Math.max(...Object.values(ports));
+  for (let offset = step; highestPort + offset <= 65535; offset += step) {
+    const moved = Object.fromEntries(
+      Object.entries(ports).map(([key, port]) => [key, port + offset])
+    );
+    if (!Object.values(moved).some((port) => used.has(port))) return moved;
+  }
+  throw new Error("No free set of ports is left for another instance.");
+};
+
+// trabecula/utils/server/logging.ts
+var import_fs3 = __toESM(require("fs"));
+var import_promises = __toESM(require("fs/promises"));
+var import_path3 = __toESM(require("path"));
 var logsPath;
 var logStream = null;
 var setLogsPath = (filePath) => __async(null, null, function* () {
-  const nextLogsPath = import_path2.default.resolve(filePath);
-  yield import_promises.default.mkdir(import_path2.default.dirname(nextLogsPath), { recursive: true });
+  const nextLogsPath = import_path3.default.resolve(filePath);
+  yield import_promises.default.mkdir(import_path3.default.dirname(nextLogsPath), { recursive: true });
   const previousStream = logStream;
-  const stream = import_fs2.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
+  const stream = import_fs3.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
   stream.on("error", (err) => {
     console.error("Log stream error:", err);
     if (logStream === stream) logStream = null;
@@ -650,6 +905,10 @@ var makePerfLog = (logTag, toFile = false) => {
 };
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  APP_FILES_FILE,
+  INSTANCES_FILE,
+  INSTANCE_BUILD_FILE,
+  INSTANCE_KEY_FILE,
   checkFileExists,
   createTree,
   deleteFile,
@@ -657,10 +916,22 @@ var makePerfLog = (logTag, toFile = false) => {
   dirToFolderPaths,
   extendFileName,
   fileLog,
+  findInstanceClash,
+  getInstanceId,
+  getInstanceKey,
+  getInstanceTempPath,
+  hasInstance,
+  installBuild,
+  isSamePath,
   isWithinFolder,
   makeFolder,
   makePerfLog,
+  matchesInstanceKey,
   md5File,
+  pickInstancePorts,
+  readInstanceBuild,
+  readInstances,
+  readOrCreateInstanceKey,
   removeEmptyFolders,
   setLogsPath
 });

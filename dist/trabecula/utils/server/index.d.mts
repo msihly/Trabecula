@@ -21,6 +21,69 @@ declare const removeEmptyFolders: (dirPath?: string, options?: {
     hardDelete?: boolean;
 }) => Promise<void>;
 
+/** Each instance's folder by its name, in the order instances are listed. */
+type InstanceMap = Record<string, string>;
+/** What a build carries beside its executable: the instance it runs as and every instance's folder. */
+interface InstanceBuild {
+    instances: InstanceMap;
+    name: string;
+}
+/** A repository's instances, with the one its development runs use unless told otherwise. */
+interface InstanceDefinitions {
+    dev?: string;
+    instances: InstanceMap;
+}
+/** The folders and ports an instance's config gives it, which no other instance may share. */
+interface InstanceResources {
+    /** Folders the instance keeps its data in, which may neither match nor hold another instance's. */
+    folders: string[];
+    ports: number[];
+}
+/** Another instance's resources, with its name. */
+interface OtherInstanceResources {
+    name: string;
+    resources: InstanceResources;
+}
+/** The manifest in an instance's folder listing the files its last build installed. */
+declare const APP_FILES_FILE = "app-files.json";
+/** The file beside a build's executable naming the instance it runs as. */
+declare const INSTANCE_BUILD_FILE = "instance.json";
+/** The file in an instance's user data folder holding the key its servers require. */
+declare const INSTANCE_KEY_FILE = "instance.key";
+/** The file in a repository defining its instances. */
+declare const INSTANCES_FILE = "instances.json";
+/** Whether the map lists the instance itself, never a name every object inherits, such as `toString`. */
+declare const hasInstance: (instances: InstanceMap, name: string) => any;
+/** A short ID from an instance's folder, the same for every spelling of it that differs only in case on Windows. */
+declare const getInstanceId: (folder: string) => string;
+/** The key a server process requires of its clients, read once from `INSTANCE_KEY`, which is then removed so the programs the process starts never inherit it. */
+declare const getInstanceKey: () => string;
+/** A folder in the system temp folder, followed by the instance's ID, from `INSTANCE_DIR`, so instances never clear each other's. */
+declare const getInstanceTempPath: (folderName: string) => string;
+/** Whether two paths name the same file or folder. */
+declare const isSamePath: (a: string, b: string) => boolean;
+/** Whether a client's key is the instance's, compared in constant time. An empty instance key matches nothing. */
+declare const matchesInstanceKey: (given: unknown, key: string) => boolean;
+/** The instance a build runs as, from the instance file beside its executable, or null when it has none. */
+declare const readInstanceBuild: (appDir: string) => InstanceBuild;
+/** A repository's instance definitions from its instances file, which every instance build and development run needs. */
+declare const readInstances: (repoDir: string) => InstanceDefinitions;
+/** The key in the folder's key file, which is created with a new random key when missing. */
+declare const readOrCreateInstanceKey: (folder: string) => string;
+/**
+ * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, copies in the new build's, and lists them for the next build, with the instance file naming the instance.
+ * The instance's config, key, logs, user data, and anything else in its folder stay as they are. A file the install would remove or replace that can't be opened for writing, such as one a running instance holds, stops it before anything changes.
+ */
+declare const installBuild: ({ from, instances, name, }: {
+    from: string;
+    instances: InstanceMap;
+    name: string;
+}) => Promise<void>;
+/** The first port or folder this instance shares with another, described with that instance, or null when it shares none. */
+declare const findInstanceClash: (own: InstanceResources, others: OtherInstanceResources[]) => string;
+/** The ports moved up together by the smallest multiple of `step` at which none is in `usedPorts`. */
+declare const pickInstancePorts: <Ports extends Record<string, number>>(ports: Ports, usedPorts: number[], step?: number) => Ports;
+
 declare const setLogsPath: (filePath: string) => Promise<void>;
 declare const fileLog: (args: any | any[], options?: {
     type: "debug" | "error" | "warn";
@@ -30,5 +93,5 @@ declare const makePerfLog: (logTag: string, toFile?: boolean) => {
     perfLogTotal: (logStr: string) => void;
 };
 
-export { checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, extendFileName, fileLog, isWithinFolder, makeFolder, makePerfLog, removeEmptyFolders, setLogsPath };
-export type { TreeNode };
+export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
+export type { InstanceBuild, InstanceDefinitions, InstanceMap, InstanceResources, OtherInstanceResources, TreeNode };

@@ -1,5 +1,6 @@
 import { createServer, IncomingMessage, ServerResponse } from "http";
-import { callRpc, RpcRequest, RpcRouter } from "trabecula/utils/rpc";
+import { callRpc, INSTANCE_KEY_HEADER, RpcRequest, RpcRouter } from "trabecula/utils/rpc";
+import { matchesInstanceKey } from "trabecula/utils/server";
 
 const readJsonBody = async (req: IncomingMessage) => {
   const chunks: Buffer[] = [];
@@ -18,12 +19,17 @@ const sendJson = (res: ServerResponse, status: number, body: unknown) => {
 };
 
 /**
- * Serves a router's procedures as `POST /<path>`, with the input as the JSON body.
+ * Serves a router's procedures as `POST /<path>`, with the input as the JSON body. Given the instance's key, it serves only clients that send it.
  * `POST /?batch=1` takes an array of requests and answers once all of them settle, in order.
  */
-export const createRpcServer = (router: RpcRouter) =>
+export const createRpcServer = (router: RpcRouter, key?: string) =>
   createServer(async (req, res) => {
     try {
+      if (key && !matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
+        return sendJson(res, 401, {
+          error: { message: "This instance's key is missing or wrong" },
+        });
+
       if (req.method !== "POST")
         return sendJson(res, 405, {
           error: { message: `RPC requests use POST, not ${req.method}` },

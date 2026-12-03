@@ -1,4 +1,9 @@
-import type { RpcProcedure, RpcRequest, RpcResponse } from "trabecula/utils/rpc/rpc-router";
+import {
+  INSTANCE_KEY_HEADER,
+  type RpcProcedure,
+  type RpcRequest,
+  type RpcResponse,
+} from "trabecula/utils/rpc/rpc-router";
 
 export interface RpcCallOptions {
   signal?: AbortSignal;
@@ -32,6 +37,8 @@ export interface HttpRpcClientOptions {
    * except calls to these paths or with a signal.
    */
   batch?: { exclude?: string[] };
+  /** The instance's key, sent with every request when given, for a server that requires it. */
+  key?: string;
   url: string;
 }
 
@@ -41,10 +48,10 @@ interface QueuedRpcCall {
   resolve: (response: RpcResponse) => void;
 }
 
-const postJson = async (url: string, body: unknown, signal?: AbortSignal) => {
+const postJson = async (url: string, key: string, body: unknown, signal?: AbortSignal) => {
   const res = await fetch(url, {
     body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(key ? { [INSTANCE_KEY_HEADER]: key } : {}) },
     method: "POST",
     signal,
   });
@@ -74,8 +81,8 @@ export const createRpcClient = <Router>(send: RpcSend) => {
   return makeProxy([]) as RpcClient<Router>;
 };
 
-/** Makes a client that sends each call as `POST <url>/<path>`, with the input as the JSON body. */
-export const createHttpRpcClient = <Router>({ batch, url }: HttpRpcClientOptions) => {
+/** Makes a client that sends each call as `POST <url>/<path>`, with the input as the JSON body and the instance's key as a header. */
+export const createHttpRpcClient = <Router>({ batch, key, url }: HttpRpcClientOptions) => {
   let queue: QueuedRpcCall[] = [];
 
   const sendQueue = async () => {
@@ -85,6 +92,7 @@ export const createHttpRpcClient = <Router>({ batch, url }: HttpRpcClientOptions
     try {
       const responses: RpcResponse[] | { error: { message: string } } = await postJson(
         `${url}/?batch=1`,
+        key,
         calls.map((call) => call.request),
       );
 
@@ -108,7 +116,7 @@ export const createHttpRpcClient = <Router>({ batch, url }: HttpRpcClientOptions
     const isBatched = batch && !options?.signal && !batch.exclude?.includes(request.path);
     const response = isBatched
       ? await queueCall(request)
-      : await postJson(`${url}/${request.path}`, request.input, options?.signal);
+      : await postJson(`${url}/${request.path}`, key, request.input, options?.signal);
 
     return readRpcResponse(response);
   };

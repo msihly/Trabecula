@@ -454,6 +454,19 @@ var import_md5_file = __toESM(require("md5-file"));
 var _a;
 var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 
+// trabecula/utils/server/instances.ts
+var APP_FILES_FILE = "app-files.json";
+var INSTANCE_BUILD_FILE = "instance.json";
+var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCE_DATA_NAMES = [
+  APP_FILES_FILE,
+  "config.json",
+  INSTANCE_BUILD_FILE,
+  INSTANCE_KEY_FILE,
+  "logs",
+  "userData"
+].map((name) => name.toLowerCase());
+
 // trabecula/utils/server/logging.ts
 var import_fs = __toESM(require("fs"));
 var import_promises = __toESM(require("fs/promises"));

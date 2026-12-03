@@ -648,6 +648,36 @@ var import_md5_file = __toESM(require("md5-file"));
 var _a;
 var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 
+// trabecula/utils/server/instances.ts
+var import_crypto = require("crypto");
+var APP_FILES_FILE = "app-files.json";
+var INSTANCE_BUILD_FILE = "instance.json";
+var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCE_DATA_NAMES = [
+  APP_FILES_FILE,
+  "config.json",
+  INSTANCE_BUILD_FILE,
+  INSTANCE_KEY_FILE,
+  "logs",
+  "userData"
+].map((name) => name.toLowerCase());
+var INSTANCE_KEY_SLOT = /* @__PURE__ */ Symbol.for("trabecula.instanceKey");
+var getInstanceKey = () => {
+  var _a2;
+  const slots = globalThis;
+  if (slots[INSTANCE_KEY_SLOT] === void 0 && process.env.INSTANCE_KEY) {
+    slots[INSTANCE_KEY_SLOT] = process.env.INSTANCE_KEY;
+    delete process.env.INSTANCE_KEY;
+  }
+  return (_a2 = slots[INSTANCE_KEY_SLOT]) != null ? _a2 : null;
+};
+var matchesInstanceKey = (given, key) => {
+  if (!key || typeof given !== "string") return false;
+  const givenBuffer = Buffer.from(given);
+  const keyBuffer = Buffer.from(key);
+  return givenBuffer.length === keyBuffer.length && (0, import_crypto.timingSafeEqual)(givenBuffer, keyBuffer);
+};
+
 // trabecula/utils/server/logging.ts
 var import_fs = __toESM(require("fs"));
 var import_promises = __toESM(require("fs/promises"));
@@ -715,6 +745,7 @@ var registerProcessLifecycle = ({
 }) => {
   ownProcessTree();
   (0, import_events.setMaxListeners)(0, serverShutdownSignal);
+  getInstanceKey();
   let shutdown;
   let startup;
   const reply = (message) => {
@@ -805,10 +836,17 @@ var registerSocketProcess = (getOptions) => {
   let server;
   registerProcessLifecycle({
     start: () => __async(null, null, function* () {
-      const { events, port, serverOptions } = yield getOptions();
+      const { events, key, port, serverOptions } = yield getOptions();
       checkServerShutdown();
       server = (0, import_http.createServer)();
       io = new import_socket.Server(server, serverOptions);
+      if (key)
+        io.use(
+          (socket, next) => {
+            var _a2;
+            return matchesInstanceKey((_a2 = socket.handshake.auth) == null ? void 0 : _a2.key, key) ? next() : next(new Error("This instance's key is missing or wrong"));
+          }
+        );
       io.on("connection", (socket) => {
         socket.emit("connected");
         events.forEach(

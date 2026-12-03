@@ -1,13 +1,35 @@
 import {
-  __async
+  __async,
+  __spreadValues
 } from "./chunk-5Q6I7MMU.mjs";
 
+// trabecula/utils/rpc/rpc-router.ts
+var INSTANCE_KEY_HEADER = "x-instance-key";
+var getRpcProcedure = (router, path) => {
+  let node = router;
+  for (const key of path.split(".")) {
+    if (typeof node !== "object" || !Object.hasOwn(node, key)) return void 0;
+    node = node[key];
+  }
+  return typeof node === "function" ? node : void 0;
+};
+var callRpc = (_0, _1, _2) => __async(null, [_0, _1, _2], function* (router, { input, path }, context) {
+  var _a;
+  const procedure = getRpcProcedure(router, path);
+  if (!procedure) return { error: { message: `No RPC procedure at "${path}"` } };
+  try {
+    return { data: yield procedure(input, context) };
+  } catch (error) {
+    return { error: { message: (_a = error == null ? void 0 : error.message) != null ? _a : String(error) } };
+  }
+});
+
 // trabecula/utils/rpc/rpc-client.ts
-var postJson = (url, body, signal) => __async(null, null, function* () {
+var postJson = (url, key, body, signal) => __async(null, null, function* () {
   var _a;
   const res = yield fetch(url, {
     body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json" },
+    headers: __spreadValues({ "Content-Type": "application/json" }, key ? { [INSTANCE_KEY_HEADER]: key } : {}),
     method: "POST",
     signal
   });
@@ -28,7 +50,7 @@ var createRpcClient = (send) => {
   });
   return makeProxy([]);
 };
-var createHttpRpcClient = ({ batch, url }) => {
+var createHttpRpcClient = ({ batch, key, url }) => {
   let queue = [];
   const sendQueue = () => __async(null, null, function* () {
     const calls = queue;
@@ -36,6 +58,7 @@ var createHttpRpcClient = ({ batch, url }) => {
     try {
       const responses = yield postJson(
         `${url}/?batch=1`,
+        key,
         calls.map((call) => call.request)
       );
       if ("error" in responses) throw new Error(responses.error.message);
@@ -51,35 +74,16 @@ var createHttpRpcClient = ({ batch, url }) => {
   const send = (request, options) => __async(null, null, function* () {
     var _a;
     const isBatched = batch && !(options == null ? void 0 : options.signal) && !((_a = batch.exclude) == null ? void 0 : _a.includes(request.path));
-    const response = isBatched ? yield queueCall(request) : yield postJson(`${url}/${request.path}`, request.input, options == null ? void 0 : options.signal);
+    const response = isBatched ? yield queueCall(request) : yield postJson(`${url}/${request.path}`, key, request.input, options == null ? void 0 : options.signal);
     return readRpcResponse(response);
   });
   return createRpcClient(send);
 };
 
-// trabecula/utils/rpc/rpc-router.ts
-var getRpcProcedure = (router, path) => {
-  let node = router;
-  for (const key of path.split(".")) {
-    if (typeof node !== "object" || !Object.hasOwn(node, key)) return void 0;
-    node = node[key];
-  }
-  return typeof node === "function" ? node : void 0;
-};
-var callRpc = (_0, _1, _2) => __async(null, [_0, _1, _2], function* (router, { input, path }, context) {
-  var _a;
-  const procedure = getRpcProcedure(router, path);
-  if (!procedure) return { error: { message: `No RPC procedure at "${path}"` } };
-  try {
-    return { data: yield procedure(input, context) };
-  } catch (error) {
-    return { error: { message: (_a = error == null ? void 0 : error.message) != null ? _a : String(error) } };
-  }
-});
-
 export {
+  INSTANCE_KEY_HEADER,
+  callRpc,
   createRpcClient,
-  createHttpRpcClient,
-  callRpc
+  createHttpRpcClient
 };
-//# sourceMappingURL=chunk-CB5XIYF3.mjs.map
+//# sourceMappingURL=chunk-3UYND4GC.mjs.map

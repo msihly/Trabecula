@@ -1,6 +1,11 @@
 import {
+  INSTANCE_KEY_HEADER,
   callRpc
-} from "../../../chunk-CB5XIYF3.mjs";
+} from "../../../chunk-3UYND4GC.mjs";
+import {
+  matchesInstanceKey
+} from "../../../chunk-IRFYXFPR.mjs";
+import "../../../chunk-B3ID2K5C.mjs";
 import {
   __async,
   __forAwait
@@ -32,8 +37,12 @@ var sendJson = (res, status, body) => {
   const json = JSON.stringify(body);
   res.writeHead(status, { "Content-Type": "application/json" }).end(json);
 };
-var createRpcServer = (router) => createServer((req, res) => __async(null, null, function* () {
+var createRpcServer = (router, key) => createServer((req, res) => __async(null, null, function* () {
   try {
+    if (key && !matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
+      return sendJson(res, 401, {
+        error: { message: "This instance's key is missing or wrong" }
+      });
     if (req.method !== "POST")
       return sendJson(res, 405, {
         error: { message: `RPC requests use POST, not ${req.method}` }

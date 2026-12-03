@@ -1,8 +1,9 @@
+import { NativeImage } from 'electron';
 import { ServerManager, ServerManagerOptions } from '../process/index.mjs';
 import '../../server-status-B46yR_M4.mjs';
 
 interface MainProcessOptions {
-    /** Names the app in the dialog shown when another instance holds the lock. */
+    /** Names the app in its lock dialog and instance titles. */
     appName: string;
     /** Port of the development server that unbundled runs load windows from. */
     devPort: number;
@@ -11,19 +12,34 @@ interface MainProcessOptions {
     /** Folder under `extraResources` holding the packaged server bundles. */
     resourcesFolder: string;
 }
-/** Owns the app's process tree, single instance, paths and logs, and stops its servers on quit. */
+/** Owns the app's process tree, its instance's lock, paths, and logs, and stops its servers on quit. */
 declare const registerMainProcess: ({ appName, devPort, mainDir, resourcesFolder, }: MainProcessOptions) => {
+    addInstanceBadge: (icon: NativeImage) => Electron.NativeImage;
     baseUrl: string;
     configPath: string;
     folderPath: string;
     getServers: () => ServerManager;
+    /** The instance's folder, holding its config and logs, its user data and key unless it runs standalone, and for a build, the app. */
+    instanceDir: string;
+    /** The key the instance's servers require of their clients. */
+    instanceKey: string;
+    /** The instance's name. */
+    instanceName: string;
+    /** The app's name followed by the instance's name. */
+    instanceTitle: string;
     isBundled: boolean;
     isPackaged: boolean;
     isShuttingDown: () => boolean;
+    /** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
+    listOtherInstanceConfigs: () => Promise<{
+        configPath: string;
+        name: string;
+    }[]>;
     logsPath: string;
     /** Settles once file logging is set up, or has failed and falls back to the console. */
     logsReady: Promise<void>;
     relaunch: () => void;
+    setInstanceBadge: (color: string | null) => void;
     startServers: ({ mainRequestHandlers, stages, }: Pick<ServerManagerOptions, "mainRequestHandlers" | "stages">) => ServerManager;
 };
 
