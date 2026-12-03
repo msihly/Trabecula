@@ -2,7 +2,7 @@ import {
   fileLog,
   getInstanceKey,
   setLogsPath
-} from "./chunk-IRFYXFPR.mjs";
+} from "./chunk-PXA42ZDO.mjs";
 import {
   __async,
   __pow,
@@ -489,13 +489,13 @@ var ManagedProcess = class {
       if (this.intentionalStop) throw new Error(`${this.def.label} is stopping.`);
       this.message = null;
       this.setState(this.restartCount ? "restarting" : "starting");
-      const { base, configPath, instanceDir, instanceKey, isPackaged, logsPath, resourcesPath } = this.options;
+      const { appDir, base, configPath, instanceKey, isPackaged, logsPath, resourcesPath } = this.options;
       const options = {
         // Isolate terminal signals while keeping descendants inside the owner's Windows job.
         detached: true,
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
+          APP_DIR: appDir,
           CONFIG_PATH: configPath,
-          INSTANCE_DIR: instanceDir != null ? instanceDir : "",
           INSTANCE_KEY: instanceKey != null ? instanceKey : "",
           IS_PACKAGED: isPackaged ? "1" : "0",
           LOGS_PATH: logsPath,
@@ -706,4 +706,4 @@ export {
   registerProcessLifecycle,
   ServerManager
 };
-//# sourceMappingURL=chunk-LCETULCP.mjs.map
+//# sourceMappingURL=chunk-66MOWFBD.mjs.map

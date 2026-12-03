@@ -23,7 +23,7 @@ export const getInstanceAppId = (appName: string, folder: string) =>
  * - A development run runs as the one `--instance=<name>` names in the repository's instances file, or else its dev instance, with its user data in that instance's folder.
  * - A build without an instance file, such as a release, and a development run in a repository without an instances file, run standalone as their own instance in the app's folder, named after it, with the user data folder the app has always used beside its resources.
  *
- * A launch that can't run comes back with why. The user data folder is created if it's missing, as Electron only takes one that exists.
+ * A launch that can't run comes back with why, and a standalone run says so. The user data folder is created if it's missing, as Electron only takes one that exists.
  */
 export const resolveInstance = ({
   appDir,
@@ -41,6 +41,7 @@ export const resolveInstance = ({
 
   let folder: string = null;
   let instances: InstanceMap = {};
+  let isStandalone = false;
   let name: string = null;
   let userDataPath: string = null;
 
@@ -49,6 +50,7 @@ export const resolveInstance = ({
       const build = readInstanceBuild(appDir);
 
       folder = appDir;
+      isStandalone = !build;
       name = build?.name ?? standaloneName;
       instances = build?.instances ?? { [name]: appDir };
       userDataPath = path.resolve(build ? appDir : folderPath, "userData");
@@ -57,6 +59,7 @@ export const resolveInstance = ({
         throw new Error(`"${arg}" can't be run, as ${appDir} has no instances.json.`);
 
       folder = appDir;
+      isStandalone = true;
       name = standaloneName;
       instances = { [name]: appDir };
       userDataPath = path.resolve(folderPath, "userData");
@@ -76,12 +79,20 @@ export const resolveInstance = ({
 
     fs.mkdirSync(userDataPath, { recursive: true });
 
-    return { error: null as string, folder: path.resolve(folder), instances, name, userDataPath };
+    return {
+      error: null as string,
+      folder: path.resolve(folder),
+      instances,
+      isStandalone,
+      name,
+      userDataPath,
+    };
   } catch (error) {
     return {
       error: error.message as string,
       folder: null as string,
       instances,
+      isStandalone: false,
       name: null as string,
       userDataPath: null as string,
     };

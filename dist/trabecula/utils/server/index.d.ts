@@ -50,6 +50,8 @@ declare const APP_FILES_FILE = "app-files.json";
 declare const INSTANCE_BUILD_FILE = "instance.json";
 /** The file in an instance's user data folder holding the key its servers require. */
 declare const INSTANCE_KEY_FILE = "instance.key";
+/** The folder in an instance's folder holding the temp files of the instance and every program it starts, emptied each time the instance starts. */
+declare const INSTANCE_TEMP_FOLDER = "temp";
 /** The file in a repository defining its instances. */
 declare const INSTANCES_FILE = "instances.json";
 /** Whether the map lists the instance itself, never a name every object inherits, such as `toString`. */
@@ -58,7 +60,7 @@ declare const hasInstance: (instances: InstanceMap, name: string) => any;
 declare const getInstanceId: (folder: string) => string;
 /** The key a server process requires of its clients, read once from `INSTANCE_KEY`, which is then removed so the programs the process starts never inherit it. */
 declare const getInstanceKey: () => string;
-/** A folder in the system temp folder, followed by the instance's ID, from `INSTANCE_DIR`, so instances never clear each other's. */
+/** A folder in the instance's temp folder, which the main process makes the temp folder of every process it starts. */
 declare const getInstanceTempPath: (folderName: string) => string;
 /** Whether two paths name the same file or folder. */
 declare const isSamePath: (a: string, b: string) => boolean;
@@ -93,5 +95,5 @@ declare const makePerfLog: (logTag: string, toFile?: boolean) => {
     perfLogTotal: (logStr: string) => void;
 };
 
-export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
+export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, INSTANCE_TEMP_FOLDER, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
 export type { InstanceBuild, InstanceDefinitions, InstanceMap, InstanceResources, OtherInstanceResources, TreeNode };

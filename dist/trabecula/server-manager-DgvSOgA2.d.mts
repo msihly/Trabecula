@@ -8,11 +8,11 @@ interface ServerProcessDef {
     label: string;
 }
 interface ServerManagerOptions {
+    /** The app's folder, the repository for a run from source or the executable's folder for a build, which the processes read as `APP_DIR`. */
+    appDir: string;
     /** Folder containing each process's built `<fileName>.js`. */
     base: string;
     configPath: string;
-    /** The instance's folder, which the processes read as `INSTANCE_DIR`. */
-    instanceDir?: string;
     /** The key the processes can require of their clients, which they read as `INSTANCE_KEY`. */
     instanceKey?: string;
     isPackaged: boolean;

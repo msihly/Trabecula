@@ -74,6 +74,7 @@ module.exports = __toCommonJS(electron_exports);
 
 // trabecula/utils/electron/main-process.ts
 var import_electron2 = require("electron");
+var import_fs5 = __toESM(require("fs"));
 var import_path6 = __toESM(require("path"));
 
 // trabecula/utils/common/constants.ts
@@ -495,6 +496,7 @@ var import_crypto = require("crypto");
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCE_TEMP_FOLDER = "temp";
 var INSTANCES_FILE = "instances.json";
 var INSTANCE_NAME_REGEX = /^[\w-]+$/;
 var INSTANCE_DATA_NAMES = [
@@ -503,6 +505,7 @@ var INSTANCE_DATA_NAMES = [
   INSTANCE_BUILD_FILE,
   INSTANCE_KEY_FILE,
   "logs",
+  INSTANCE_TEMP_FOLDER,
   "userData"
 ].map((name) => name.toLowerCase());
 var getFolderKey = (folder) => {
@@ -636,12 +639,14 @@ var resolveInstance = ({
   const standaloneName = import_path3.default.basename(appDir);
   let folder = null;
   let instances = {};
+  let isStandalone = false;
   let name = null;
   let userDataPath = null;
   try {
     if (isPackaged) {
       const build = readInstanceBuild(appDir);
       folder = appDir;
+      isStandalone = !build;
       name = (_b = build == null ? void 0 : build.name) != null ? _b : standaloneName;
       instances = (_c = build == null ? void 0 : build.instances) != null ? _c : { [name]: appDir };
       userDataPath = import_path3.default.resolve(build ? appDir : folderPath, "userData");
@@ -649,6 +654,7 @@ var resolveInstance = ({
       if (arg !== void 0)
         throw new Error(`"${arg}" can't be run, as ${appDir} has no instances.json.`);
       folder = appDir;
+      isStandalone = true;
       name = standaloneName;
       instances = { [name]: appDir };
       userDataPath = import_path3.default.resolve(folderPath, "userData");
@@ -664,12 +670,20 @@ var resolveInstance = ({
       userDataPath = import_path3.default.resolve(folder, "userData");
     }
     import_fs4.default.mkdirSync(userDataPath, { recursive: true });
-    return { error: null, folder: import_path3.default.resolve(folder), instances, name, userDataPath };
+    return {
+      error: null,
+      folder: import_path3.default.resolve(folder),
+      instances,
+      isStandalone,
+      name,
+      userDataPath
+    };
   } catch (error) {
     return {
       error: error.message,
       folder: null,
       instances,
+      isStandalone: false,
       name: null,
       userDataPath: null
     };
@@ -1123,13 +1137,13 @@ var ManagedProcess = class {
       if (this.intentionalStop) throw new Error(`${this.def.label} is stopping.`);
       this.message = null;
       this.setState(this.restartCount ? "restarting" : "starting");
-      const { base, configPath, instanceDir, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
+      const { appDir, base, configPath, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
       const options = {
         // Isolate terminal signals while keeping descendants inside the owner's Windows job.
         detached: true,
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
+          APP_DIR: appDir,
           CONFIG_PATH: configPath,
-          INSTANCE_DIR: instanceDir != null ? instanceDir : "",
           INSTANCE_KEY: instanceKey != null ? instanceKey : "",
           IS_PACKAGED: isPackaged ? "1" : "0",
           LOGS_PATH: logsPath2,
@@ -1347,12 +1361,13 @@ var registerMainProcess = ({
   const appDir = import_path6.default.resolve(folderPath, "..");
   const instance = resolveInstance({ appDir, folderPath, isPackaged });
   const instanceDir = instance.folder;
-  const instanceName = instance.name;
+  const instanceName = instance.isStandalone ? null : instance.name;
   const instanceTitle = instanceName ? `${appName} \xB7 ${instanceName}` : appName;
   const dataDir = instanceDir != null ? instanceDir : appDir;
   const configPath = import_path6.default.resolve(dataDir, "config.json");
   const logsDir = import_path6.default.resolve(dataDir, "logs", (0, import_dayjs.default)().format("YYYY-MM-DD"));
   const logsPath2 = import_path6.default.resolve(logsDir, `${(0, import_dayjs.default)().format("HH[h]mm[m]ss[s]")}.log`);
+  const tempDir = import_path6.default.resolve(dataDir, INSTANCE_TEMP_FOLDER);
   let badgeColor = null;
   let badgeDot = null;
   let instanceKey = null;
@@ -1391,6 +1406,27 @@ var registerMainProcess = ({
   const logsReady = setLogsPath(logsPath2).catch(
     (error) => console.error("Failed to initialize file logging:", error)
   );
+  if (instanceKey) {
+    try {
+      import_fs5.default.rmSync(tempDir, { force: true, recursive: true });
+    } catch (error) {
+      logsReady.then(
+        () => fileLog(`${tempDir} couldn't be emptied: ${error.message}`, { type: "error" })
+      );
+    }
+    try {
+      import_fs5.default.mkdirSync(tempDir, { recursive: true });
+      import_electron2.app.setPath("temp", tempDir);
+    } catch (error) {
+      instanceKey = null;
+      refuseLaunch(
+        `${instanceTitle} can't start`,
+        `Its temp folder couldn't be made: ${error.message}`
+      );
+    }
+  }
+  process.env.TEMP = tempDir;
+  process.env.TMP = tempDir;
   import_electron2.ipcMain.handle("getConfigPath", () => configPath);
   import_electron2.ipcMain.handle("getInstanceKey", () => instanceKey);
   import_electron2.ipcMain.handle("getInstanceName", () => instanceName);
@@ -1403,14 +1439,16 @@ var registerMainProcess = ({
       window.setOverlayIcon(badgeDot, badgeDot ? instanceTitle : "");
   };
   const relaunchCommand = [process.execPath, ...process.argv.slice(1)].map((arg) => `"${arg}"`).join(" ");
-  if (instanceName)
+  if (appId)
     import_electron2.app.on("browser-window-created", (_, window) => {
-      const suffix = ` \xB7 ${instanceName}`;
-      window.on("page-title-updated", (event, title) => {
-        if (title.endsWith(suffix)) return;
-        event.preventDefault();
-        window.setTitle(`${title}${suffix}`);
-      });
+      if (instanceName) {
+        const suffix = ` \xB7 ${instanceName}`;
+        window.on("page-title-updated", (event, title) => {
+          if (title.endsWith(suffix)) return;
+          event.preventDefault();
+          window.setTitle(`${title}${suffix}`);
+        });
+      }
       if (process.platform === "win32")
         window.setAppDetails({
           appIconPath: process.execPath,
@@ -1484,9 +1522,9 @@ var registerMainProcess = ({
       return null;
     }
     servers = new ServerManager({
+      appDir,
       base: isPackaged ? import_path6.default.join(process.resourcesPath, "extraResources", resourcesFolder, "server") : mainDir,
       configPath,
-      instanceDir,
       instanceKey,
       isPackaged,
       logsPath: logsPath2,
@@ -1506,19 +1544,19 @@ var registerMainProcess = ({
     configPath,
     folderPath,
     getServers: () => servers,
-    /** The instance's folder, holding its config and logs, its user data and key unless it runs standalone, and for a build, the app. */
+    /** The instance's folder, holding its config, logs, and temp files, its user data and key unless it runs standalone, and for a build, the app. */
     instanceDir,
     /** The key the instance's servers require of their clients. */
     instanceKey,
-    /** The instance's name. */
+    /** The instance's name, or null for a standalone run. */
     instanceName,
-    /** The app's name followed by the instance's name. */
+    /** The app's name followed by the instance's name, or the app's name alone for a standalone run. */
     instanceTitle,
     isBundled,
     isPackaged,
     isShuttingDown: () => !!shutdown,
     /** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
-    listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instanceName),
+    listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instance.name),
     logsPath: logsPath2,
     /** Settles once file logging is set up, or has failed and falls back to the console. */
     logsReady,

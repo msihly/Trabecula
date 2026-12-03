@@ -40,6 +40,9 @@ export const INSTANCE_BUILD_FILE = "instance.json";
 /** The file in an instance's user data folder holding the key its servers require. */
 export const INSTANCE_KEY_FILE = "instance.key";
 
+/** The folder in an instance's folder holding the temp files of the instance and every program it starts, emptied each time the instance starts. */
+export const INSTANCE_TEMP_FOLDER = "temp";
+
 /** The file in a repository defining its instances. */
 export const INSTANCES_FILE = "instances.json";
 
@@ -53,6 +56,7 @@ const INSTANCE_DATA_NAMES = [
   INSTANCE_BUILD_FILE,
   INSTANCE_KEY_FILE,
   "logs",
+  INSTANCE_TEMP_FOLDER,
   "userData",
 ].map((name) => name.toLowerCase());
 
@@ -94,15 +98,8 @@ export const getInstanceKey = (): string => {
   return slots[INSTANCE_KEY_SLOT] ?? null;
 };
 
-/** A folder in the system temp folder, followed by the instance's ID, from `INSTANCE_DIR`, so instances never clear each other's. */
-export const getInstanceTempPath = (folderName: string) => {
-  const instanceDir = process.env.INSTANCE_DIR;
-
-  return path.join(
-    os.tmpdir(),
-    instanceDir ? `${folderName}-${getInstanceId(instanceDir)}` : folderName,
-  );
-};
+/** A folder in the instance's temp folder, which the main process makes the temp folder of every process it starts. */
+export const getInstanceTempPath = (folderName: string) => path.join(os.tmpdir(), folderName);
 
 /** Whether two paths name the same file or folder. */
 export const isSamePath = (a: string, b: string) => getFolderKey(a) === getFolderKey(b);

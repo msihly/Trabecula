@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, NativeImage } from "electron";
+import fs from "fs";
 import path from "path";
 import { dayjs, SERVER_STATUS_IPC, ServerProcessStatus } from "trabecula/utils/common";
 import {
@@ -15,7 +16,12 @@ import {
   ServerManagerOptions,
   ServerProcessMessage,
 } from "trabecula/utils/process";
-import { fileLog, readOrCreateInstanceKey, setLogsPath } from "trabecula/utils/server";
+import {
+  fileLog,
+  INSTANCE_TEMP_FOLDER,
+  readOrCreateInstanceKey,
+  setLogsPath,
+} from "trabecula/utils/server";
 
 export interface MainProcessOptions {
   /** Names the app in its lock dialog and instance titles. */
@@ -55,7 +61,8 @@ export const registerMainProcess = ({
   const appDir = path.resolve(folderPath, "..");
   const instance = resolveInstance({ appDir, folderPath, isPackaged });
   const instanceDir = instance.folder;
-  const instanceName = instance.name;
+  // A standalone run is known by the app's name alone, as its name is only its folder's.
+  const instanceName = instance.isStandalone ? null : instance.name;
   const instanceTitle = instanceName ? `${appName} · ${instanceName}` : appName;
 
   // A launch refused before it has an instance logs beside the app.
@@ -63,6 +70,7 @@ export const registerMainProcess = ({
   const configPath = path.resolve(dataDir, "config.json");
   const logsDir = path.resolve(dataDir, "logs", dayjs().format("YYYY-MM-DD"));
   const logsPath = path.resolve(logsDir, `${dayjs().format("HH[h]mm[m]ss[s]")}.log`);
+  const tempDir = path.resolve(dataDir, INSTANCE_TEMP_FOLDER);
 
   let badgeColor: string = null;
   let badgeDot: NativeImage = null;
@@ -114,6 +122,32 @@ export const registerMainProcess = ({
     console.error("Failed to initialize file logging:", error),
   );
 
+  // Only the run holding the instance's lock empties its temp folder of what a killed run left, then makes it Electron's temp folder.
+  if (instanceKey) {
+    try {
+      fs.rmSync(tempDir, { force: true, recursive: true });
+    } catch (error) {
+      logsReady.then(() =>
+        fileLog(`${tempDir} couldn't be emptied: ${error.message}`, { type: "error" }),
+      );
+    }
+
+    try {
+      fs.mkdirSync(tempDir, { recursive: true });
+      app.setPath("temp", tempDir);
+    } catch (error) {
+      instanceKey = null;
+      refuseLaunch(
+        `${instanceTitle} can't start`,
+        `Its temp folder couldn't be made: ${error.message}`,
+      );
+    }
+  }
+
+  // The app, its servers, and every program they start keep their temp files in the instance's folder, as Node and Windows programs take their temp folder from TEMP and TMP.
+  process.env.TEMP = tempDir;
+  process.env.TMP = tempDir;
+
   ipcMain.handle("getConfigPath", () => configPath);
   ipcMain.handle("getInstanceKey", () => instanceKey);
   ipcMain.handle("getInstanceName", () => instanceName);
@@ -130,17 +164,19 @@ export const registerMainProcess = ({
     .map((arg) => `"${arg}"`)
     .join(" ");
 
-  // The instance's windows end their titles with its name, relaunch it from a pinned taskbar group, and show its badge whenever they're shown.
-  if (instanceName)
+  // The instance's windows relaunch it from a pinned taskbar group, show its badge whenever they're shown, and end their titles with its name unless it runs standalone.
+  if (appId)
     app.on("browser-window-created", (_, window) => {
-      const suffix = ` · ${instanceName}`;
+      if (instanceName) {
+        const suffix = ` · ${instanceName}`;
 
-      window.on("page-title-updated", (event, title) => {
-        if (title.endsWith(suffix)) return;
+        window.on("page-title-updated", (event, title) => {
+          if (title.endsWith(suffix)) return;
 
-        event.preventDefault();
-        window.setTitle(`${title}${suffix}`);
-      });
+          event.preventDefault();
+          window.setTitle(`${title}${suffix}`);
+        });
+      }
 
       if (process.platform === "win32")
         window.setAppDetails({
@@ -237,11 +273,11 @@ export const registerMainProcess = ({
     }
 
     servers = new ServerManager({
+      appDir,
       base: isPackaged
         ? path.join(process.resourcesPath, "extraResources", resourcesFolder, "server")
         : mainDir,
       configPath,
-      instanceDir,
       instanceKey,
       isPackaged,
       logsPath,
@@ -264,19 +300,19 @@ export const registerMainProcess = ({
     configPath,
     folderPath,
     getServers: () => servers,
-    /** The instance's folder, holding its config and logs, its user data and key unless it runs standalone, and for a build, the app. */
+    /** The instance's folder, holding its config, logs, and temp files, its user data and key unless it runs standalone, and for a build, the app. */
     instanceDir,
     /** The key the instance's servers require of their clients. */
     instanceKey,
-    /** The instance's name. */
+    /** The instance's name, or null for a standalone run. */
     instanceName,
-    /** The app's name followed by the instance's name. */
+    /** The app's name followed by the instance's name, or the app's name alone for a standalone run. */
     instanceTitle,
     isBundled,
     isPackaged,
     isShuttingDown: () => !!shutdown,
     /** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
-    listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instanceName),
+    listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instance.name),
     logsPath,
     /** Settles once file logging is set up, or has failed and falls back to the console. */
     logsReady,

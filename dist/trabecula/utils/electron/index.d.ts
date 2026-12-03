@@ -19,13 +19,13 @@ declare const registerMainProcess: ({ appName, devPort, mainDir, resourcesFolder
     configPath: string;
     folderPath: string;
     getServers: () => ServerManager;
-    /** The instance's folder, holding its config and logs, its user data and key unless it runs standalone, and for a build, the app. */
+    /** The instance's folder, holding its config, logs, and temp files, its user data and key unless it runs standalone, and for a build, the app. */
     instanceDir: string;
     /** The key the instance's servers require of their clients. */
     instanceKey: string;
-    /** The instance's name. */
+    /** The instance's name, or null for a standalone run. */
     instanceName: string;
-    /** The app's name followed by the instance's name. */
+    /** The app's name followed by the instance's name, or the app's name alone for a standalone run. */
     instanceTitle: string;
     isBundled: boolean;
     isPackaged: boolean;

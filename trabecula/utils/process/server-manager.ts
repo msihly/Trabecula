@@ -14,11 +14,11 @@ export interface ServerProcessDef {
 }
 
 export interface ServerManagerOptions {
+  /** The app's folder, the repository for a run from source or the executable's folder for a build, which the processes read as `APP_DIR`. */
+  appDir: string;
   /** Folder containing each process's built `<fileName>.js`. */
   base: string;
   configPath: string;
-  /** The instance's folder, which the processes read as `INSTANCE_DIR`. */
-  instanceDir?: string;
   /** The key the processes can require of their clients, which they read as `INSTANCE_KEY`. */
   instanceKey?: string;
   isPackaged: boolean;
@@ -226,7 +226,7 @@ class ManagedProcess {
     this.message = null;
     this.setState(this.restartCount ? "restarting" : "starting");
 
-    const { base, configPath, instanceDir, instanceKey, isPackaged, logsPath, resourcesPath } =
+    const { appDir, base, configPath, instanceKey, isPackaged, logsPath, resourcesPath } =
       this.options;
 
     const options: ForkOptions & { windowsHide: boolean } = {
@@ -234,8 +234,8 @@ class ManagedProcess {
       detached: true,
       env: {
         ...process.env,
+        APP_DIR: appDir,
         CONFIG_PATH: configPath,
-        INSTANCE_DIR: instanceDir ?? "",
         INSTANCE_KEY: instanceKey ?? "",
         IS_PACKAGED: isPackaged ? "1" : "0",
         LOGS_PATH: logsPath,

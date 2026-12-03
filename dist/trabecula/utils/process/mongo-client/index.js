@@ -458,12 +458,14 @@ var trash = (_a = import_trash.default.default) != null ? _a : import_trash.defa
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCE_TEMP_FOLDER = "temp";
 var INSTANCE_DATA_NAMES = [
   APP_FILES_FILE,
   "config.json",
   INSTANCE_BUILD_FILE,
   INSTANCE_KEY_FILE,
   "logs",
+  INSTANCE_TEMP_FOLDER,
   "userData"
 ].map((name) => name.toLowerCase());
 

@@ -670,12 +670,14 @@ var trash = (_a = import_trash.default.default) != null ? _a : import_trash.defa
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCE_TEMP_FOLDER = "temp";
 var INSTANCE_DATA_NAMES = [
   APP_FILES_FILE,
   "config.json",
   INSTANCE_BUILD_FILE,
   INSTANCE_KEY_FILE,
   "logs",
+  INSTANCE_TEMP_FOLDER,
   "userData"
 ].map((name) => name.toLowerCase());
 var INSTANCE_KEY_SLOT = /* @__PURE__ */ Symbol.for("trabecula.instanceKey");
@@ -1032,13 +1034,13 @@ var ManagedProcess = class {
       if (this.intentionalStop) throw new Error(`${this.def.label} is stopping.`);
       this.message = null;
       this.setState(this.restartCount ? "restarting" : "starting");
-      const { base, configPath, instanceDir, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
+      const { appDir, base, configPath, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
       const options = {
         // Isolate terminal signals while keeping descendants inside the owner's Windows job.
         detached: true,
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
+          APP_DIR: appDir,
           CONFIG_PATH: configPath,
-          INSTANCE_DIR: instanceDir != null ? instanceDir : "",
           INSTANCE_KEY: instanceKey != null ? instanceKey : "",
           IS_PACKAGED: isPackaged ? "1" : "0",
           LOGS_PATH: logsPath2,

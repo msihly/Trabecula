@@ -125,6 +125,7 @@ import os from "os";
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
+var INSTANCE_TEMP_FOLDER = "temp";
 var INSTANCES_FILE = "instances.json";
 var INSTANCE_NAME_REGEX = /^[\w-]+$/;
 var INSTANCE_DATA_NAMES = [
@@ -133,6 +134,7 @@ var INSTANCE_DATA_NAMES = [
   INSTANCE_BUILD_FILE,
   INSTANCE_KEY_FILE,
   "logs",
+  INSTANCE_TEMP_FOLDER,
   "userData"
 ].map((name) => name.toLowerCase());
 var getFolderKey = (folder) => {
@@ -156,13 +158,7 @@ var getInstanceKey = () => {
   }
   return (_a2 = slots[INSTANCE_KEY_SLOT]) != null ? _a2 : null;
 };
-var getInstanceTempPath = (folderName) => {
-  const instanceDir = process.env.INSTANCE_DIR;
-  return path2.join(
-    os.tmpdir(),
-    instanceDir ? `${folderName}-${getInstanceId(instanceDir)}` : folderName
-  );
-};
+var getInstanceTempPath = (folderName) => path2.join(os.tmpdir(), folderName);
 var isSamePath = (a, b) => getFolderKey(a) === getFolderKey(b);
 var matchesInstanceKey = (given, key) => {
   if (!key || typeof given !== "string") return false;
@@ -434,6 +430,7 @@ export {
   APP_FILES_FILE,
   INSTANCE_BUILD_FILE,
   INSTANCE_KEY_FILE,
+  INSTANCE_TEMP_FOLDER,
   INSTANCES_FILE,
   hasInstance,
   getInstanceId,
@@ -451,4 +448,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-IRFYXFPR.mjs.map
+//# sourceMappingURL=chunk-PXA42ZDO.mjs.map
