@@ -626,7 +626,7 @@ var import_fs2 = __toESM(require("fs"));
 var import_path2 = __toESM(require("path"));
 var import_crypto = require("crypto");
 var import_os = __toESM(require("os"));
-var import_promises = __toESM(require("readline/promises"));
+var import_readline = __toESM(require("readline"));
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
@@ -734,13 +734,16 @@ var ensureInstance = (repoDir, name) => __async(null, null, function* () {
     );
   const file = isNewFile ? {} : JSON.parse(import_fs2.default.readFileSync(definitionsPath, "utf-8"));
   const isFirst = !Object.keys(definitions.instances).length;
-  const prompt = import_promises.default.createInterface({ input: process.stdin, output: process.stdout });
+  const prompt = import_readline.default.createInterface({ input: process.stdin, output: process.stdout });
   console.log(
     `${definitionsPath} doesn't list the ${name} instance yet. Its folder holds its config, logs, and user data, and its builds are installed there.`
   );
   try {
     for (; ; ) {
-      const folder = (yield prompt.question(`Full path of the ${name} instance's folder: `)).trim().replace(/^"(.*)"$/, "$1");
+      const answer = yield new Promise(
+        (resolve) => prompt.question(`Full path of the ${name} instance's folder: `, resolve)
+      );
+      const folder = answer.trim().replace(/^"(.*)"$/, "$1");
       let instances = null;
       try {
         instances = parseInstanceMap(__spreadProps(__spreadValues({}, definitions.instances), { [name]: folder }), definitionsPath);
@@ -904,13 +907,13 @@ var pickInstancePorts = (ports, usedPorts, step = 10) => {
 
 // trabecula/utils/server/logging.ts
 var import_fs3 = __toESM(require("fs"));
-var import_promises2 = __toESM(require("fs/promises"));
+var import_promises = __toESM(require("fs/promises"));
 var import_path3 = __toESM(require("path"));
 var logsPath;
 var logStream = null;
 var setLogsPath = (filePath) => __async(null, null, function* () {
   const nextLogsPath = import_path3.default.resolve(filePath);
-  yield import_promises2.default.mkdir(import_path3.default.dirname(nextLogsPath), { recursive: true });
+  yield import_promises.default.mkdir(import_path3.default.dirname(nextLogsPath), { recursive: true });
   const previousStream = logStream;
   const stream = import_fs3.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
   stream.on("error", (err) => {

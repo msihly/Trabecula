@@ -124,7 +124,7 @@ import fs2 from "fs";
 import path2 from "path";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import os from "os";
-import readline from "readline/promises";
+import readline from "readline";
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
@@ -238,7 +238,10 @@ var ensureInstance = (repoDir, name) => __async(null, null, function* () {
   );
   try {
     for (; ; ) {
-      const folder = (yield prompt.question(`Full path of the ${name} instance's folder: `)).trim().replace(/^"(.*)"$/, "$1");
+      const answer = yield new Promise(
+        (resolve) => prompt.question(`Full path of the ${name} instance's folder: `, resolve)
+      );
+      const folder = answer.trim().replace(/^"(.*)"$/, "$1");
       let instances = null;
       try {
         instances = parseInstanceMap(__spreadProps(__spreadValues({}, definitions.instances), { [name]: folder }), definitionsPath);
@@ -498,4 +501,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-FMJOPWOY.mjs.map
+//# sourceMappingURL=chunk-YNK45SPB.mjs.map

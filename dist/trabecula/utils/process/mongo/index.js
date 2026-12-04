@@ -69,7 +69,7 @@ __export(mongo_exports, {
   registerMongoProcess: () => registerMongoProcess
 });
 module.exports = __toCommonJS(mongo_exports);
-var import_promises3 = __toESM(require("fs/promises"));
+var import_promises2 = __toESM(require("fs/promises"));
 var import_mongodb_memory_server = require("mongodb-memory-server");
 var import_mongoose = __toESM(require("mongoose"));
 
@@ -650,7 +650,6 @@ var _a;
 var trash = (_a = import_trash.default.default) != null ? _a : import_trash.default;
 
 // trabecula/utils/server/instances.ts
-var import_promises = __toESM(require("readline/promises"));
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
@@ -677,13 +676,13 @@ var getInstanceKey = () => {
 
 // trabecula/utils/server/logging.ts
 var import_fs = __toESM(require("fs"));
-var import_promises2 = __toESM(require("fs/promises"));
+var import_promises = __toESM(require("fs/promises"));
 var import_path2 = __toESM(require("path"));
 var logsPath;
 var logStream = null;
 var setLogsPath = (filePath) => __async(null, null, function* () {
   const nextLogsPath = import_path2.default.resolve(filePath);
-  yield import_promises2.default.mkdir(import_path2.default.dirname(nextLogsPath), { recursive: true });
+  yield import_promises.default.mkdir(import_path2.default.dirname(nextLogsPath), { recursive: true });
   const previousStream = logStream;
   const stream = import_fs.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
   stream.on("error", (err) => {
@@ -833,7 +832,7 @@ var registerMongoProcess = (getOptions) => {
   registerProcessLifecycle({
     start: () => __async(null, null, function* () {
       const { args, binary, dbName, dbPath, port, replicaSet } = yield getOptions();
-      yield import_promises3.default.mkdir(dbPath, { recursive: true });
+      yield import_promises2.default.mkdir(dbPath, { recursive: true });
       if (isServerStopping()) return;
       fileLog(`[DB] Starting persistent WiredTiger replica-set member ${replicaSet}...`);
       mongoServer = new import_mongodb_memory_server.MongoMemoryServer({

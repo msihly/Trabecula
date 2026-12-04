@@ -52,8 +52,6 @@ export default defineConfig({
     "prettier",
     "react-dom",
     "react",
-    // esbuild doesn't list this Node built-in, so Node loads it at run time.
-    "readline/promises",
     "socket.io",
     "socket.io-client",
     "tss-react",

@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import os from "os";
-import readline from "readline/promises";
+import readline from "readline";
 
 /** Each instance's folder by its name, in the order instances are listed. */
 export type InstanceMap = Record<string, string>;
@@ -219,11 +219,13 @@ export const ensureInstance = async (repoDir: string, name: string) => {
 
   try {
     // A folder that isn't a full path, or that overlaps another instance's, is asked for again.
+    // The callback readline is used because bundlers such as esbuild don't count readline/promises as a Node built-in.
     for (;;) {
       // Explorer's Copy As Path wraps the path in quotes.
-      const folder = (await prompt.question(`Full path of the ${name} instance's folder: `))
-        .trim()
-        .replace(/^"(.*)"$/, "$1");
+      const answer = await new Promise<string>((resolve) =>
+        prompt.question(`Full path of the ${name} instance's folder: `, resolve),
+      );
+      const folder = answer.trim().replace(/^"(.*)"$/, "$1");
 
       let instances: InstanceMap = null;
 
