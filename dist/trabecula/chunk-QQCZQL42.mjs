@@ -201,6 +201,21 @@ var readInstanceBuild = (appDir) => {
     throw new Error(`${buildPath} doesn't name one of its instances.`);
   return { instances, name: build.name };
 };
+var updateOtherInstanceBuilds = (instances, name) => __async(null, null, function* () {
+  for (const [otherName, folder] of Object.entries(instances)) {
+    const buildPath = path2.resolve(folder, INSTANCE_BUILD_FILE);
+    if (otherName !== name && fs2.existsSync(buildPath)) {
+      try {
+        yield fs2.promises.writeFile(
+          buildPath,
+          JSON.stringify({ instances, name: otherName }, null, 2)
+        );
+      } catch (error) {
+        console.error(`${buildPath} couldn't take the instance list: ${error.message}`);
+      }
+    }
+  }
+});
 var getInstancesExample = (name = "dev") => JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
 var readInstances = (repoDir) => {
   const definitionsPath = path2.resolve(repoDir, INSTANCES_FILE);
@@ -257,6 +272,7 @@ var ensureInstance = (repoDir, name) => __async(null, null, function* () {
 `
         );
         console.log(`Added the ${name} instance to ${definitionsPath}.`);
+        yield updateOtherInstanceBuilds(instances, name);
         return { dev, instances };
       }
     }
@@ -379,6 +395,7 @@ var installBuild = (_0) => __async(null, [_0], function* ({
     path2.join(folder, INSTANCE_BUILD_FILE),
     JSON.stringify({ instances, name }, null, 2)
   );
+  yield updateOtherInstanceBuilds(instances, name);
 });
 var findInstanceClash = (own, others) => {
   const ownFolders = own.folders.filter(Boolean);
@@ -524,4 +541,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-7FSNDTXV.mjs.map
+//# sourceMappingURL=chunk-QQCZQL42.mjs.map

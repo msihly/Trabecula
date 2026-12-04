@@ -747,9 +747,9 @@ var registerProcessLifecycle = ({
   start,
   stop
 }) => {
+  getInstanceKey();
   ownProcessTree();
   (0, import_events.setMaxListeners)(0, serverShutdownSignal);
-  getInstanceKey();
   let shutdown;
   let startup;
   const reply = (message) => {

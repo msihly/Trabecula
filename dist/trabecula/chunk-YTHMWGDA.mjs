@@ -2,7 +2,7 @@ import {
   fileLog,
   getInstanceKey,
   setLogsPath
-} from "./chunk-7FSNDTXV.mjs";
+} from "./chunk-QQCZQL42.mjs";
 import {
   __async,
   __pow,
@@ -239,9 +239,9 @@ var registerProcessLifecycle = ({
   start,
   stop
 }) => {
+  getInstanceKey();
   ownProcessTree();
   setMaxListeners(0, serverShutdownSignal);
-  getInstanceKey();
   let shutdown;
   let startup;
   const reply = (message) => {
@@ -706,4 +706,4 @@ export {
   registerProcessLifecycle,
   ServerManager
 };
-//# sourceMappingURL=chunk-QC7JTWQ7.mjs.map
+//# sourceMappingURL=chunk-YTHMWGDA.mjs.map

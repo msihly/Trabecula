@@ -73,14 +73,14 @@ declare const getInstancesExample: (name?: string) => string;
 /** A repository's instance definitions from its instances file, which every instance build and development run needs. */
 declare const readInstances: (repoDir: string) => InstanceDefinitions;
 /**
- * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file, as the dev instance when it's the first.
+ * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file, as the dev instance when it's the first, and to the instance file of every other instance with a build installed.
  * Without a terminal to ask in, it says what to add instead. Instances already listed are never changed.
  */
 declare const ensureInstance: (repoDir: string, name: string) => Promise<InstanceDefinitions>;
 /** The key in the folder's key file, which is created with a new random key when missing. */
 declare const readOrCreateInstanceKey: (folder: string) => string;
 /**
- * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, copies in the new build's, and lists them for the next build, with the instance file naming the instance.
+ * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, copies in the new build's, and lists them for the next build, with the instance file naming the instance. Every other instance with a build installed gets the instance list in its instance file too.
  * The instance's config, key, logs, user data, and anything else in its folder stay as they are. A file the install would remove or replace that can't be opened for writing, such as one a running instance holds, stops it before anything changes.
  */
 declare const installBuild: ({ from, instances, name, }: {

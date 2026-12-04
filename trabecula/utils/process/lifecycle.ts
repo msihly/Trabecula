@@ -111,11 +111,11 @@ export const registerProcessLifecycle = ({
   start: (message: ServerProcessMessage) => Promise<Pick<ServerProcessMessage, "uri"> | void>;
   stop: () => Promise<void>;
 }) => {
-  ownProcessTree();
-  setMaxListeners(0, serverShutdownSignal);
-
   // Read before the process starts any program, which then can't inherit the key.
   getInstanceKey();
+
+  ownProcessTree();
+  setMaxListeners(0, serverShutdownSignal);
 
   let shutdown: Promise<void>;
   let startup: Promise<Pick<ServerProcessMessage, "uri"> | void>;

@@ -703,6 +703,21 @@ var readInstanceBuild = (appDir) => {
     throw new Error(`${buildPath} doesn't name one of its instances.`);
   return { instances, name: build.name };
 };
+var updateOtherInstanceBuilds = (instances, name) => __async(null, null, function* () {
+  for (const [otherName, folder] of Object.entries(instances)) {
+    const buildPath = import_path2.default.resolve(folder, INSTANCE_BUILD_FILE);
+    if (otherName !== name && import_fs2.default.existsSync(buildPath)) {
+      try {
+        yield import_fs2.default.promises.writeFile(
+          buildPath,
+          JSON.stringify({ instances, name: otherName }, null, 2)
+        );
+      } catch (error) {
+        console.error(`${buildPath} couldn't take the instance list: ${error.message}`);
+      }
+    }
+  }
+});
 var getInstancesExample = (name = "dev") => JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
 var readInstances = (repoDir) => {
   const definitionsPath = import_path2.default.resolve(repoDir, INSTANCES_FILE);
@@ -759,6 +774,7 @@ var ensureInstance = (repoDir, name) => __async(null, null, function* () {
 `
         );
         console.log(`Added the ${name} instance to ${definitionsPath}.`);
+        yield updateOtherInstanceBuilds(instances, name);
         return { dev, instances };
       }
     }
@@ -881,6 +897,7 @@ var installBuild = (_0) => __async(null, [_0], function* ({
     import_path2.default.join(folder, INSTANCE_BUILD_FILE),
     JSON.stringify({ instances, name }, null, 2)
   );
+  yield updateOtherInstanceBuilds(instances, name);
 });
 var findInstanceClash = (own, others) => {
   const ownFolders = own.folders.filter(Boolean);

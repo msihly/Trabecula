@@ -22,7 +22,7 @@ export const getInstanceAppId = (appName: string, folder: string) =>
  * The instance this launch runs as, with every instance's folder and its user data folder:
  * - A build runs in its own folder as the instance in the instance file beside its executable.
  * - A development run runs as the one `--instance=<name>` names in the repository's instances file, or else its dev instance, with its user data in that instance's folder.
- * - A build without an instance file, such as a release, and a development run in a repository without an instances file, run standalone as their own instance in the app's folder, named after it, with the user data folder the app has always used beside its resources.
+ * - A build without an instance file, such as a release, and a development run in a repository without an instances file, run standalone as their own instance in the app's folder, named after it, with their user data in a `userData` folder in their resources folder.
  *
  * A launch that can't run comes back with why, and a standalone run says so. The user data folder is created if it's missing, as Electron only takes one that exists.
  */
