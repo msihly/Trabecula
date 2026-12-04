@@ -3,6 +3,7 @@ import path from "path";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import os from "os";
 import readline from "readline";
+import { PALETTE } from "trabecula/utils/common";
 
 /** Each instance's folder by its name, in the order instances are listed. */
 export type InstanceMap = Record<string, string>;
@@ -476,4 +477,30 @@ export const pickInstancePorts = <Ports extends Record<string, number>>(
   }
 
   throw new Error("No free set of ports is left for another instance.");
+};
+
+/** Badge colors in the order instances take them, each of a different hue so instances' badges stay apart. */
+const INSTANCE_COLORS: string[] = [
+  PALETTE.blue[500],
+  PALETTE.red[500],
+  PALETTE.green[500],
+  PALETTE.amber[500],
+  PALETTE.violet[500],
+  PALETTE.cyan[500],
+  PALETTE.pink[500],
+  PALETTE.lime[500],
+  PALETTE.orange[500],
+  PALETTE.teal[500],
+  PALETTE.indigo[500],
+  PALETTE.fuchsia[500],
+];
+
+/** The badge color other instances use least, the earliest listed on a tie, so an instance's badge differs from every other's while any color is free. */
+export const pickInstanceColor = (usedColors: string[]) => {
+  const used = usedColors.filter(Boolean).map((color) => color.toLowerCase());
+  const getUseCount = (color: string) => used.filter((usedColor) => usedColor === color).length;
+
+  return INSTANCE_COLORS.reduce((picked, color) =>
+    getUseCount(color) < getUseCount(picked) ? color : picked,
+  );
 };

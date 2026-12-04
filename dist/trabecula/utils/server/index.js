@@ -92,6 +92,7 @@ __export(server_exports, {
   makePerfLog: () => makePerfLog,
   matchesInstanceKey: () => matchesInstanceKey,
   md5File: () => import_md5_file.default,
+  pickInstanceColor: () => pickInstanceColor,
   pickInstancePorts: () => pickInstancePorts,
   readInstanceBuild: () => readInstanceBuild,
   readInstances: () => readInstances,
@@ -904,6 +905,27 @@ var pickInstancePorts = (ports, usedPorts, step = 10) => {
   }
   throw new Error("No free set of ports is left for another instance.");
 };
+var INSTANCE_COLORS = [
+  PALETTE.blue[500],
+  PALETTE.red[500],
+  PALETTE.green[500],
+  PALETTE.amber[500],
+  PALETTE.violet[500],
+  PALETTE.cyan[500],
+  PALETTE.pink[500],
+  PALETTE.lime[500],
+  PALETTE.orange[500],
+  PALETTE.teal[500],
+  PALETTE.indigo[500],
+  PALETTE.fuchsia[500]
+];
+var pickInstanceColor = (usedColors) => {
+  const used = usedColors.filter(Boolean).map((color) => color.toLowerCase());
+  const getUseCount = (color) => used.filter((usedColor) => usedColor === color).length;
+  return INSTANCE_COLORS.reduce(
+    (picked, color) => getUseCount(color) < getUseCount(picked) ? color : picked
+  );
+};
 
 // trabecula/utils/server/logging.ts
 var import_fs3 = __toESM(require("fs"));
@@ -996,6 +1018,7 @@ var makePerfLog = (logTag, toFile = false) => {
   makePerfLog,
   matchesInstanceKey,
   md5File,
+  pickInstanceColor,
   pickInstancePorts,
   readInstanceBuild,
   readInstances,

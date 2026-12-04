@@ -1,4 +1,5 @@
 import {
+  PALETTE,
   dayjs,
   handleErrors,
   round,
@@ -402,6 +403,27 @@ var pickInstancePorts = (ports, usedPorts, step = 10) => {
   }
   throw new Error("No free set of ports is left for another instance.");
 };
+var INSTANCE_COLORS = [
+  PALETTE.blue[500],
+  PALETTE.red[500],
+  PALETTE.green[500],
+  PALETTE.amber[500],
+  PALETTE.violet[500],
+  PALETTE.cyan[500],
+  PALETTE.pink[500],
+  PALETTE.lime[500],
+  PALETTE.orange[500],
+  PALETTE.teal[500],
+  PALETTE.indigo[500],
+  PALETTE.fuchsia[500]
+];
+var pickInstanceColor = (usedColors) => {
+  const used = usedColors.filter(Boolean).map((color) => color.toLowerCase());
+  const getUseCount = (color) => used.filter((usedColor) => usedColor === color).length;
+  return INSTANCE_COLORS.reduce(
+    (picked, color) => getUseCount(color) < getUseCount(picked) ? color : picked
+  );
+};
 
 // trabecula/utils/server/logging.ts
 import fs3 from "fs";
@@ -497,8 +519,9 @@ export {
   installBuild,
   findInstanceClash,
   pickInstancePorts,
+  pickInstanceColor,
   setLogsPath,
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-YNK45SPB.mjs.map
+//# sourceMappingURL=chunk-7FSNDTXV.mjs.map

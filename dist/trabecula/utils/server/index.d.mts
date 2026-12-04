@@ -92,6 +92,8 @@ declare const installBuild: ({ from, instances, name, }: {
 declare const findInstanceClash: (own: InstanceResources, others: OtherInstanceResources[]) => string;
 /** The ports moved up together by the smallest multiple of `step` at which none is in `usedPorts`. */
 declare const pickInstancePorts: <Ports extends Record<string, number>>(ports: Ports, usedPorts: number[], step?: number) => Ports;
+/** The badge color other instances use least, the earliest listed on a tie, so an instance's badge differs from every other's while any color is free. */
+declare const pickInstanceColor: (usedColors: string[]) => string;
 
 declare const setLogsPath: (filePath: string) => Promise<void>;
 declare const fileLog: (args: any | any[], options?: {
@@ -102,5 +104,5 @@ declare const makePerfLog: (logTag: string, toFile?: boolean) => {
     perfLogTotal: (logStr: string) => void;
 };
 
-export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, INSTANCE_TEMP_FOLDER, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, ensureInstance, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, getInstancesExample, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
+export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, INSTANCE_TEMP_FOLDER, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, ensureInstance, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, getInstancesExample, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstanceColor, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
 export type { InstanceBuild, InstanceDefinitions, InstanceMap, InstanceResources, OtherInstanceResources, TreeNode };

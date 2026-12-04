@@ -578,6 +578,20 @@ var readOrCreateInstanceKey = (folder) => {
   if (!key) throw new Error(`${keyPath} is empty.`);
   return key;
 };
+var INSTANCE_COLORS = [
+  PALETTE.blue[500],
+  PALETTE.red[500],
+  PALETTE.green[500],
+  PALETTE.amber[500],
+  PALETTE.violet[500],
+  PALETTE.cyan[500],
+  PALETTE.pink[500],
+  PALETTE.lime[500],
+  PALETTE.orange[500],
+  PALETTE.teal[500],
+  PALETTE.indigo[500],
+  PALETTE.fuchsia[500]
+];
 
 // trabecula/utils/server/logging.ts
 var import_fs3 = __toESM(require("fs"));

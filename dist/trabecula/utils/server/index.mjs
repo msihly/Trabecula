@@ -25,13 +25,14 @@ import {
   makeFolder,
   makePerfLog,
   matchesInstanceKey,
+  pickInstanceColor,
   pickInstancePorts,
   readInstanceBuild,
   readInstances,
   readOrCreateInstanceKey,
   removeEmptyFolders,
   setLogsPath
-} from "../../chunk-YNK45SPB.mjs";
+} from "../../chunk-7FSNDTXV.mjs";
 import "../../chunk-B3ID2K5C.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {
@@ -61,6 +62,7 @@ export {
   makePerfLog,
   matchesInstanceKey,
   default2 as md5File,
+  pickInstanceColor,
   pickInstancePorts,
   readInstanceBuild,
   readInstances,

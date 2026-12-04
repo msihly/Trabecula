@@ -498,6 +498,20 @@ var matchesInstanceKey = (given, key) => {
   const keyBuffer = Buffer.from(key);
   return givenBuffer.length === keyBuffer.length && (0, import_crypto.timingSafeEqual)(givenBuffer, keyBuffer);
 };
+var INSTANCE_COLORS = [
+  PALETTE.blue[500],
+  PALETTE.red[500],
+  PALETTE.green[500],
+  PALETTE.amber[500],
+  PALETTE.violet[500],
+  PALETTE.cyan[500],
+  PALETTE.pink[500],
+  PALETTE.lime[500],
+  PALETTE.orange[500],
+  PALETTE.teal[500],
+  PALETTE.indigo[500],
+  PALETTE.fuchsia[500]
+];
 
 // trabecula/utils/process/rpc.ts
 var readJsonBody = (req) => __async(null, null, function* () {
