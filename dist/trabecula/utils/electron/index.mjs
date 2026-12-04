@@ -3,19 +3,20 @@ import {
   ServerManager,
   ownProcessTree,
   releaseProcessTreeForRelaunch
-} from "../../chunk-66MOWFBD.mjs";
+} from "../../chunk-W36GYW5V.mjs";
 import {
   INSTANCES_FILE,
   INSTANCE_TEMP_FOLDER,
   checkFileExists,
   fileLog,
   getInstanceId,
+  getInstancesExample,
   hasInstance,
   readInstanceBuild,
   readInstances,
   readOrCreateInstanceKey,
   setLogsPath
-} from "../../chunk-PXA42ZDO.mjs";
+} from "../../chunk-FMJOPWOY.mjs";
 import {
   SERVER_STATUS_IPC,
   dayjs
@@ -57,7 +58,9 @@ var resolveInstance = ({
       userDataPath = path.resolve(build ? appDir : folderPath, "userData");
     } else if (!fs.existsSync(path.resolve(appDir, INSTANCES_FILE))) {
       if (arg !== void 0)
-        throw new Error(`"${arg}" can't be run, as ${appDir} has no instances.json.`);
+        throw new Error(
+          `"${arg}" can't be run, as ${appDir} has no instances.json, which names each instance's folder, such as ${getInstancesExample(arg)}.`
+        );
       folder = appDir;
       isStandalone = true;
       name = standaloneName;

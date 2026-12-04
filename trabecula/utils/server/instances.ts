@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import os from "os";
+import readline from "readline/promises";
 
 /** Each instance's folder by its name, in the order instances are listed. */
 export type InstanceMap = Record<string, string>;
@@ -161,6 +162,10 @@ export const readInstanceBuild = (appDir: string): InstanceBuild => {
   return { instances, name: build.name };
 };
 
+/** An instances file listing one instance, as messages show the file's format. */
+export const getInstancesExample = (name = "dev") =>
+  JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
+
 /** A repository's instance definitions from its instances file, which every instance build and development run needs. */
 export const readInstances = (repoDir: string): InstanceDefinitions => {
   const definitionsPath = path.resolve(repoDir, INSTANCES_FILE);
@@ -172,7 +177,7 @@ export const readInstances = (repoDir: string): InstanceDefinitions => {
   } catch (error) {
     throw new Error(
       error.code === "ENOENT"
-        ? `${definitionsPath} is missing. It names each instance's folder, such as { "dev": "dev", "instances": { "dev": "C:\\\\Instances\\\\Dev" } }.`
+        ? `${definitionsPath} is missing. It names each instance's folder, such as ${getInstancesExample()}.`
         : `${definitionsPath} can't be read: ${error.message}`,
     );
   }
@@ -182,6 +187,67 @@ export const readInstances = (repoDir: string): InstanceDefinitions => {
     throw new Error(`The dev instance in ${definitionsPath} isn't one of its instances.`);
 
   return { dev: definitions.dev, instances };
+};
+
+/**
+ * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file, as the dev instance when it's the first.
+ * Without a terminal to ask in, it says what to add instead. Instances already listed are never changed.
+ */
+export const ensureInstance = async (repoDir: string, name: string) => {
+  const definitionsPath = path.resolve(repoDir, INSTANCES_FILE);
+  const isNewFile = !fs.existsSync(definitionsPath);
+  const definitions: InstanceDefinitions = isNewFile ? { instances: {} } : readInstances(repoDir);
+
+  if (!INSTANCE_NAME_REGEX.test(name))
+    throw new Error(
+      `"${name}" isn't a valid instance name. Use letters, digits, underscores, and hyphens.`,
+    );
+  else if (hasInstance(definitions.instances, name)) return definitions;
+  else if (!process.stdin.isTTY || !process.stdout.isTTY)
+    throw new Error(
+      `${definitionsPath} doesn't list the ${name} instance. Add its folder, such as ${getInstancesExample(name)}, or run this in a terminal to be asked for it.`,
+    );
+
+  // Other settings in an existing file are kept as they are.
+  const file = isNewFile ? {} : JSON.parse(fs.readFileSync(definitionsPath, "utf-8"));
+  const isFirst = !Object.keys(definitions.instances).length;
+  const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
+
+  console.log(
+    `${definitionsPath} doesn't list the ${name} instance yet. Its folder holds its config, logs, and user data, and its builds are installed there.`,
+  );
+
+  try {
+    // A folder that isn't a full path, or that overlaps another instance's, is asked for again.
+    for (;;) {
+      // Explorer's Copy As Path wraps the path in quotes.
+      const folder = (await prompt.question(`Full path of the ${name} instance's folder: `))
+        .trim()
+        .replace(/^"(.*)"$/, "$1");
+
+      let instances: InstanceMap = null;
+
+      try {
+        instances = parseInstanceMap({ ...definitions.instances, [name]: folder }, definitionsPath);
+      } catch (error) {
+        console.error(error.message);
+      }
+
+      if (instances) {
+        const dev = definitions.dev ?? (isFirst ? name : undefined);
+
+        fs.writeFileSync(
+          definitionsPath,
+          `${JSON.stringify({ ...file, dev, instances: { ...file.instances, [name]: folder } }, null, 2)}\n`,
+        );
+        console.log(`Added the ${name} instance to ${definitionsPath}.`);
+
+        return { dev, instances } satisfies InstanceDefinitions;
+      }
+    }
+  } finally {
+    prompt.close();
+  }
 };
 
 /** The key in the folder's key file, which is created with a new random key when missing. */

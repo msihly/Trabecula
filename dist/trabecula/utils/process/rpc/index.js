@@ -479,6 +479,7 @@ var trash = (_a = import_trash.default.default) != null ? _a : import_trash.defa
 
 // trabecula/utils/server/instances.ts
 var import_crypto = require("crypto");
+var import_promises = __toESM(require("readline/promises"));
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";

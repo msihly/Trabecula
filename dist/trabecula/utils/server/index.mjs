@@ -10,12 +10,14 @@ import {
   deleteFile,
   dirToFilePaths,
   dirToFolderPaths,
+  ensureInstance,
   extendFileName,
   fileLog,
   findInstanceClash,
   getInstanceId,
   getInstanceKey,
   getInstanceTempPath,
+  getInstancesExample,
   hasInstance,
   installBuild,
   isSamePath,
@@ -29,7 +31,7 @@ import {
   readOrCreateInstanceKey,
   removeEmptyFolders,
   setLogsPath
-} from "../../chunk-PXA42ZDO.mjs";
+} from "../../chunk-FMJOPWOY.mjs";
 import "../../chunk-B3ID2K5C.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {
@@ -43,12 +45,14 @@ export {
   deleteFile,
   dirToFilePaths,
   dirToFolderPaths,
+  ensureInstance,
   extendFileName,
   fileLog,
   findInstanceClash,
   getInstanceId,
   getInstanceKey,
   getInstanceTempPath,
+  getInstancesExample,
   hasInstance,
   installBuild,
   isSamePath,

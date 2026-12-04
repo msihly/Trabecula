@@ -3,6 +3,7 @@ import path from "path";
 import {
   checkFileExists,
   getInstanceId,
+  getInstancesExample,
   hasInstance,
   InstanceMap,
   INSTANCES_FILE,
@@ -56,7 +57,9 @@ export const resolveInstance = ({
       userDataPath = path.resolve(build ? appDir : folderPath, "userData");
     } else if (!fs.existsSync(path.resolve(appDir, INSTANCES_FILE))) {
       if (arg !== undefined)
-        throw new Error(`"${arg}" can't be run, as ${appDir} has no instances.json.`);
+        throw new Error(
+          `"${arg}" can't be run, as ${appDir} has no instances.json, which names each instance's folder, such as ${getInstancesExample(arg)}.`,
+        );
 
       folder = appDir;
       isStandalone = true;

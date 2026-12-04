@@ -68,8 +68,15 @@ declare const isSamePath: (a: string, b: string) => boolean;
 declare const matchesInstanceKey: (given: unknown, key: string) => boolean;
 /** The instance a build runs as, from the instance file beside its executable, or null when it has none. */
 declare const readInstanceBuild: (appDir: string) => InstanceBuild;
+/** An instances file listing one instance, as messages show the file's format. */
+declare const getInstancesExample: (name?: string) => string;
 /** A repository's instance definitions from its instances file, which every instance build and development run needs. */
 declare const readInstances: (repoDir: string) => InstanceDefinitions;
+/**
+ * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file, as the dev instance when it's the first.
+ * Without a terminal to ask in, it says what to add instead. Instances already listed are never changed.
+ */
+declare const ensureInstance: (repoDir: string, name: string) => Promise<InstanceDefinitions>;
 /** The key in the folder's key file, which is created with a new random key when missing. */
 declare const readOrCreateInstanceKey: (folder: string) => string;
 /**
@@ -95,5 +102,5 @@ declare const makePerfLog: (logTag: string, toFile?: boolean) => {
     perfLogTotal: (logStr: string) => void;
 };
 
-export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, INSTANCE_TEMP_FOLDER, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
+export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, INSTANCE_TEMP_FOLDER, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, ensureInstance, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, getInstancesExample, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
 export type { InstanceBuild, InstanceDefinitions, InstanceMap, InstanceResources, OtherInstanceResources, TreeNode };

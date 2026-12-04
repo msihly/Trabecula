@@ -493,6 +493,7 @@ var checkFileExists = (path7) => __async(null, null, function* () {
 var import_fs2 = __toESM(require("fs"));
 var import_path = __toESM(require("path"));
 var import_crypto = require("crypto");
+var import_promises = __toESM(require("readline/promises"));
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
@@ -550,6 +551,7 @@ var readInstanceBuild = (appDir) => {
     throw new Error(`${buildPath} doesn't name one of its instances.`);
   return { instances, name: build.name };
 };
+var getInstancesExample = (name = "dev") => JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
 var readInstances = (repoDir) => {
   const definitionsPath = import_path.default.resolve(repoDir, INSTANCES_FILE);
   let definitions;
@@ -557,7 +559,7 @@ var readInstances = (repoDir) => {
     definitions = JSON.parse(import_fs2.default.readFileSync(definitionsPath, "utf-8"));
   } catch (error) {
     throw new Error(
-      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as { "dev": "dev", "instances": { "dev": "C:\\\\Instances\\\\Dev" } }.` : `${definitionsPath} can't be read: ${error.message}`
+      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as ${getInstancesExample()}.` : `${definitionsPath} can't be read: ${error.message}`
     );
   }
   const instances = parseInstanceMap(definitions == null ? void 0 : definitions.instances, definitionsPath);
@@ -580,13 +582,13 @@ var readOrCreateInstanceKey = (folder) => {
 
 // trabecula/utils/server/logging.ts
 var import_fs3 = __toESM(require("fs"));
-var import_promises = __toESM(require("fs/promises"));
+var import_promises2 = __toESM(require("fs/promises"));
 var import_path2 = __toESM(require("path"));
 var logsPath;
 var logStream = null;
 var setLogsPath = (filePath) => __async(null, null, function* () {
   const nextLogsPath = import_path2.default.resolve(filePath);
-  yield import_promises.default.mkdir(import_path2.default.dirname(nextLogsPath), { recursive: true });
+  yield import_promises2.default.mkdir(import_path2.default.dirname(nextLogsPath), { recursive: true });
   const previousStream = logStream;
   const stream = import_fs3.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
   stream.on("error", (err) => {
@@ -652,7 +654,9 @@ var resolveInstance = ({
       userDataPath = import_path3.default.resolve(build ? appDir : folderPath, "userData");
     } else if (!import_fs4.default.existsSync(import_path3.default.resolve(appDir, INSTANCES_FILE))) {
       if (arg !== void 0)
-        throw new Error(`"${arg}" can't be run, as ${appDir} has no instances.json.`);
+        throw new Error(
+          `"${arg}" can't be run, as ${appDir} has no instances.json, which names each instance's folder, such as ${getInstancesExample(arg)}.`
+        );
       folder = appDir;
       isStandalone = true;
       name = standaloneName;

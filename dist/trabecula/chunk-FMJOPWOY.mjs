@@ -5,7 +5,9 @@ import {
   sleep
 } from "./chunk-B3ID2K5C.mjs";
 import {
-  __async
+  __async,
+  __spreadProps,
+  __spreadValues
 } from "./chunk-5Q6I7MMU.mjs";
 
 // trabecula/utils/server/files.ts
@@ -122,6 +124,7 @@ import fs2 from "fs";
 import path2 from "path";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import os from "os";
+import readline from "readline/promises";
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
@@ -197,6 +200,7 @@ var readInstanceBuild = (appDir) => {
     throw new Error(`${buildPath} doesn't name one of its instances.`);
   return { instances, name: build.name };
 };
+var getInstancesExample = (name = "dev") => JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
 var readInstances = (repoDir) => {
   const definitionsPath = path2.resolve(repoDir, INSTANCES_FILE);
   let definitions;
@@ -204,7 +208,7 @@ var readInstances = (repoDir) => {
     definitions = JSON.parse(fs2.readFileSync(definitionsPath, "utf-8"));
   } catch (error) {
     throw new Error(
-      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as { "dev": "dev", "instances": { "dev": "C:\\\\Instances\\\\Dev" } }.` : `${definitionsPath} can't be read: ${error.message}`
+      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as ${getInstancesExample()}.` : `${definitionsPath} can't be read: ${error.message}`
     );
   }
   const instances = parseInstanceMap(definitions == null ? void 0 : definitions.instances, definitionsPath);
@@ -212,6 +216,50 @@ var readInstances = (repoDir) => {
     throw new Error(`The dev instance in ${definitionsPath} isn't one of its instances.`);
   return { dev: definitions.dev, instances };
 };
+var ensureInstance = (repoDir, name) => __async(null, null, function* () {
+  var _a2;
+  const definitionsPath = path2.resolve(repoDir, INSTANCES_FILE);
+  const isNewFile = !fs2.existsSync(definitionsPath);
+  const definitions = isNewFile ? { instances: {} } : readInstances(repoDir);
+  if (!INSTANCE_NAME_REGEX.test(name))
+    throw new Error(
+      `"${name}" isn't a valid instance name. Use letters, digits, underscores, and hyphens.`
+    );
+  else if (hasInstance(definitions.instances, name)) return definitions;
+  else if (!process.stdin.isTTY || !process.stdout.isTTY)
+    throw new Error(
+      `${definitionsPath} doesn't list the ${name} instance. Add its folder, such as ${getInstancesExample(name)}, or run this in a terminal to be asked for it.`
+    );
+  const file = isNewFile ? {} : JSON.parse(fs2.readFileSync(definitionsPath, "utf-8"));
+  const isFirst = !Object.keys(definitions.instances).length;
+  const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
+  console.log(
+    `${definitionsPath} doesn't list the ${name} instance yet. Its folder holds its config, logs, and user data, and its builds are installed there.`
+  );
+  try {
+    for (; ; ) {
+      const folder = (yield prompt.question(`Full path of the ${name} instance's folder: `)).trim().replace(/^"(.*)"$/, "$1");
+      let instances = null;
+      try {
+        instances = parseInstanceMap(__spreadProps(__spreadValues({}, definitions.instances), { [name]: folder }), definitionsPath);
+      } catch (error) {
+        console.error(error.message);
+      }
+      if (instances) {
+        const dev = (_a2 = definitions.dev) != null ? _a2 : isFirst ? name : void 0;
+        fs2.writeFileSync(
+          definitionsPath,
+          `${JSON.stringify(__spreadProps(__spreadValues({}, file), { dev, instances: __spreadProps(__spreadValues({}, file.instances), { [name]: folder }) }), null, 2)}
+`
+        );
+        console.log(`Added the ${name} instance to ${definitionsPath}.`);
+        return { dev, instances };
+      }
+    }
+  } finally {
+    prompt.close();
+  }
+});
 var readOrCreateInstanceKey = (folder) => {
   const keyPath = path2.resolve(folder, INSTANCE_KEY_FILE);
   try {
@@ -439,7 +487,9 @@ export {
   isSamePath,
   matchesInstanceKey,
   readInstanceBuild,
+  getInstancesExample,
   readInstances,
+  ensureInstance,
   readOrCreateInstanceKey,
   installBuild,
   findInstanceClash,
@@ -448,4 +498,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-PXA42ZDO.mjs.map
+//# sourceMappingURL=chunk-FMJOPWOY.mjs.map

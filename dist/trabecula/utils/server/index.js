@@ -1,9 +1,26 @@
 var __create = Object.create;
 var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
 var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -59,12 +76,14 @@ __export(server_exports, {
   deleteFile: () => deleteFile,
   dirToFilePaths: () => dirToFilePaths,
   dirToFolderPaths: () => dirToFolderPaths,
+  ensureInstance: () => ensureInstance,
   extendFileName: () => extendFileName,
   fileLog: () => fileLog,
   findInstanceClash: () => findInstanceClash,
   getInstanceId: () => getInstanceId,
   getInstanceKey: () => getInstanceKey,
   getInstanceTempPath: () => getInstanceTempPath,
+  getInstancesExample: () => getInstancesExample,
   hasInstance: () => hasInstance,
   installBuild: () => installBuild,
   isSamePath: () => isSamePath,
@@ -607,6 +626,7 @@ var import_fs2 = __toESM(require("fs"));
 var import_path2 = __toESM(require("path"));
 var import_crypto = require("crypto");
 var import_os = __toESM(require("os"));
+var import_promises = __toESM(require("readline/promises"));
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
@@ -682,6 +702,7 @@ var readInstanceBuild = (appDir) => {
     throw new Error(`${buildPath} doesn't name one of its instances.`);
   return { instances, name: build.name };
 };
+var getInstancesExample = (name = "dev") => JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
 var readInstances = (repoDir) => {
   const definitionsPath = import_path2.default.resolve(repoDir, INSTANCES_FILE);
   let definitions;
@@ -689,7 +710,7 @@ var readInstances = (repoDir) => {
     definitions = JSON.parse(import_fs2.default.readFileSync(definitionsPath, "utf-8"));
   } catch (error) {
     throw new Error(
-      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as { "dev": "dev", "instances": { "dev": "C:\\\\Instances\\\\Dev" } }.` : `${definitionsPath} can't be read: ${error.message}`
+      error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as ${getInstancesExample()}.` : `${definitionsPath} can't be read: ${error.message}`
     );
   }
   const instances = parseInstanceMap(definitions == null ? void 0 : definitions.instances, definitionsPath);
@@ -697,6 +718,50 @@ var readInstances = (repoDir) => {
     throw new Error(`The dev instance in ${definitionsPath} isn't one of its instances.`);
   return { dev: definitions.dev, instances };
 };
+var ensureInstance = (repoDir, name) => __async(null, null, function* () {
+  var _a2;
+  const definitionsPath = import_path2.default.resolve(repoDir, INSTANCES_FILE);
+  const isNewFile = !import_fs2.default.existsSync(definitionsPath);
+  const definitions = isNewFile ? { instances: {} } : readInstances(repoDir);
+  if (!INSTANCE_NAME_REGEX.test(name))
+    throw new Error(
+      `"${name}" isn't a valid instance name. Use letters, digits, underscores, and hyphens.`
+    );
+  else if (hasInstance(definitions.instances, name)) return definitions;
+  else if (!process.stdin.isTTY || !process.stdout.isTTY)
+    throw new Error(
+      `${definitionsPath} doesn't list the ${name} instance. Add its folder, such as ${getInstancesExample(name)}, or run this in a terminal to be asked for it.`
+    );
+  const file = isNewFile ? {} : JSON.parse(import_fs2.default.readFileSync(definitionsPath, "utf-8"));
+  const isFirst = !Object.keys(definitions.instances).length;
+  const prompt = import_promises.default.createInterface({ input: process.stdin, output: process.stdout });
+  console.log(
+    `${definitionsPath} doesn't list the ${name} instance yet. Its folder holds its config, logs, and user data, and its builds are installed there.`
+  );
+  try {
+    for (; ; ) {
+      const folder = (yield prompt.question(`Full path of the ${name} instance's folder: `)).trim().replace(/^"(.*)"$/, "$1");
+      let instances = null;
+      try {
+        instances = parseInstanceMap(__spreadProps(__spreadValues({}, definitions.instances), { [name]: folder }), definitionsPath);
+      } catch (error) {
+        console.error(error.message);
+      }
+      if (instances) {
+        const dev = (_a2 = definitions.dev) != null ? _a2 : isFirst ? name : void 0;
+        import_fs2.default.writeFileSync(
+          definitionsPath,
+          `${JSON.stringify(__spreadProps(__spreadValues({}, file), { dev, instances: __spreadProps(__spreadValues({}, file.instances), { [name]: folder }) }), null, 2)}
+`
+        );
+        console.log(`Added the ${name} instance to ${definitionsPath}.`);
+        return { dev, instances };
+      }
+    }
+  } finally {
+    prompt.close();
+  }
+});
 var readOrCreateInstanceKey = (folder) => {
   const keyPath = import_path2.default.resolve(folder, INSTANCE_KEY_FILE);
   try {
@@ -839,13 +904,13 @@ var pickInstancePorts = (ports, usedPorts, step = 10) => {
 
 // trabecula/utils/server/logging.ts
 var import_fs3 = __toESM(require("fs"));
-var import_promises = __toESM(require("fs/promises"));
+var import_promises2 = __toESM(require("fs/promises"));
 var import_path3 = __toESM(require("path"));
 var logsPath;
 var logStream = null;
 var setLogsPath = (filePath) => __async(null, null, function* () {
   const nextLogsPath = import_path3.default.resolve(filePath);
-  yield import_promises.default.mkdir(import_path3.default.dirname(nextLogsPath), { recursive: true });
+  yield import_promises2.default.mkdir(import_path3.default.dirname(nextLogsPath), { recursive: true });
   const previousStream = logStream;
   const stream = import_fs3.default.createWriteStream(nextLogsPath, { encoding: "utf8", flags: "a" });
   stream.on("error", (err) => {
@@ -912,12 +977,14 @@ var makePerfLog = (logTag, toFile = false) => {
   deleteFile,
   dirToFilePaths,
   dirToFolderPaths,
+  ensureInstance,
   extendFileName,
   fileLog,
   findInstanceClash,
   getInstanceId,
   getInstanceKey,
   getInstanceTempPath,
+  getInstancesExample,
   hasInstance,
   installBuild,
   isSamePath,
