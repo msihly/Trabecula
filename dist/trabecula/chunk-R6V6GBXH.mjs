@@ -611,6 +611,7 @@ var Button = (_a) => {
     loading = false,
     margins,
     maxWidth,
+    minWidth = "fit-content",
     outlined = false,
     outlineFill = "transparent",
     outlineFillOnHover,
@@ -656,6 +657,7 @@ var Button = (_a) => {
     "loading",
     "margins",
     "maxWidth",
+    "minWidth",
     "outlined",
     "outlineFill",
     "outlineFillOnHover",
@@ -699,6 +701,7 @@ var Button = (_a) => {
     justify,
     margins,
     maxWidth,
+    minWidth,
     outlined,
     outlineFill,
     outlineFillOnHover,
@@ -739,6 +742,7 @@ var Button = (_a) => {
             spacing: "0.3rem",
             height: "100%",
             width: "100%",
+            minWidth: 0,
             padding: hasPill ? resolvedPadding : void 0,
             children: [
               startNode,
@@ -797,7 +801,7 @@ var useClasses2 = makeClasses((props) => {
       paddingRight: (_k = (_j = props.padding) == null ? void 0 : _j.right) != null ? _k : linkPadding,
       paddingLeft: (_m = (_l = props.padding) == null ? void 0 : _l.left) != null ? _m : linkPadding,
       maxWidth: props.maxWidth,
-      minWidth: "fit-content",
+      minWidth: props.minWidth,
       height: props.height,
       width: props.width,
       backgroundColor: bgColor,
@@ -7293,4 +7297,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-RW5RQPUM.mjs.map
+//# sourceMappingURL=chunk-R6V6GBXH.mjs.map

@@ -68,6 +68,8 @@ interface ButtonProps extends Omit<ButtonProps$1, "children" | "color" | "compon
     loading?: boolean;
     margins?: Margins;
     maxWidth?: CSS["maxWidth"];
+    /** The narrowest the button gets, which fits its content by default. Lower it to let the text truncate in a crowded row. */
+    minWidth?: CSS["minWidth"];
     outlined?: boolean;
     outlineFill?: CssColor;
     outlineFillOnHover?: CssColor;
@@ -90,7 +92,7 @@ interface ButtonProps extends Omit<ButtonProps$1, "children" | "color" | "compon
     whiteSpace?: CSS["whiteSpace"];
     width?: CSS["width"];
 }
-declare const Button: ({ borderColorOnHover, borderRadiuses, borders, boxShadow, className, color, colorOnHover, dense, endNode, fontFamily, fontSize, fontWeight, height, href, icon, iconProps, iconRight, iconSize, justify, loading, margins, maxWidth, outlined, outlineFill, outlineFillOnHover, padding, pill, pillPosition, pillWidth, size, startNode, text, textClassName, textColor, textColorOnHover, textProps, textTransform, tooltip, tooltipProps, type, underline, variant, whiteSpace, width, ...props }: ButtonProps) => react.JSX.Element;
+declare const Button: ({ borderColorOnHover, borderRadiuses, borders, boxShadow, className, color, colorOnHover, dense, endNode, fontFamily, fontSize, fontWeight, height, href, icon, iconProps, iconRight, iconSize, justify, loading, margins, maxWidth, minWidth, outlined, outlineFill, outlineFillOnHover, padding, pill, pillPosition, pillWidth, size, startNode, text, textClassName, textColor, textColorOnHover, textProps, textTransform, tooltip, tooltipProps, type, underline, variant, whiteSpace, width, ...props }: ButtonProps) => react.JSX.Element;
 
 interface ButtonWithInsetProps extends ButtonProps {
     insetText: string;

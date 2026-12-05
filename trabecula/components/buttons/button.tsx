@@ -57,6 +57,8 @@ export interface ButtonProps extends Omit<
   loading?: boolean;
   margins?: Margins;
   maxWidth?: CSS["maxWidth"];
+  /** The narrowest the button gets, which fits its content by default. Lower it to let the text truncate in a crowded row. */
+  minWidth?: CSS["minWidth"];
   outlined?: boolean;
   outlineFill?: CssColor;
   outlineFillOnHover?: CssColor;
@@ -103,6 +105,7 @@ export const Button = ({
   loading = false,
   margins,
   maxWidth,
+  minWidth = "fit-content",
   outlined = false,
   outlineFill = "transparent",
   outlineFillOnHover,
@@ -156,6 +159,7 @@ export const Button = ({
     justify,
     margins,
     maxWidth,
+    minWidth,
     outlined,
     outlineFill,
     outlineFillOnHover,
@@ -199,6 +203,7 @@ export const Button = ({
           spacing="0.3rem"
           height="100%"
           width="100%"
+          minWidth={0}
           padding={hasPill ? resolvedPadding : undefined}
         >
           {startNode}
@@ -243,6 +248,7 @@ interface ClassesProps extends Pick<
   | "justify"
   | "margins"
   | "maxWidth"
+  | "minWidth"
   | "outlined"
   | "outlineFill"
   | "outlineFillOnHover"
@@ -308,7 +314,7 @@ const useClasses = makeClasses((props: ClassesProps) => {
       paddingRight: props.padding?.right ?? linkPadding,
       paddingLeft: props.padding?.left ?? linkPadding,
       maxWidth: props.maxWidth,
-      minWidth: "fit-content",
+      minWidth: props.minWidth,
       height: props.height,
       width: props.width,
       backgroundColor: bgColor,
