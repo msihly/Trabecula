@@ -407,6 +407,7 @@ const assertInstallable = async (
 /**
  * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, copies in the new build's, and lists them for the next build, with the instance file naming the instance. Every other instance with a build installed gets the instance list in its instance file too.
  * The instance's config, key, logs, user data, and anything else in its folder stay as they are. A file the install would remove or replace that can't be opened for writing, such as one a running instance holds, stops it before anything changes.
+ * The build may sit in the instance's folder, such as a dist folder kept there, but not in an entry the build installs, and the instance's folder may not sit in the build.
  */
 export const installBuild = async ({
   from,
@@ -420,8 +421,8 @@ export const installBuild = async ({
   if (!hasInstance(instances, name)) throw new Error(`"${name}" isn't one of the instances.`);
 
   const folder = instances[name];
-  if (getIsOverlapping(from, folder))
-    throw new Error(`The build in ${from} and the ${name} instance's folder overlap.`);
+  if (getFolderKey(folder).startsWith(getFolderKey(from)))
+    throw new Error(`The ${name} instance's folder is in the build in ${from}.`);
 
   const files = await listFiles(from);
 
@@ -432,6 +433,20 @@ export const installBuild = async ({
     );
 
   const previousFiles = await readAppFiles(folder);
+
+  // A build inside the instance's folder can't sit in an entry the install removes or copies into, which would reach the build itself.
+  const buildEntry = getIsOverlapping(from, folder)
+    ? path.relative(folder, from).split(path.sep)[0]
+    : null;
+  if (
+    buildEntry &&
+    [...previousFiles, ...files].some(
+      (file) => path.normalize(file).split(path.sep)[0].toLowerCase() === buildEntry.toLowerCase(),
+    )
+  )
+    throw new Error(
+      `The build in ${from} is in ${path.join(folder, buildEntry)}, which the ${name} instance's builds install.`,
+    );
 
   await assertInstallable(folder, name, previousFiles, files);
 

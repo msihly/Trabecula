@@ -3,7 +3,7 @@ import {
   ServerManager,
   ownProcessTree,
   releaseProcessTreeForRelaunch
-} from "../../chunk-YTHMWGDA.mjs";
+} from "../../chunk-WJMRB3LM.mjs";
 import {
   INSTANCES_FILE,
   INSTANCE_TEMP_FOLDER,
@@ -16,7 +16,7 @@ import {
   readInstances,
   readOrCreateInstanceKey,
   setLogsPath
-} from "../../chunk-QQCZQL42.mjs";
+} from "../../chunk-B2FJUBCR.mjs";
 import {
   SERVER_STATUS_IPC,
   dayjs

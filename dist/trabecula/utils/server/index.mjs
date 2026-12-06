@@ -32,7 +32,7 @@ import {
   readOrCreateInstanceKey,
   removeEmptyFolders,
   setLogsPath
-} from "../../chunk-QQCZQL42.mjs";
+} from "../../chunk-B2FJUBCR.mjs";
 import "../../chunk-B3ID2K5C.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {

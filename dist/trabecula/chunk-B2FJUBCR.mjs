@@ -367,8 +367,8 @@ var installBuild = (_0) => __async(null, [_0], function* ({
 }) {
   if (!hasInstance(instances, name)) throw new Error(`"${name}" isn't one of the instances.`);
   const folder = instances[name];
-  if (getIsOverlapping(from, folder))
-    throw new Error(`The build in ${from} and the ${name} instance's folder overlap.`);
+  if (getFolderKey(folder).startsWith(getFolderKey(from)))
+    throw new Error(`The ${name} instance's folder is in the build in ${from}.`);
   const files = yield listFiles(from);
   const dataFile = files.find((file) => !getIsAppFilePath(file));
   if (dataFile)
@@ -376,6 +376,13 @@ var installBuild = (_0) => __async(null, [_0], function* ({
       `The build in ${from} has ${dataFile}, which only the instance's own data uses.`
     );
   const previousFiles = yield readAppFiles(folder);
+  const buildEntry = getIsOverlapping(from, folder) ? path2.relative(folder, from).split(path2.sep)[0] : null;
+  if (buildEntry && [...previousFiles, ...files].some(
+    (file) => path2.normalize(file).split(path2.sep)[0].toLowerCase() === buildEntry.toLowerCase()
+  ))
+    throw new Error(
+      `The build in ${from} is in ${path2.join(folder, buildEntry)}, which the ${name} instance's builds install.`
+    );
   yield assertInstallable(folder, name, previousFiles, files);
   for (const file of previousFiles) yield fs2.promises.rm(path2.join(folder, file), { force: true });
   const emptiedFolders = [...new Set(previousFiles.flatMap(listParentFolders))].sort(
@@ -541,4 +548,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-QQCZQL42.mjs.map
+//# sourceMappingURL=chunk-B2FJUBCR.mjs.map

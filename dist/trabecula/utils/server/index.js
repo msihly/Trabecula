@@ -869,8 +869,8 @@ var installBuild = (_0) => __async(null, [_0], function* ({
 }) {
   if (!hasInstance(instances, name)) throw new Error(`"${name}" isn't one of the instances.`);
   const folder = instances[name];
-  if (getIsOverlapping(from, folder))
-    throw new Error(`The build in ${from} and the ${name} instance's folder overlap.`);
+  if (getFolderKey(folder).startsWith(getFolderKey(from)))
+    throw new Error(`The ${name} instance's folder is in the build in ${from}.`);
   const files = yield listFiles(from);
   const dataFile = files.find((file) => !getIsAppFilePath(file));
   if (dataFile)
@@ -878,6 +878,13 @@ var installBuild = (_0) => __async(null, [_0], function* ({
       `The build in ${from} has ${dataFile}, which only the instance's own data uses.`
     );
   const previousFiles = yield readAppFiles(folder);
+  const buildEntry = getIsOverlapping(from, folder) ? import_path2.default.relative(folder, from).split(import_path2.default.sep)[0] : null;
+  if (buildEntry && [...previousFiles, ...files].some(
+    (file) => import_path2.default.normalize(file).split(import_path2.default.sep)[0].toLowerCase() === buildEntry.toLowerCase()
+  ))
+    throw new Error(
+      `The build in ${from} is in ${import_path2.default.join(folder, buildEntry)}, which the ${name} instance's builds install.`
+    );
   yield assertInstallable(folder, name, previousFiles, files);
   for (const file of previousFiles) yield import_fs2.default.promises.rm(import_path2.default.join(folder, file), { force: true });
   const emptiedFolders = [...new Set(previousFiles.flatMap(listParentFolders))].sort(
