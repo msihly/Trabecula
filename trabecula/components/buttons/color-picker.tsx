@@ -11,7 +11,7 @@ import {
   View,
   ViewProps,
 } from "trabecula/components";
-import { colors, CSS, CssColor } from "trabecula/utils/client";
+import { colors, CSS, CssColor, makeClasses } from "trabecula/utils/client";
 import { chunkArray, getPaletteColorName } from "trabecula/utils/common";
 
 export interface ColorPickerProps extends Omit<ButtonProps, "onChange" | "value"> {
@@ -41,6 +41,8 @@ export const ColorPicker = Comp(
     width = "fit-content",
     ...buttonProps
   }: ColorPickerProps) => {
+    const { css } = useClasses(null);
+
     const handleNoColor = () => setValue(null);
 
     const renderSwatch = (c: CssColor) => (
@@ -109,17 +111,32 @@ export const ColorPicker = Comp(
             column
             flex="0 1 auto"
             minHeight={0}
-            overflow="auto"
+            overflow="hidden"
             bgColor={colors.foreground}
           >
-            {swatches.map((swatch, i) => (
-              <View key={i} row>
-                {swatch.map(renderSwatch)}
-              </View>
-            ))}
+            <View
+              column
+              flex="0 1 auto"
+              minHeight={0}
+              overflow="hidden auto"
+              className={css.palette}
+            >
+              {swatches.map((swatch, i) => (
+                <View key={i} row>
+                  {swatch.map(renderSwatch)}
+                </View>
+              ))}
+            </View>
           </HeaderWrapper>
         </View>
       </MenuButton>
     );
   },
 );
+
+const useClasses = makeClasses({
+  // The scrollbar's space is kept whether or not it shows, so the picker's width includes it and no column is pushed out.
+  palette: {
+    scrollbarGutter: "stable",
+  },
+});
