@@ -3,20 +3,19 @@ import {
   ServerManager,
   ownProcessTree,
   releaseProcessTreeForRelaunch
-} from "../../chunk-WJMRB3LM.mjs";
+} from "../../chunk-3LPDKYHG.mjs";
 import {
-  INSTANCES_FILE,
+  INSTANCE_BUILD_FILE,
   INSTANCE_TEMP_FOLDER,
   checkFileExists,
   fileLog,
   getInstanceId,
-  getInstancesExample,
   hasInstance,
   readInstanceBuild,
   readInstances,
   readOrCreateInstanceKey,
   setLogsPath
-} from "../../chunk-B2FJUBCR.mjs";
+} from "../../chunk-LLJTIMUX.mjs";
 import {
   SERVER_STATUS_IPC,
   dayjs
@@ -37,61 +36,38 @@ var INSTANCE_ARG = "--instance=";
 var getInstanceAppId = (appName, folder) => `${appName}.${getInstanceId(folder)}`;
 var resolveInstance = ({
   appDir,
-  folderPath,
   isPackaged
 }) => {
-  var _a, _b, _c;
+  var _a;
   const arg = (_a = process.argv.find((value) => value.startsWith(INSTANCE_ARG))) == null ? void 0 : _a.slice(INSTANCE_ARG.length);
-  const standaloneName = path.basename(appDir);
-  let folder = null;
-  let instances = {};
-  let isStandalone = false;
-  let name = null;
-  let userDataPath = null;
   try {
+    let folder;
+    let instances;
+    let name;
     if (isPackaged) {
       const build = readInstanceBuild(appDir);
+      if (!build)
+        throw new Error(`${appDir} has no ${INSTANCE_BUILD_FILE} naming the instance it runs as.`);
       folder = appDir;
-      isStandalone = !build;
-      name = (_b = build == null ? void 0 : build.name) != null ? _b : standaloneName;
-      instances = (_c = build == null ? void 0 : build.instances) != null ? _c : { [name]: appDir };
-      userDataPath = path.resolve(build ? appDir : folderPath, "userData");
-    } else if (!fs.existsSync(path.resolve(appDir, INSTANCES_FILE))) {
-      if (arg !== void 0)
-        throw new Error(
-          `"${arg}" can't be run, as ${appDir} has no instances.json, which names each instance's folder, such as ${getInstancesExample(arg)}.`
-        );
-      folder = appDir;
-      isStandalone = true;
-      name = standaloneName;
-      instances = { [name]: appDir };
-      userDataPath = path.resolve(folderPath, "userData");
+      instances = build.instances;
+      name = build.name;
     } else {
       const definitions = readInstances(appDir);
-      name = arg != null ? arg : definitions.dev;
-      if (!name)
-        throw new Error(`Name the instance to run, or set "dev" in ${appDir}'s instances.json.`);
-      else if (!hasInstance(definitions.instances, name))
-        throw new Error(`"${name}" isn't one of the instances in ${appDir}'s instances.json.`);
-      folder = definitions.instances[name];
+      if (arg === void 0) throw new Error("Name the instance to run, as --instance=<name>.");
+      else if (!hasInstance(definitions.instances, arg))
+        throw new Error(`"${arg}" isn't one of the instances in ${appDir}'s instances.json.`);
+      folder = definitions.instances[arg];
       instances = definitions.instances;
-      userDataPath = path.resolve(folder, "userData");
+      name = arg;
     }
+    const userDataPath = path.resolve(folder, "userData");
     fs.mkdirSync(userDataPath, { recursive: true });
-    return {
-      error: null,
-      folder: path.resolve(folder),
-      instances,
-      isStandalone,
-      name,
-      userDataPath
-    };
+    return { error: null, folder: path.resolve(folder), instances, name, userDataPath };
   } catch (error) {
     return {
       error: error.message,
       folder: null,
-      instances,
-      isStandalone: false,
+      instances: {},
       name: null,
       userDataPath: null
     };
@@ -215,9 +191,9 @@ var registerMainProcess = ({
   const folderPath = isPackaged ? process.resourcesPath : rootDir;
   const baseUrl = isBundled ? `file://${path2.resolve(rootDir, "..", isPackaged ? "" : "build", "index.html")}` : `http://localhost:${devPort}${!!process.env.HMR ? "/index.hmr.html" : ""}`;
   const appDir = path2.resolve(folderPath, "..");
-  const instance = resolveInstance({ appDir, folderPath, isPackaged });
+  const instance = resolveInstance({ appDir, isPackaged });
   const instanceDir = instance.folder;
-  const instanceName = instance.isStandalone ? null : instance.name;
+  const instanceName = instance.name;
   const instanceTitle = instanceName ? `${appName} \xB7 ${instanceName}` : appName;
   const dataDir = instanceDir != null ? instanceDir : appDir;
   const configPath = path2.resolve(dataDir, "config.json");
@@ -297,14 +273,12 @@ var registerMainProcess = ({
   const relaunchCommand = [process.execPath, ...process.argv.slice(1)].map((arg) => `"${arg}"`).join(" ");
   if (appId)
     app.on("browser-window-created", (_, window) => {
-      if (instanceName) {
-        const suffix = ` \xB7 ${instanceName}`;
-        window.on("page-title-updated", (event, title) => {
-          if (title.endsWith(suffix)) return;
-          event.preventDefault();
-          window.setTitle(`${title}${suffix}`);
-        });
-      }
+      const suffix = ` \xB7 ${instanceName}`;
+      window.on("page-title-updated", (event, title) => {
+        if (title.endsWith(suffix)) return;
+        event.preventDefault();
+        window.setTitle(`${title}${suffix}`);
+      });
       if (process.platform === "win32")
         window.setAppDetails({
           appIconPath: process.execPath,
@@ -400,13 +374,13 @@ var registerMainProcess = ({
     configPath,
     folderPath,
     getServers: () => servers,
-    /** The instance's folder, holding its config, logs, and temp files, its user data and key unless it runs standalone, and for a build, the app. */
+    /** The instance's folder, holding its config, logs, temp files, user data, and key, and for a build, the app. */
     instanceDir,
     /** The key the instance's servers require of their clients. */
     instanceKey,
-    /** The instance's name, or null for a standalone run. */
+    /** The instance's name, or null for a launch refused before it has one. */
     instanceName,
-    /** The app's name followed by the instance's name, or the app's name alone for a standalone run. */
+    /** The app's name followed by the instance's name, or the app's name alone for a launch refused before it has one. */
     instanceTitle,
     isBundled,
     isPackaged,

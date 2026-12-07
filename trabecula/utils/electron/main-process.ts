@@ -59,10 +59,10 @@ export const registerMainProcess = ({
     : `http://localhost:${devPort}${!!process.env.HMR ? "/index.hmr.html" : ""}`;
 
   const appDir = path.resolve(folderPath, "..");
-  const instance = resolveInstance({ appDir, folderPath, isPackaged });
+  const instance = resolveInstance({ appDir, isPackaged });
   const instanceDir = instance.folder;
-  // A standalone run is known by the app's name alone, as its name is only its folder's.
-  const instanceName = instance.isStandalone ? null : instance.name;
+  const instanceName = instance.name;
+  // A launch refused before it has an instance is known by the app's name alone.
   const instanceTitle = instanceName ? `${appName} · ${instanceName}` : appName;
 
   // A launch refused before it has an instance logs beside the app.
@@ -164,19 +164,17 @@ export const registerMainProcess = ({
     .map((arg) => `"${arg}"`)
     .join(" ");
 
-  // The instance's windows relaunch it from a pinned taskbar group, show its badge whenever they're shown, and end their titles with its name unless it runs standalone.
+  // The instance's windows relaunch it from a pinned taskbar group, show its badge whenever they're shown, and end their titles with its name.
   if (appId)
     app.on("browser-window-created", (_, window) => {
-      if (instanceName) {
-        const suffix = ` · ${instanceName}`;
+      const suffix = ` · ${instanceName}`;
 
-        window.on("page-title-updated", (event, title) => {
-          if (title.endsWith(suffix)) return;
+      window.on("page-title-updated", (event, title) => {
+        if (title.endsWith(suffix)) return;
 
-          event.preventDefault();
-          window.setTitle(`${title}${suffix}`);
-        });
-      }
+        event.preventDefault();
+        window.setTitle(`${title}${suffix}`);
+      });
 
       if (process.platform === "win32")
         window.setAppDetails({
@@ -300,13 +298,13 @@ export const registerMainProcess = ({
     configPath,
     folderPath,
     getServers: () => servers,
-    /** The instance's folder, holding its config, logs, and temp files, its user data and key unless it runs standalone, and for a build, the app. */
+    /** The instance's folder, holding its config, logs, temp files, user data, and key, and for a build, the app. */
     instanceDir,
     /** The key the instance's servers require of their clients. */
     instanceKey,
-    /** The instance's name, or null for a standalone run. */
+    /** The instance's name, or null for a launch refused before it has one. */
     instanceName,
-    /** The app's name followed by the instance's name, or the app's name alone for a standalone run. */
+    /** The app's name followed by the instance's name, or the app's name alone for a launch refused before it has one. */
     instanceTitle,
     isBundled,
     isPackaged,

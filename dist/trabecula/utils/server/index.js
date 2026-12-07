@@ -718,7 +718,7 @@ var updateOtherInstanceBuilds = (instances, name) => __async(null, null, functio
     }
   }
 });
-var getInstancesExample = (name = "dev") => JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
+var getInstancesExample = (name = "main") => JSON.stringify({ instances: { [name]: `C:\\Instances\\${name}` } });
 var readInstances = (repoDir) => {
   const definitionsPath = import_path2.default.resolve(repoDir, INSTANCES_FILE);
   let definitions;
@@ -729,13 +729,9 @@ var readInstances = (repoDir) => {
       error.code === "ENOENT" ? `${definitionsPath} is missing. It names each instance's folder, such as ${getInstancesExample()}.` : `${definitionsPath} can't be read: ${error.message}`
     );
   }
-  const instances = parseInstanceMap(definitions == null ? void 0 : definitions.instances, definitionsPath);
-  if (definitions.dev !== void 0 && !hasInstance(instances, definitions.dev))
-    throw new Error(`The dev instance in ${definitionsPath} isn't one of its instances.`);
-  return { dev: definitions.dev, instances };
+  return { instances: parseInstanceMap(definitions == null ? void 0 : definitions.instances, definitionsPath) };
 };
 var ensureInstance = (repoDir, name) => __async(null, null, function* () {
-  var _a2;
   const definitionsPath = import_path2.default.resolve(repoDir, INSTANCES_FILE);
   const isNewFile = !import_fs2.default.existsSync(definitionsPath);
   const definitions = isNewFile ? { instances: {} } : readInstances(repoDir);
@@ -749,7 +745,6 @@ var ensureInstance = (repoDir, name) => __async(null, null, function* () {
       `${definitionsPath} doesn't list the ${name} instance. Add its folder, such as ${getInstancesExample(name)}, or run this in a terminal to be asked for it.`
     );
   const file = isNewFile ? {} : JSON.parse(import_fs2.default.readFileSync(definitionsPath, "utf-8"));
-  const isFirst = !Object.keys(definitions.instances).length;
   const prompt = import_readline.default.createInterface({ input: process.stdin, output: process.stdout });
   console.log(
     `${definitionsPath} doesn't list the ${name} instance yet. Its folder holds its config, logs, and user data, and its builds are installed there.`
@@ -767,15 +762,14 @@ var ensureInstance = (repoDir, name) => __async(null, null, function* () {
         console.error(error.message);
       }
       if (instances) {
-        const dev = (_a2 = definitions.dev) != null ? _a2 : isFirst ? name : void 0;
         import_fs2.default.writeFileSync(
           definitionsPath,
-          `${JSON.stringify(__spreadProps(__spreadValues({}, file), { dev, instances: __spreadProps(__spreadValues({}, file.instances), { [name]: folder }) }), null, 2)}
+          `${JSON.stringify(__spreadProps(__spreadValues({}, file), { instances: __spreadProps(__spreadValues({}, file.instances), { [name]: folder }) }), null, 2)}
 `
         );
         console.log(`Added the ${name} instance to ${definitionsPath}.`);
         yield updateOtherInstanceBuilds(instances, name);
-        return { dev, instances };
+        return { instances };
       }
     }
   } finally {

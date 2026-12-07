@@ -28,9 +28,8 @@ interface InstanceBuild {
     instances: InstanceMap;
     name: string;
 }
-/** A repository's instances, with the one its development runs use unless told otherwise. */
+/** A repository's instances. */
 interface InstanceDefinitions {
-    dev?: string;
     instances: InstanceMap;
 }
 /** The folders and ports an instance's config gives it, which no other instance may share. */
@@ -73,7 +72,7 @@ declare const getInstancesExample: (name?: string) => string;
 /** A repository's instance definitions from its instances file, which every instance build and development run needs. */
 declare const readInstances: (repoDir: string) => InstanceDefinitions;
 /**
- * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file, as the dev instance when it's the first, and to the instance file of every other instance with a build installed.
+ * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file and to the instance file of every other instance with a build installed.
  * Without a terminal to ask in, it says what to add instead. Instances already listed are never changed.
  */
 declare const ensureInstance: (repoDir: string, name: string) => Promise<InstanceDefinitions>;

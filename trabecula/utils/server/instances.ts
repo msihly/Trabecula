@@ -14,9 +14,8 @@ export interface InstanceBuild {
   name: string;
 }
 
-/** A repository's instances, with the one its development runs use unless told otherwise. */
+/** A repository's instances. */
 export interface InstanceDefinitions {
-  dev?: string;
   instances: InstanceMap;
 }
 
@@ -182,8 +181,8 @@ const updateOtherInstanceBuilds = async (instances: InstanceMap, name: string) =
 };
 
 /** An instances file listing one instance, as messages show the file's format. */
-export const getInstancesExample = (name = "dev") =>
-  JSON.stringify({ dev: name, instances: { [name]: `C:\\Instances\\${name}` } });
+export const getInstancesExample = (name = "main") =>
+  JSON.stringify({ instances: { [name]: `C:\\Instances\\${name}` } });
 
 /** A repository's instance definitions from its instances file, which every instance build and development run needs. */
 export const readInstances = (repoDir: string): InstanceDefinitions => {
@@ -201,15 +200,11 @@ export const readInstances = (repoDir: string): InstanceDefinitions => {
     );
   }
 
-  const instances = parseInstanceMap(definitions?.instances, definitionsPath);
-  if (definitions.dev !== undefined && !hasInstance(instances, definitions.dev))
-    throw new Error(`The dev instance in ${definitionsPath} isn't one of its instances.`);
-
-  return { dev: definitions.dev, instances };
+  return { instances: parseInstanceMap(definitions?.instances, definitionsPath) };
 };
 
 /**
- * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file, as the dev instance when it's the first, and to the instance file of every other instance with a build installed.
+ * The repository's instance definitions with the named instance in them. An instance the instances file doesn't list yet, or a missing file, is set up by asking in the terminal for the instance's folder, which is added to the file and to the instance file of every other instance with a build installed.
  * Without a terminal to ask in, it says what to add instead. Instances already listed are never changed.
  */
 export const ensureInstance = async (repoDir: string, name: string) => {
@@ -229,7 +224,6 @@ export const ensureInstance = async (repoDir: string, name: string) => {
 
   // Other settings in an existing file are kept as they are.
   const file = isNewFile ? {} : JSON.parse(fs.readFileSync(definitionsPath, "utf-8"));
-  const isFirst = !Object.keys(definitions.instances).length;
   const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
 
   console.log(
@@ -255,16 +249,14 @@ export const ensureInstance = async (repoDir: string, name: string) => {
       }
 
       if (instances) {
-        const dev = definitions.dev ?? (isFirst ? name : undefined);
-
         fs.writeFileSync(
           definitionsPath,
-          `${JSON.stringify({ ...file, dev, instances: { ...file.instances, [name]: folder } }, null, 2)}\n`,
+          `${JSON.stringify({ ...file, instances: { ...file.instances, [name]: folder } }, null, 2)}\n`,
         );
         console.log(`Added the ${name} instance to ${definitionsPath}.`);
         await updateOtherInstanceBuilds(instances, name);
 
-        return { dev, instances } satisfies InstanceDefinitions;
+        return { instances } satisfies InstanceDefinitions;
       }
     }
   } finally {
