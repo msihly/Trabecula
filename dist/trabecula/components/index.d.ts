@@ -323,6 +323,26 @@ interface DropdownProps<T = string> extends Omit<InputProps, "header" | "label" 
 }
 declare function Dropdown<T = string>({ autoHighlight, autoSelect, borderColor, caretColor, caretSize, dense, disabled, freeSolo, header, headerProps, inputFontSize, inputFontWeight, inputHeight, inputLineHeight, inputOutlineWidth, inputPadding, inputRootAlignItems, inputRootHeight, inputRootMinHeight, inputRootPadding, itemBgColor, label, labelProps, labelTextProps, listboxBorder, listboxBorderRadius, menuItemBorder, menuItemMinHeight, menuItemPadding, menuItemSelectedBgColor, onReselect, optionTextProps, options, paperBorder, paperBorderRadius, pillPosition, required, setValue, slotProps, textColor, value, withClearButton, withValueTest, ...props }: DropdownProps<T>): react.JSX.Element;
 
+interface FieldProps {
+    /** Keeps the label beside the top of a control taller than one row. */
+    alignTop?: boolean;
+    children: ReactNode | ReactNode[];
+    /** Details shown from an info icon beside the label, so every row stays one line. */
+    description?: string;
+    /** Text, or a node such as an icon beside text, measured the same way. */
+    label: ReactNode;
+    /** Colors a text label, such as to mark a field with unsaved changes. Node labels set their own colors. */
+    labelColor?: CssColor;
+    /** Styles a text label, such as its size and weight. */
+    labelProps?: Omit<TextProps, "children" | "color">;
+    /** The space between the label and its control. */
+    spacing?: ViewProps["spacing"];
+    /** Stretches the control across the rest of the line. */
+    wide?: boolean;
+}
+/** A label followed directly by its control, as wide as the widest label in its column. */
+declare const Field: ({ alignTop, children, description, label, labelColor, labelProps, spacing, wide, }: FieldProps) => react.JSX.Element;
+
 interface FilterHeaderProps {
     label: string;
     mode: "optional" | "required";
@@ -413,6 +433,24 @@ interface InputProps extends Omit<TextFieldProps, "color" | "fullWidth" | "helpe
     width?: CSS["width"];
 }
 declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+
+interface LabelBox {
+    left: number;
+    width: number;
+}
+interface LabelColumnsContextValue {
+    /** The width of the widest label in the same column as this one. */
+    getWidth: (id: string) => number;
+    removeLabel: (id: string) => void;
+    setLabel: (id: string, label: LabelBox) => void;
+}
+/** Widens each field label to the widest label in its column, so the controls beside them line up. */
+declare const LabelColumnsContext: react.Context<LabelColumnsContextValue>;
+interface LabelColumnsProps {
+    children: ReactNode | ReactNode[];
+}
+/** Lines up the labels of the fields inside it, each column of them as wide as its widest label. */
+declare const LabelColumns: ({ children }: LabelColumnsProps) => react.JSX.Element;
 
 interface LogOpsInputProps extends ViewProps {
     dropdownProps?: Partial<DropdownProps>;
@@ -999,6 +1037,12 @@ interface RadioProps {
 }
 declare const Radio: (rawProps: RadioProps) => react.JSX.Element;
 
+interface InfoTooltipProps {
+    text: string;
+}
+/** An info icon whose tooltip holds a field's details, keeping them off its row. */
+declare const InfoTooltip: ({ text }: InfoTooltipProps) => react.JSX.Element;
+
 interface TooltipProps$1 extends Omit<TooltipProps$2, "children" | "color"> {
     bgColor?: CssColor;
     borderColor?: CssColor;
@@ -1292,5 +1336,5 @@ declare const MuiProvider: ({ children, portalContainer, styleContainer, titleBa
     titleBarHeight?: MakeThemeOptions["titleBarHeight"];
 }) => react.JSX.Element;
 
-export { Accordion, AccordionGroup, ActivityModal, ActivityOperationCard, AreaChart, AutoComplete, Button, ButtonWithInset, Card, CardBase, CardGrid, CenteredText, Checkbox, Chip, ChipInput, ColorPicker, Comp, ConditionalWrap, ConfirmModal, ContextMenu, DEFAULT_INPUT_HEADER_PROPS, DENSE_INPUT_PADDING, DataGrid, DataGridHeader, DataGridRow, DateDetail, DateInput, DateRange, DeselectAllButton, Detail, DetailRows, DisabledOverlay, Divider, DropOverlay, Dropdown, FilterHeader, FilterMenu, HeaderContent, HeaderWrapper, Icon, IconButton, IconPicker, Input, Link, List, ListItem, LoadingOverlay, LogOpsInput, MULTI_INPUT_ROW_HEIGHT, MenuButton, Modal, ModalGroupContext, MuiProvider, MultiActionButton, MultiInput, MultiInputList, MultiInputRow, NumInput, NumRange, Pagination, PickerField, Pill, ProgressBar, ProgressCircle, Radio, RangeWrapper, SelectAllButton, SelectAllInQueryButton, SelectionButtons, ServerStatusSync, SideScroller, Slider, SortMenu, SortRow, PRESETS as TEXT_PRESETS, TabContainer, Table, Text, TimeInput, Tooltip, TooltipWrapper, TruncatedText, UNCHECKED_TOGGLE_COLOR, UniformList, View, clampDataGridColumnWidth, compareDataGridValues, createAutoCompleteOptions, dataGridCellClasses, deselectAll, getDataGridCellLayout, getDataGridColumnValue, getDataGridValueText, getTextTruncation, makeTheme, selectAllInQuery, selectAllInView, useAccordionGroup, useAccordionGroupSection, usePortalContainer };
-export type { AccordionProps, ActivityModalProps, ActivityOperationCardProps, AreaChartProps, AreaChartSeries, AutoCompleteOption, AutoCompleteProps, ButtonProps, ButtonWithInsetProps, CardGridProps, CardProps, CenteredTextProps, CheckboxProps, ChipInputProps, ChipOption, ChipProps, ColorPickerProps, ConfirmModalProps, ContainerProps$1 as ContainerProps, ContentProps, ContextMenuProps, DataGridCellLayoutProps, DataGridColumn, DataGridColumnConfig, DataGridColumnKey, DataGridHeaderProps, DataGridProps, DataGridRender, DataGridRenderContext, DataGridRowData, DataGridRowProps, DataGridSort, DataGridSortDirection, DataGridValue, DateDetailProps, DateInputProps, DateRangeProps, DetailProps, DisabledOverlayProps, DividerProps, DropOverlayProps, DropdownOption, DropdownProps, FilterHeaderProps, FilterMenuProps, FooterProps$1 as FooterProps, HeaderContentProps, HeaderProps, HeaderWrapperProps, IconButtonProps, IconLayer, IconName, IconPickerProps, IconProps, InputProps, ListItemProps, ListProps, LoadingOverlayProps, LogOpsInputProps, MakeThemeOptions, MenuButtonProps, MultiActionButtonProps, MultiInputListProps, MultiInputProps, MultiInputRowOption, MultiInputRowProps, NumInputProps, NumRangeProps, PaginationProps, PickerFieldProps, PillProps, ProgressBarProps, ProgressCircleProps, RadioProps, RangeWrapperProps, SelectionButtonProps, SelectionButtonsProps, ServerStatusIpc, ServerStatusMessageType, ServerStatusSyncProps, SliderMark, SliderProps, SortMenuProps, SortRowProps, TabContainerProps, TableColumn, TableProps, TextPreset, TextProps, TextTruncation, TimeInputProps, TooltipProps$1 as TooltipProps, TooltipWrapperProps, TruncatedTextProps, TruncatedTextRemainderProps, UniformListProps, ViewProps };
+export { Accordion, AccordionGroup, ActivityModal, ActivityOperationCard, AreaChart, AutoComplete, Button, ButtonWithInset, Card, CardBase, CardGrid, CenteredText, Checkbox, Chip, ChipInput, ColorPicker, Comp, ConditionalWrap, ConfirmModal, ContextMenu, DEFAULT_INPUT_HEADER_PROPS, DENSE_INPUT_PADDING, DataGrid, DataGridHeader, DataGridRow, DateDetail, DateInput, DateRange, DeselectAllButton, Detail, DetailRows, DisabledOverlay, Divider, DropOverlay, Dropdown, Field, FilterHeader, FilterMenu, HeaderContent, HeaderWrapper, Icon, IconButton, IconPicker, InfoTooltip, Input, LabelColumns, LabelColumnsContext, Link, List, ListItem, LoadingOverlay, LogOpsInput, MULTI_INPUT_ROW_HEIGHT, MenuButton, Modal, ModalGroupContext, MuiProvider, MultiActionButton, MultiInput, MultiInputList, MultiInputRow, NumInput, NumRange, Pagination, PickerField, Pill, ProgressBar, ProgressCircle, Radio, RangeWrapper, SelectAllButton, SelectAllInQueryButton, SelectionButtons, ServerStatusSync, SideScroller, Slider, SortMenu, SortRow, PRESETS as TEXT_PRESETS, TabContainer, Table, Text, TimeInput, Tooltip, TooltipWrapper, TruncatedText, UNCHECKED_TOGGLE_COLOR, UniformList, View, clampDataGridColumnWidth, compareDataGridValues, createAutoCompleteOptions, dataGridCellClasses, deselectAll, getDataGridCellLayout, getDataGridColumnValue, getDataGridValueText, getTextTruncation, makeTheme, selectAllInQuery, selectAllInView, useAccordionGroup, useAccordionGroupSection, usePortalContainer };
+export type { AccordionProps, ActivityModalProps, ActivityOperationCardProps, AreaChartProps, AreaChartSeries, AutoCompleteOption, AutoCompleteProps, ButtonProps, ButtonWithInsetProps, CardGridProps, CardProps, CenteredTextProps, CheckboxProps, ChipInputProps, ChipOption, ChipProps, ColorPickerProps, ConfirmModalProps, ContainerProps$1 as ContainerProps, ContentProps, ContextMenuProps, DataGridCellLayoutProps, DataGridColumn, DataGridColumnConfig, DataGridColumnKey, DataGridHeaderProps, DataGridProps, DataGridRender, DataGridRenderContext, DataGridRowData, DataGridRowProps, DataGridSort, DataGridSortDirection, DataGridValue, DateDetailProps, DateInputProps, DateRangeProps, DetailProps, DisabledOverlayProps, DividerProps, DropOverlayProps, DropdownOption, DropdownProps, FieldProps, FilterHeaderProps, FilterMenuProps, FooterProps$1 as FooterProps, HeaderContentProps, HeaderProps, HeaderWrapperProps, IconButtonProps, IconLayer, IconName, IconPickerProps, IconProps, InfoTooltipProps, InputProps, LabelBox, LabelColumnsContextValue, LabelColumnsProps, ListItemProps, ListProps, LoadingOverlayProps, LogOpsInputProps, MakeThemeOptions, MenuButtonProps, MultiActionButtonProps, MultiInputListProps, MultiInputProps, MultiInputRowOption, MultiInputRowProps, NumInputProps, NumRangeProps, PaginationProps, PickerFieldProps, PillProps, ProgressBarProps, ProgressCircleProps, RadioProps, RangeWrapperProps, SelectionButtonProps, SelectionButtonsProps, ServerStatusIpc, ServerStatusMessageType, ServerStatusSyncProps, SliderMark, SliderProps, SortMenuProps, SortRowProps, TabContainerProps, TableColumn, TableProps, TextPreset, TextProps, TextTruncation, TimeInputProps, TooltipProps$1 as TooltipProps, TooltipWrapperProps, TruncatedTextProps, TruncatedTextRemainderProps, UniformListProps, ViewProps };
