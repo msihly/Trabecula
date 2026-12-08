@@ -18,6 +18,8 @@ const inlineFonts = async () => {
 };
 
 export default defineConfig({
+  bundle: true,
+  dts: true,
   entry: {
     "_generated/client/index": "trabecula/_generated/client/index.ts",
     "components/index": "trabecula/components/index.ts",
@@ -50,19 +52,13 @@ export default defineConfig({
     "mongodb-memory-server",
     "mongoose",
     "prettier",
-    "react-dom",
     "react",
+    "react-dom",
     "socket.io",
     "socket.io-client",
     "tss-react",
   ],
   format: ["cjs", "esm"],
-  target: "es2015",
-  bundle: true,
-  dts: true,
-  outDir: "dist/trabecula",
-  sourcemap: true,
-  outExtension: ({ format }) => ({ js: format === "esm" ? ".mjs" : ".js" }),
   onSuccess: async () => {
     await cp("plugins", "dist/plugins", { recursive: true });
 
@@ -80,4 +76,8 @@ export default defineConfig({
 
     await inlineFonts();
   },
+  outDir: "dist/trabecula",
+  outExtension: ({ format }) => ({ js: format === "esm" ? ".mjs" : ".js" }),
+  sourcemap: true,
+  target: "es2015",
 });

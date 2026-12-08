@@ -20,7 +20,7 @@ declare const makeSocketDefs: ({ customEvents, modelNames, }: {
     }>;
     modelNames: string[];
 }) => string;
-/** Makes a store property's default, wrapping object, array and date defaults in a factory. */
+/** Makes a store property's default, wrapping object, array, and date defaults in a factory. */
 declare const makeStoreDefaultValue: (prop: {
     defaultValue?: string;
     required?: boolean;

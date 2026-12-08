@@ -2,12 +2,12 @@ import {
   checkServerShutdown,
   listenHttpServer,
   registerProcessLifecycle
-} from "../../../chunk-3LPDKYHG.mjs";
+} from "../../../chunk-X5KNQPOF.mjs";
 import {
   fileLog,
   matchesInstanceKey
-} from "../../../chunk-LLJTIMUX.mjs";
-import "../../../chunk-B3ID2K5C.mjs";
+} from "../../../chunk-RXPQHRRJ.mjs";
+import "../../../chunk-ALF4USIL.mjs";
 import {
   __async
 } from "../../../chunk-5Q6I7MMU.mjs";
@@ -24,13 +24,12 @@ var registerSocketProcess = (getOptions) => {
       checkServerShutdown();
       server = createServer();
       io = new Server(server, serverOptions);
-      if (key)
-        io.use(
-          (socket, next) => {
-            var _a;
-            return matchesInstanceKey((_a = socket.handshake.auth) == null ? void 0 : _a.key, key) ? next() : next(new Error("This instance's key is missing or wrong"));
-          }
-        );
+      io.use(
+        (socket, next) => {
+          var _a;
+          return matchesInstanceKey((_a = socket.handshake.auth) == null ? void 0 : _a.key, key) ? next() : next(new Error("This instance's key is missing or wrong"));
+        }
+      );
       io.on("connection", (socket) => {
         socket.emit("connected");
         events.forEach(

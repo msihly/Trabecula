@@ -6,8 +6,8 @@ import { LoadingOverlay } from "trabecula/components";
 import { colors, CSS, makeClasses } from "trabecula/utils/client";
 
 /**
- * The group modals open in, such as an app's active tab. A modal joins the group active when it
- * shows and is hidden, with its contents kept, while another group is active.
+ * The group modals open in, such as an app's active tab.
+ * A modal joins the group active when it shows and is hidden, with its contents kept, while another group is active.
  */
 export const ModalGroupContext = createContext<string | undefined>(undefined);
 

@@ -94,11 +94,7 @@ export const useAccordionGroupSection = (sectionId: string) => {
 
 const useAccordionGroupContext = () => {
   const context = useContext(AccordionGroupContext);
-
-  if (!context) {
-    throw new Error("AccordionGroup hooks must be used within an AccordionGroup");
-  }
-
+  if (!context) throw new Error("AccordionGroup hooks must be used within an AccordionGroup");
   return context;
 };
 

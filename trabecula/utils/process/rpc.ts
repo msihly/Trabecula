@@ -19,13 +19,13 @@ const sendJson = (res: ServerResponse, status: number, body: unknown) => {
 };
 
 /**
- * Serves a router's procedures as `POST /<path>`, with the input as the JSON body. Given the instance's key, it serves only clients that send it.
+ * Serves a router's procedures as `POST /<path>`, with the input as the JSON body, only to clients that send the instance's key.
  * `POST /?batch=1` takes an array of requests and answers once all of them settle, in order.
  */
-export const createRpcServer = (router: RpcRouter, key?: string) =>
+export const createRpcServer = (router: RpcRouter, key: string) =>
   createServer(async (req, res) => {
     try {
-      if (key && !matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
+      if (!matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
         return sendJson(res, 401, {
           error: { message: "This instance's key is missing or wrong" },
         });

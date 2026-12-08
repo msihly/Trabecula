@@ -95,6 +95,7 @@ __export(common_exports, {
   fractionStringToNumber: () => fractionStringToNumber,
   getArrayDiff: () => getArrayDiff,
   getClosestPaletteColor: () => getClosestPaletteColor,
+  getCountLabel: () => getCountLabel,
   getPaletteColorName: () => getPaletteColorName,
   getSelectionRange: () => getSelectionRange,
   handleErrors: () => handleErrors,
@@ -523,6 +524,7 @@ var Fmt = {
   snakeToPascal,
   titleCase
 };
+var getCountLabel = (count, noun) => `${commas(count)} ${noun}${count === 1 ? "" : "s"}`;
 
 // trabecula/utils/common/math.ts
 var LOGICAL_OPS = ["=", "!=", ">", ">=", "<", "<="];
@@ -1049,6 +1051,7 @@ var SERVER_STATUS_IPC = {
   fractionStringToNumber,
   getArrayDiff,
   getClosestPaletteColor,
+  getCountLabel,
   getPaletteColorName,
   getSelectionRange,
   handleErrors,

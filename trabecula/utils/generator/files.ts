@@ -18,6 +18,7 @@ export const createFiles = async (
   { format = formatFile, skipUnchanged = false }: CreateFilesOptions = {},
 ) => {
   await fs.mkdir(folder, { recursive: true });
+
   makeIndexDef(fileDefs);
 
   for (const fileDef of fileDefs) {

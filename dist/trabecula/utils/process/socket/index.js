@@ -856,13 +856,12 @@ var registerSocketProcess = (getOptions) => {
       checkServerShutdown();
       server = (0, import_http.createServer)();
       io = new import_socket.Server(server, serverOptions);
-      if (key)
-        io.use(
-          (socket, next) => {
-            var _a2;
-            return matchesInstanceKey((_a2 = socket.handshake.auth) == null ? void 0 : _a2.key, key) ? next() : next(new Error("This instance's key is missing or wrong"));
-          }
-        );
+      io.use(
+        (socket, next) => {
+          var _a2;
+          return matchesInstanceKey((_a2 = socket.handshake.auth) == null ? void 0 : _a2.key, key) ? next() : next(new Error("This instance's key is missing or wrong"));
+        }
+      );
       io.on("connection", (socket) => {
         socket.emit("connected");
         events.forEach(

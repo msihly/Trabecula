@@ -30,8 +30,7 @@ export const AreaChart = Comp(
       <View width="100%" height={height} className={css.chart}>
         <LineChart
           axisHighlight={{ x: "line" }}
-          // The plot sits 70 px from the left (20 px default margin and 50 px y-axis) and 30 px
-          // from the bottom (5 px margin and 25 px x-axis).
+          // The plot sits 70 px from the left (20 px default margin and 50 px y-axis) and 30 px from the bottom (5 px margin and 25 px x-axis).
           margin={{ bottom: 5 }}
           series={series.map(({ color, label, values }) => ({
             area: true,

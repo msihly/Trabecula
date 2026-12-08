@@ -61,8 +61,8 @@ const MIN_NEW_TOKENS = 32;
 const REPETITION_PENALTY = 1.05;
 
 /**
- * Translates texts with HY-MT1.5, loading the model on first use and again only when its settings
- * change. Blank texts are returned as they are.
+ * Translates texts with HY-MT1.5, loading the model on first use and again only when its settings change.
+ * Blank texts are returned as they are.
  */
 export const createTranslator = () => {
   let generator: TextGenerator = null;
@@ -135,8 +135,7 @@ export const createTranslator = () => {
       else {
         const source = text.trim();
 
-        // Tencent's usage renders the chat without a generation prompt, so it ends in the template's
-        // placeholder token rather than the assistant turn the pipeline's chat input adds.
+        // Tencent's usage renders the chat without a generation prompt, so it ends in the template's placeholder token rather than the assistant turn the pipeline's chat input adds.
         const prompt = generate.tokenizer.apply_chat_template(
           [{ content: makeTranslationPrompt(source, language), role: "user" }],
           { add_generation_prompt: false, tokenize: false },

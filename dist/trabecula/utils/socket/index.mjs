@@ -1,7 +1,5 @@
 import {
-  __publicField,
-  __spreadProps,
-  __spreadValues
+  __publicField
 } from "../../chunk-5Q6I7MMU.mjs";
 
 // trabecula/utils/socket/socket-client.ts
@@ -14,14 +12,14 @@ var SocketClient = class {
     __publicField(this, "socket");
   }
   connect() {
-    var _a, _b;
     if (this.socket) return this.socket;
     try {
       this.port = this.options.getPort();
-      const key = (_b = (_a = this.options).getKey) == null ? void 0 : _b.call(_a);
-      this.socket = io(`ws://127.0.0.1:${this.port}`, __spreadProps(__spreadValues({}, key ? { auth: { key } } : {}), {
+      this.socket = io(`ws://127.0.0.1:${this.port}`, {
+        auth: { key: this.options.getKey() },
+        // In Node, polling runs through xmlhttprequest-ssl, which calls the deprecated `url.parse()`.
         transports: ["websocket"]
-      }));
+      });
       this.socket.on(
         "connected",
         () => this.options.log(
@@ -59,8 +57,8 @@ var SocketClient = class {
     }
   }
   /**
-   * Defers sending and drops the event while disconnected, for frequent updates. Socket.io's
-   * volatile flag isn't used, as it also drops events sent while an earlier one is being written.
+   * Defers sending and drops the event while disconnected, for frequent updates.
+   * Socket.io's volatile flag isn't used, as it also drops events sent while an earlier one is being written.
    */
   emitVolatile(event, ...args) {
     if (!this.socket) this.connect();

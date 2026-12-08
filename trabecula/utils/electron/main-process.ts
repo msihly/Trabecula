@@ -294,6 +294,8 @@ export const registerMainProcess = ({
 
   return {
     addInstanceBadge,
+    /** The app's folder, the repository for a run from source or the executable's folder for a build, which every instance run from it shares. */
+    appDir,
     baseUrl,
     configPath,
     folderPath,

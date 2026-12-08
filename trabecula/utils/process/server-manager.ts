@@ -19,8 +19,8 @@ export interface ServerManagerOptions {
   /** Folder containing each process's built `<fileName>.js`. */
   base: string;
   configPath: string;
-  /** The key the processes can require of their clients, which they read as `INSTANCE_KEY`. */
-  instanceKey?: string;
+  /** The key the processes require of their clients, which they read as `INSTANCE_KEY`. */
+  instanceKey: string;
   isPackaged: boolean;
   logsPath: string;
   mainRequestHandlers?: Record<string, (args: any) => unknown>;
@@ -113,7 +113,8 @@ class ManagedProcess {
   }
 
   private scheduleRestart() {
-    if (this.intentionalStop || this.restartTimer) return;
+    // A process that failed to shut down cleanly stays failed until it is started again.
+    if (this.intentionalStop || this.restartTimer || this.state === "failed") return;
 
     if (this.restartCount >= MAX_RESTARTS) {
       this.setState("failed");
@@ -236,7 +237,7 @@ class ManagedProcess {
         ...process.env,
         APP_DIR: appDir,
         CONFIG_PATH: configPath,
-        INSTANCE_KEY: instanceKey ?? "",
+        INSTANCE_KEY: instanceKey,
         IS_PACKAGED: isPackaged ? "1" : "0",
         LOGS_PATH: logsPath,
         NODE_PATH: isPackaged
@@ -252,6 +253,7 @@ class ManagedProcess {
     const child = fork(path.resolve(base, `${this.def.fileName}.js`), [], options);
 
     this.proc = child;
+
     child.stdout?.on("data", (data) => fileLog(`[${this.def.label}] ${data}`));
 
     child.stderr?.on("data", (data) => {
@@ -306,6 +308,7 @@ class ManagedProcess {
     if (this.startup) return this.startup;
 
     this.intentionalStop = false;
+    this.restartCount = 0;
 
     this.startup = new Promise((resolve, reject) => {
       this.rejectStartup = reject;

@@ -3,8 +3,8 @@ import { Socket } from 'socket.io-client';
 
 type SocketListener = (...args: any[]) => void;
 interface SocketClientOptions {
-    /** The instance's key, sent when connecting, for a relay that requires it. */
-    getKey?: () => string;
+    /** The instance's key, which the relay requires when connecting. */
+    getKey: () => string;
     getPort: () => number;
     /** Records connection changes and failures, such as in the app's log file or console. */
     log: (message: string, type: "debug" | "error") => void;
@@ -22,8 +22,8 @@ declare class SocketClient<Events extends {
     disconnect(): void;
     emit<Event extends EmitEvent>(event: Event, ...args: Parameters<Events[Event]>): void;
     /**
-     * Defers sending and drops the event while disconnected, for frequent updates. Socket.io's
-     * volatile flag isn't used, as it also drops events sent while an earlier one is being written.
+     * Defers sending and drops the event while disconnected, for frequent updates.
+     * Socket.io's volatile flag isn't used, as it also drops events sent while an earlier one is being written.
      */
     emitVolatile<Event extends EmitEvent>(event: Event, ...args: Parameters<Events[Event]>): void;
     isConnected(): boolean;

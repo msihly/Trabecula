@@ -15,6 +15,8 @@ interface MainProcessOptions {
 /** Owns the app's process tree, its instance's lock, paths, and logs, and stops its servers on quit. */
 declare const registerMainProcess: ({ appName, devPort, mainDir, resourcesFolder, }: MainProcessOptions) => {
     addInstanceBadge: (icon: NativeImage) => Electron.NativeImage;
+    /** The app's folder, the repository for a run from source or the executable's folder for a build, which every instance run from it shares. */
+    appDir: string;
     baseUrl: string;
     configPath: string;
     folderPath: string;

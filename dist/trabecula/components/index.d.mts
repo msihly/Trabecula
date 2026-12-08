@@ -176,8 +176,7 @@ type SelectionToast = {
     info: (message: string) => unknown;
 };
 /**
- * Each button takes only the parts of the selection store it uses, so searches without query
- * selection can still deselect all and select all in view.
+ * Each button takes only the parts of the selection store it uses, so searches without query selection can still deselect all and select all in view.
  */
 interface SelectionButtonProps<StoreKey extends keyof SelectionStore = keyof SelectionStore> extends Omit<MultiActionButtonProps, "name" | "onClick"> {
     /** Plural name of the selectable items, such as "files". */
@@ -193,7 +192,7 @@ declare const selectAllInView: ({ itemLabel, store, toast, }: SelectionButtonsPr
 declare const DeselectAllButton: react.ForwardRefExoticComponent<Omit<SelectionButtonProps<"selectedIds" | "toggleSelected">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const SelectAllButton: react.ForwardRefExoticComponent<Omit<SelectionButtonProps<"results" | "toggleSelected">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const SelectAllInQueryButton: react.ForwardRefExoticComponent<Omit<SelectionButtonProps<"selectAllInQuery">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-/** Deselect all, select all in view and select all in query, in that order. */
+/** Deselect all, select all in view, and select all in query, in that order. */
 declare const SelectionButtons: (props: SelectionButtonsProps) => react.JSX.Element;
 
 interface SortMenuProps extends Omit<ButtonProps, "onChange" | "value"> {
@@ -662,8 +661,8 @@ interface ContentProps extends ViewProps {
 }
 
 /**
- * The group modals open in, such as an app's active tab. A modal joins the group active when it
- * shows and is hidden, with its contents kept, while another group is active.
+ * The group modals open in, such as an app's active tab.
+ * A modal joins the group active when it shows and is hidden, with its contents kept, while another group is active.
  */
 declare const ModalGroupContext: react.Context<string>;
 interface ContainerProps$1 extends Omit<DialogProps, "maxWidth" | "open" | "onClose" | "title"> {
@@ -1135,8 +1134,7 @@ interface ChipProps extends Omit<ChipProps$2, "color" | "icon"> {
     bgColor?: CssColor;
     color?: CssColor;
     /**
-     * Splits the chip into a fraction, with the label as the numerator and this as the denominator,
-     * on a darker side past a diagonal.
+     * Splits the chip into a fraction, with the label as the numerator and this as the denominator, on a darker side past a diagonal.
      */
     denominator?: ReactNode;
     fontSize?: CSS["fontSize"];

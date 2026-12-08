@@ -44,18 +44,8 @@ export const Card = Comp(
     }: CardProps,
     ref,
   ) => {
-    // The header wrapper takes the card's size and place. Only the card's body lays out its children, so alignment never stops the body from filling the wrapper.
-    const boxProps = {
-      borders,
-      cursor,
-      flex,
-      maxHeight,
-      maxWidth,
-      minHeight,
-      minWidth,
-      opacity,
-      position,
-    };
+    // The header wrapper takes the card's size and place, and alone takes its class, cursor, and opacity. Only the card's body lays out its children and draws its border, so alignment never stops the body from filling the wrapper.
+    const sizeProps = { flex, maxHeight, maxWidth, minHeight, minWidth, position };
 
     const hasHeader = !!header;
 
@@ -67,29 +57,32 @@ export const Card = Comp(
     );
     padding = deepMerge({ all: "0.5rem" }, padding);
 
-    const { css, cx } = useClasses({ boxShadow, elevated, hasHeader });
+    const { css } = useClasses({ boxShadow, elevated, hasHeader });
 
     return (
       <HeaderWrapper
-        {...boxProps}
+        {...sizeProps}
         {...viewProps}
         borderRadiuses={borderRadiuses}
         className={className}
+        cursor={cursor}
         display={display}
         header={header}
         headerProps={headerProps}
         height={height}
         margins={margins}
         onScroll={onScroll}
+        opacity={opacity}
         overflow={overflow}
         width={width}
       >
         <View
-          {...boxProps}
+          {...sizeProps}
+          borders={borders}
           align={align}
           justify={justify}
           wrap={wrap}
-          className={cx(css.root, className)}
+          className={css.root}
           position={position ?? "relative"}
           column={column && !row}
           flex={flex ?? 1}

@@ -16,15 +16,12 @@ type RpcClient<Router> = {
     [Key in keyof Router]: 0 extends 1 & Router[Key] ? (input?: any, options?: RpcCallOptions) => Promise<any> : Router[Key] extends RpcProcedure ? (...args: RpcArgs<Parameters<Router[Key]>>) => Promise<Awaited<ReturnType<Router[Key]>>> : RpcClient<Router[Key]>;
 };
 interface HttpRpcClientOptions {
-    /**
-     * Sends calls made before the next macrotask as one request,
-     * except calls to these paths or with a signal.
-     */
+    /** Sends calls made before the next macrotask as one request, except calls to these paths or with a signal. */
     batch?: {
         exclude?: string[];
     };
-    /** The instance's key, sent with every request when given, for a server that requires it. */
-    key?: string;
+    /** The instance's key, which the server requires with every request. */
+    key: string;
     url: string;
 }
 /** Makes a client whose nested calls, such as `client.a.b(input)`, send `{ input, path: "a.b" }`. */

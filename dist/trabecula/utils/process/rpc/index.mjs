@@ -1,11 +1,11 @@
 import {
   INSTANCE_KEY_HEADER,
   callRpc
-} from "../../../chunk-3UYND4GC.mjs";
+} from "../../../chunk-C2YFCT6B.mjs";
 import {
   matchesInstanceKey
-} from "../../../chunk-LLJTIMUX.mjs";
-import "../../../chunk-B3ID2K5C.mjs";
+} from "../../../chunk-RXPQHRRJ.mjs";
+import "../../../chunk-ALF4USIL.mjs";
 import {
   __async,
   __forAwait
@@ -39,7 +39,7 @@ var sendJson = (res, status, body) => {
 };
 var createRpcServer = (router, key) => createServer((req, res) => __async(null, null, function* () {
   try {
-    if (key && !matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
+    if (!matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
       return sendJson(res, 401, {
         error: { message: "This instance's key is missing or wrong" }
       });

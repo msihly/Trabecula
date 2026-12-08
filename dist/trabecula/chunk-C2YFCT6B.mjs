@@ -1,6 +1,5 @@
 import {
-  __async,
-  __spreadValues
+  __async
 } from "./chunk-5Q6I7MMU.mjs";
 
 // trabecula/utils/rpc/rpc-router.ts
@@ -29,7 +28,7 @@ var postJson = (url, key, body, signal) => __async(null, null, function* () {
   var _a;
   const res = yield fetch(url, {
     body: JSON.stringify(body),
-    headers: __spreadValues({ "Content-Type": "application/json" }, key ? { [INSTANCE_KEY_HEADER]: key } : {}),
+    headers: { "Content-Type": "application/json", [INSTANCE_KEY_HEADER]: key },
     method: "POST",
     signal
   });
@@ -86,4 +85,4 @@ export {
   createRpcClient,
   createHttpRpcClient
 };
-//# sourceMappingURL=chunk-3UYND4GC.mjs.map
+//# sourceMappingURL=chunk-C2YFCT6B.mjs.map

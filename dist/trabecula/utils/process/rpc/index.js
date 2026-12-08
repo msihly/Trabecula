@@ -540,7 +540,7 @@ var sendJson = (res, status, body) => {
 };
 var createRpcServer = (router, key) => (0, import_http.createServer)((req, res) => __async(null, null, function* () {
   try {
-    if (key && !matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
+    if (!matchesInstanceKey(req.headers[INSTANCE_KEY_HEADER], key))
       return sendJson(res, 401, {
         error: { message: "This instance's key is missing or wrong" }
       });

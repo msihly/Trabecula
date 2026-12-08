@@ -73,7 +73,7 @@ export const makeSocketDefs = ({
     ${makeSocketEvents()}`;
 };
 
-/** Makes a store property's default, wrapping object, array and date defaults in a factory. */
+/** Makes a store property's default, wrapping object, array, and date defaults in a factory. */
 export const makeStoreDefaultValue = (prop: { defaultValue?: string; required?: boolean }) => {
   if (prop.defaultValue)
     return /^([{\[]|dayjs\(\))/.test(prop.defaultValue)

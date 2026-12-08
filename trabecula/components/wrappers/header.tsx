@@ -52,21 +52,19 @@ export const HeaderWrapper = Comp((rawProps: HeaderWrapperProps, ref) => {
     ...viewProps
   } = rawProps;
 
+  // With a header, the wrapper alone takes these, so they apply once.
+  const boxProps = { borders, className, cursor, opacity };
   const layoutProps = {
     align,
     bgColor,
     borderRadiuses,
-    borders,
-    className,
     column,
-    cursor,
     flex,
     justify,
     maxHeight,
     maxWidth,
     minHeight,
     minWidth,
-    opacity,
     padding,
     wrap,
   };
@@ -75,6 +73,7 @@ export const HeaderWrapper = Comp((rawProps: HeaderWrapperProps, ref) => {
 
   const wrapHeader = (content: ReactNode) => (
     <View
+      {...boxProps}
       {...layoutProps}
       aria-label="header-wrapper"
       {...viewProps}
@@ -104,6 +103,7 @@ export const HeaderWrapper = Comp((rawProps: HeaderWrapperProps, ref) => {
     <ConditionalWrap condition={!!header} wrap={wrapHeader}>
       <View
         {...layoutProps}
+        {...(header ? {} : boxProps)}
         aria-label="header-wrapper-content"
         {...(header ? {} : viewProps)}
         ref={header ? undefined : ref}

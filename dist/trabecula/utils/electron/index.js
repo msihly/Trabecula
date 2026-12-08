@@ -1039,7 +1039,7 @@ var ManagedProcess = class {
   }
   scheduleRestart() {
     var _a2;
-    if (this.intentionalStop || this.restartTimer) return;
+    if (this.intentionalStop || this.restartTimer || this.state === "failed") return;
     if (this.restartCount >= MAX_RESTARTS) {
       this.setState("failed");
       (_a2 = this.rejectStartup) == null ? void 0 : _a2.call(this, new Error(`${this.def.label} failed after ${MAX_RESTARTS} restarts.`));
@@ -1135,7 +1135,7 @@ var ManagedProcess = class {
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
           APP_DIR: appDir,
           CONFIG_PATH: configPath,
-          INSTANCE_KEY: instanceKey != null ? instanceKey : "",
+          INSTANCE_KEY: instanceKey,
           IS_PACKAGED: isPackaged ? "1" : "0",
           LOGS_PATH: logsPath2,
           NODE_PATH: isPackaged ? import_path5.default.join(resourcesPath, "app.asar", "node_modules") : import_path5.default.resolve("node_modules"),
@@ -1190,6 +1190,7 @@ var ManagedProcess = class {
   start() {
     if (this.startup) return this.startup;
     this.intentionalStop = false;
+    this.restartCount = 0;
     this.startup = new Promise((resolve, reject) => {
       this.rejectStartup = reject;
       this.resolveStartup = resolve;
@@ -1529,6 +1530,8 @@ var registerMainProcess = ({
   };
   return {
     addInstanceBadge,
+    /** The app's folder, the repository for a run from source or the executable's folder for a build, which every instance run from it shares. */
+    appDir,
     baseUrl,
     configPath,
     folderPath,

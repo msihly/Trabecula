@@ -35,8 +35,8 @@ const PRESETS: Record<TextPreset, CSS> = {
     whiteSpace: "nowrap",
   },
   /**
-   * Faint, low-priority details for advanced users, such as IDs and counts. Too low in contrast
-   * for subtitles, labels, or other text meant to be read on most surfaces; use `sub-text`.
+   * Faint, low-priority details for advanced users, such as IDs and counts.
+   * Too low in contrast for subtitles, labels, or other text meant to be read on most surfaces; use `sub-text`.
    */
   "faint-info": {
     ...SUB_TEXT,

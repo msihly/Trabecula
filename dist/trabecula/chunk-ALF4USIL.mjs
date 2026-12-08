@@ -404,6 +404,7 @@ var Fmt = {
   snakeToPascal,
   titleCase
 };
+var getCountLabel = (count, noun) => `${commas(count)} ${noun}${count === 1 ? "" : "s"}`;
 
 // trabecula/utils/common/math.ts
 var LOGICAL_OPS = ["=", "!=", ">", ">=", "<", "<="];
@@ -930,6 +931,7 @@ export {
   isArchivePart,
   isArchiveFirstPart,
   Fmt,
+  getCountLabel,
   LOGICAL_OPS,
   compareLogicOps,
   compareLogic,
@@ -963,4 +965,4 @@ export {
   getSelectionRange,
   SERVER_STATUS_IPC
 };
-//# sourceMappingURL=chunk-B3ID2K5C.mjs.map
+//# sourceMappingURL=chunk-ALF4USIL.mjs.map

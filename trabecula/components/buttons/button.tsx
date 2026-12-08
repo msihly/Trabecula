@@ -131,7 +131,6 @@ export const Button = ({
   ...props
 }: ButtonProps) => {
   const hasPill = pill !== undefined;
-  const isAnchor = !!href;
   const isLinkDisplay = type === "link";
   const defaultPadding = isLinkDisplay
     ? "0"
@@ -190,7 +189,7 @@ export const Button = ({
         {...props}
         size={size}
         variant={variant}
-        {...(isAnchor ? { component: "a", href } : {})}
+        {...(href ? { component: "a", href } : {})}
         className={cx(css.root, className)}
       >
         <LoadingOverlay isLoading={loading} />
@@ -217,7 +216,7 @@ export const Button = ({
               fontWeight={fontWeight}
               textTransform={textTransform}
               {...textProps}
-              className={cx(css.text, className, textClassName, textProps.className)}
+              className={cx(css.text, textClassName, textProps.className)}
             >
               {text}
             </Text>

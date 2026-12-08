@@ -26,8 +26,7 @@ export interface ChipProps extends Omit<MuiChipProps, "color" | "icon"> {
   bgColor?: CssColor;
   color?: CssColor;
   /**
-   * Splits the chip into a fraction, with the label as the numerator and this as the denominator,
-   * on a darker side past a diagonal.
+   * Splits the chip into a fraction, with the label as the numerator and this as the denominator, on a darker side past a diagonal.
    */
   denominator?: ReactNode;
   fontSize?: CSS["fontSize"];

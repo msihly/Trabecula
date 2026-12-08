@@ -86,19 +86,13 @@ module.exports = [
             {
               name: "react-toastify",
               importNames: ["toast", "ToastContainer"],
-              message: `Import from '${PROJECT}/components' instead.`,
+              message: `Import from '${PROJECT}/utils/client' instead.`,
               allowTypeImports: true,
             },
             {
               name: "react-toastify/unstyled",
               importNames: ["toast", "ToastContainer"],
-              message: `Import from '${PROJECT}/components' instead.`,
-              allowTypeImports: true,
-            },
-            {
-              name: "sharp",
-              importNames: ["default"],
-              message: `Import from '${PROJECT}/utils/common' instead.`,
+              message: `Import from '${PROJECT}/utils/client' instead.`,
               allowTypeImports: true,
             },
             {
@@ -151,19 +145,19 @@ module.exports = [
             {
               name: "@mui/material",
               importNames: ["colors"],
-              message: `Import from '${PROJECT}/utils/common' instead.`,
+              message: `Import from '${PROJECT}/utils/client' instead.`,
               allowTypeImports: true,
             },
             {
               name: "@mui/material",
               importNames: ["CSSObject"],
-              message: `Import 'CSS' from '${PROJECT}/utils/common' instead.`,
+              message: `Import 'CSS' from '${PROJECT}/utils/client' instead.`,
               allowTypeImports: false,
             },
             {
               name: "tss-react",
               importNames: ["CSSObject"],
-              message: `Import 'CSS' from '${PROJECT}/utils/common' instead.`,
+              message: `Import 'CSS' from '${PROJECT}/utils/client' instead.`,
               allowTypeImports: false,
             },
             {

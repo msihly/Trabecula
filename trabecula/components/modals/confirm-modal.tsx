@@ -69,7 +69,7 @@ export const ConfirmModal = ({
       </Modal.Header>
 
       <Modal.Content align="center" justify="center">
-        <Icon name="Delete" color={colors.custom.red} size="5rem" />
+        <Icon name={confirmIcon} color={confirmColor} size="5rem" />
 
         {subText?.length > 0 ? (
           <Text fontSize="1.3em" textAlign="center" whiteSpace="normal">

@@ -3,7 +3,7 @@ import {
   ServerManager,
   ownProcessTree,
   releaseProcessTreeForRelaunch
-} from "../../chunk-3LPDKYHG.mjs";
+} from "../../chunk-X5KNQPOF.mjs";
 import {
   INSTANCE_BUILD_FILE,
   INSTANCE_TEMP_FOLDER,
@@ -15,11 +15,11 @@ import {
   readInstances,
   readOrCreateInstanceKey,
   setLogsPath
-} from "../../chunk-LLJTIMUX.mjs";
+} from "../../chunk-RXPQHRRJ.mjs";
 import {
   SERVER_STATUS_IPC,
   dayjs
-} from "../../chunk-B3ID2K5C.mjs";
+} from "../../chunk-ALF4USIL.mjs";
 import {
   __async
 } from "../../chunk-5Q6I7MMU.mjs";
@@ -370,6 +370,8 @@ var registerMainProcess = ({
   };
   return {
     addInstanceBadge,
+    /** The app's folder, the repository for a run from source or the executable's folder for a build, which every instance run from it shares. */
+    appDir,
     baseUrl,
     configPath,
     folderPath,

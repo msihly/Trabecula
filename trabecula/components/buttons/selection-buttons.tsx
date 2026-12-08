@@ -14,8 +14,7 @@ type SelectionToast = {
 };
 
 /**
- * Each button takes only the parts of the selection store it uses, so searches without query
- * selection can still deselect all and select all in view.
+ * Each button takes only the parts of the selection store it uses, so searches without query selection can still deselect all and select all in view.
  */
 export interface SelectionButtonProps<
   StoreKey extends keyof SelectionStore = keyof SelectionStore,
@@ -110,7 +109,7 @@ export const SelectAllInQueryButton = Comp(
   },
 );
 
-/** Deselect all, select all in view and select all in query, in that order. */
+/** Deselect all, select all in view, and select all in query, in that order. */
 export const SelectionButtons = (props: SelectionButtonsProps) => (
   <>
     <DeselectAllButton {...props} />

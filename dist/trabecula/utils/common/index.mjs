@@ -29,6 +29,7 @@ import {
   fractionStringToNumber,
   getArrayDiff,
   getClosestPaletteColor,
+  getCountLabel,
   getPaletteColorName,
   getSelectionRange,
   handleErrors,
@@ -55,7 +56,7 @@ import {
   uniqueArrayFilter,
   uniqueArrayMerge,
   uuid
-} from "../../chunk-B3ID2K5C.mjs";
+} from "../../chunk-ALF4USIL.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {
   CONTROL_RADIUS,
@@ -88,6 +89,7 @@ export {
   fractionStringToNumber,
   getArrayDiff,
   getClosestPaletteColor,
+  getCountLabel,
   getPaletteColorName,
   getSelectionRange,
   handleErrors,

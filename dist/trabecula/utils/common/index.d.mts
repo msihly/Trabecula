@@ -111,6 +111,8 @@ declare const Fmt: {
     snakeToPascal: (str: string) => string;
     titleCase: (str: string) => string;
 };
+/** A count with its noun, such as "1 job" or "12 Tracks". */
+declare const getCountLabel: (count: number, noun: string) => string;
 
 type DeepNonNullable<T> = T extends object ? {
     [K in keyof T]-?: DeepNonNullable<NonNullable<T[K]>>;
@@ -157,5 +159,5 @@ declare const getSelectionRange: ({ clickedId, orderedIds, selectedIds, }: {
     selectedIds: string[];
 }) => SelectionRange | undefined;
 
-export { CONTROL_RADIUS, DENSE_FORM_ROW_HEIGHT, FORM_ROW_HEIGHT, Fmt, _CONSTANTS, applySelectionChanges, arrayIntersect, attempt, bisectArrayChanges, centeredSlice, chunkArray, convertNestedKeys, countItems, dateWithTzToIso, debounce, deepClone, deepMerge, getArrayDiff, getSelectionRange, handleErrors, isArchive, isArchiveFirstPart, isArchivePart, isDeepEqual, isObject, isPlainObject, mergePreset, objectToFloat32Array, range, rng, rotateArrayPos, setObj, sleep, sortArray, splitArray, sumArray, throttle, uniqueArrayFilter, uniqueArrayMerge, uuid };
+export { CONTROL_RADIUS, DENSE_FORM_ROW_HEIGHT, FORM_ROW_HEIGHT, Fmt, _CONSTANTS, applySelectionChanges, arrayIntersect, attempt, bisectArrayChanges, centeredSlice, chunkArray, convertNestedKeys, countItems, dateWithTzToIso, debounce, deepClone, deepMerge, getArrayDiff, getCountLabel, getSelectionRange, handleErrors, isArchive, isArchiveFirstPart, isArchivePart, isDeepEqual, isObject, isPlainObject, mergePreset, objectToFloat32Array, range, rng, rotateArrayPos, setObj, sleep, sortArray, splitArray, sumArray, throttle, uniqueArrayFilter, uniqueArrayMerge, uuid };
 export type { AudioCodec, AudioExt, DayJsInput, DeepNonNullable, DeepPartial, ImageExt, IsPlainObject, NestedKeys, SelectionChange, SelectionRange, VideoCodec, VideoExt, WebVideoCodec, WebVideoExt, _Constants };

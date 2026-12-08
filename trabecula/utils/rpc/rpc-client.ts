@@ -32,13 +32,10 @@ export type RpcClient<Router> = {
 };
 
 export interface HttpRpcClientOptions {
-  /**
-   * Sends calls made before the next macrotask as one request,
-   * except calls to these paths or with a signal.
-   */
+  /** Sends calls made before the next macrotask as one request, except calls to these paths or with a signal. */
   batch?: { exclude?: string[] };
-  /** The instance's key, sent with every request when given, for a server that requires it. */
-  key?: string;
+  /** The instance's key, which the server requires with every request. */
+  key: string;
   url: string;
 }
 
@@ -51,7 +48,7 @@ interface QueuedRpcCall {
 const postJson = async (url: string, key: string, body: unknown, signal?: AbortSignal) => {
   const res = await fetch(url, {
     body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json", ...(key ? { [INSTANCE_KEY_HEADER]: key } : {}) },
+    headers: { "Content-Type": "application/json", [INSTANCE_KEY_HEADER]: key },
     method: "POST",
     signal,
   });
