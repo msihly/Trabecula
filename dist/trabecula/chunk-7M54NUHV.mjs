@@ -296,6 +296,17 @@ var listParentFolders = (relativePath) => {
     folders.push(folder);
   return folders;
 };
+var moveFile = (from, to) => __async(null, null, function* () {
+  yield fs2.promises.mkdir(path2.dirname(to), { recursive: true });
+  yield fs2.promises.rm(to, { force: true });
+  try {
+    yield fs2.promises.rename(from, to);
+  } catch (error) {
+    if (error.code !== "EXDEV") throw error;
+    yield fs2.promises.copyFile(from, to);
+    yield fs2.promises.rm(from);
+  }
+});
 var listFiles = (folder, relativeFolder = "") => __async(null, null, function* () {
   const files = [];
   for (const entry of yield fs2.promises.readdir(path2.join(folder, relativeFolder), {
@@ -391,7 +402,8 @@ var installBuild = (_0) => __async(null, [_0], function* ({
   }
   yield fs2.promises.mkdir(folder, { recursive: true });
   yield fs2.promises.writeFile(path2.join(folder, APP_FILES_FILE), JSON.stringify(files, null, 2));
-  yield fs2.promises.cp(from, folder, { force: true, recursive: true });
+  for (const file of files) yield moveFile(path2.join(from, file), path2.join(folder, file));
+  yield fs2.promises.rm(from, { force: true, recursive: true });
   yield fs2.promises.writeFile(
     path2.join(folder, INSTANCE_BUILD_FILE),
     JSON.stringify({ instances, name }, null, 2)
@@ -542,4 +554,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-RXPQHRRJ.mjs.map
+//# sourceMappingURL=chunk-7M54NUHV.mjs.map

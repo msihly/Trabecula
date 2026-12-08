@@ -303,6 +303,21 @@ const listParentFolders = (relativePath: string) => {
   return folders;
 };
 
+/** Moves a file, replacing any file at its destination, copying and then removing it when it crosses drives, which renaming can't. */
+const moveFile = async (from: string, to: string) => {
+  await fs.promises.mkdir(path.dirname(to), { recursive: true });
+  await fs.promises.rm(to, { force: true });
+
+  try {
+    await fs.promises.rename(from, to);
+  } catch (error) {
+    if (error.code !== "EXDEV") throw error;
+
+    await fs.promises.copyFile(from, to);
+    await fs.promises.rm(from);
+  }
+};
+
 /** Every file below the folder, relative to it. */
 const listFiles = async (folder: string, relativeFolder = ""): Promise<string[]> => {
   const files: string[] = [];
@@ -397,7 +412,7 @@ const assertInstallable = async (
 };
 
 /**
- * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, copies in the new build's, and lists them for the next build, with the instance file naming the instance. Every other instance with a build installed gets the instance list in its instance file too.
+ * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, moves in the new build's, removing the build's folder so no second copy remains, and lists them for the next build, with the instance file naming the instance. Every other instance with a build installed gets the instance list in its instance file too.
  * The instance's config, key, logs, user data, and anything else in its folder stay as they are. A file the install would remove or replace that can't be opened for writing, such as one a running instance holds, stops it before anything changes.
  * The build may sit in the instance's folder, such as a dist folder kept there, but not in an entry the build installs, and the instance's folder may not sit in the build.
  */
@@ -426,7 +441,7 @@ export const installBuild = async ({
 
   const previousFiles = await readAppFiles(folder);
 
-  // A build inside the instance's folder can't sit in an entry the install removes or copies into, which would reach the build itself.
+  // A build inside the instance's folder can't sit in an entry the install removes or moves into, which would reach the build itself.
   const buildEntry = getIsOverlapping(from, folder)
     ? path.relative(folder, from).split(path.sep)[0]
     : null;
@@ -458,7 +473,10 @@ export const installBuild = async ({
 
   await fs.promises.mkdir(folder, { recursive: true });
   await fs.promises.writeFile(path.join(folder, APP_FILES_FILE), JSON.stringify(files, null, 2));
-  await fs.promises.cp(from, folder, { force: true, recursive: true });
+
+  for (const file of files) await moveFile(path.join(from, file), path.join(folder, file));
+
+  await fs.promises.rm(from, { force: true, recursive: true });
   await fs.promises.writeFile(
     path.join(folder, INSTANCE_BUILD_FILE),
     JSON.stringify({ instances, name } satisfies InstanceBuild, null, 2),

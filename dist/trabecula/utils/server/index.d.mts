@@ -79,7 +79,7 @@ declare const ensureInstance: (repoDir: string, name: string) => Promise<Instanc
 /** The key in the folder's key file, which is created with a new random key when missing. */
 declare const readOrCreateInstanceKey: (folder: string) => string;
 /**
- * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, copies in the new build's, and lists them for the next build, with the instance file naming the instance. Every other instance with a build installed gets the instance list in its instance file too.
+ * Installs a build into the instance's folder: removes the files its last build installed and the folders they leave empty, moves in the new build's, removing the build's folder so no second copy remains, and lists them for the next build, with the instance file naming the instance. Every other instance with a build installed gets the instance list in its instance file too.
  * The instance's config, key, logs, user data, and anything else in its folder stay as they are. A file the install would remove or replace that can't be opened for writing, such as one a running instance holds, stops it before anything changes.
  * The build may sit in the instance's folder, such as a dist folder kept there, but not in an entry the build installs, and the instance's folder may not sit in the build.
  */

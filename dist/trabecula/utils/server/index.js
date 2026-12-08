@@ -798,6 +798,17 @@ var listParentFolders = (relativePath) => {
     folders.push(folder);
   return folders;
 };
+var moveFile = (from, to) => __async(null, null, function* () {
+  yield import_fs2.default.promises.mkdir(import_path2.default.dirname(to), { recursive: true });
+  yield import_fs2.default.promises.rm(to, { force: true });
+  try {
+    yield import_fs2.default.promises.rename(from, to);
+  } catch (error) {
+    if (error.code !== "EXDEV") throw error;
+    yield import_fs2.default.promises.copyFile(from, to);
+    yield import_fs2.default.promises.rm(from);
+  }
+});
 var listFiles = (folder, relativeFolder = "") => __async(null, null, function* () {
   const files = [];
   for (const entry of yield import_fs2.default.promises.readdir(import_path2.default.join(folder, relativeFolder), {
@@ -893,7 +904,8 @@ var installBuild = (_0) => __async(null, [_0], function* ({
   }
   yield import_fs2.default.promises.mkdir(folder, { recursive: true });
   yield import_fs2.default.promises.writeFile(import_path2.default.join(folder, APP_FILES_FILE), JSON.stringify(files, null, 2));
-  yield import_fs2.default.promises.cp(from, folder, { force: true, recursive: true });
+  for (const file of files) yield moveFile(import_path2.default.join(from, file), import_path2.default.join(folder, file));
+  yield import_fs2.default.promises.rm(from, { force: true, recursive: true });
   yield import_fs2.default.promises.writeFile(
     import_path2.default.join(folder, INSTANCE_BUILD_FILE),
     JSON.stringify({ instances, name }, null, 2)
