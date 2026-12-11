@@ -1356,7 +1356,7 @@ var Button = (_a) => {
     }), href ? { component: "a", href } : {}), {
       className: cx(css.root, className),
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(LoadingOverlay, { isLoading: loading }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(LoadingOverlay, { isLoading: loading, spinnerSize: iconSize }),
         pillPosition === "left" && pillNode,
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           View,
@@ -10651,7 +10651,7 @@ var HeaderContent = ({ children, leftNode, rightNode }) => /* @__PURE__ */ (0, i
 // trabecula/components/wrappers/loading-overlay.tsx
 var import_material34 = require("@mui/material");
 var import_jsx_runtime80 = require("react/jsx-runtime");
-var LoadingOverlay = ({ children, isLoading, sub }) => {
+var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
   const { css } = useClasses51({ isLoading });
   return /* @__PURE__ */ (0, import_jsx_runtime80.jsxs)(import_jsx_runtime80.Fragment, { children: [
     children,
@@ -10667,7 +10667,7 @@ var LoadingOverlay = ({ children, isLoading, sub }) => {
         opacity: isLoading ? 1 : 0,
         className: css.loadingOverlay,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime80.jsx)(import_material34.CircularProgress, { color: "inherit" }),
+          /* @__PURE__ */ (0, import_jsx_runtime80.jsx)(import_material34.CircularProgress, { color: "inherit", size: spinnerSize }),
           typeof sub === "string" ? /* @__PURE__ */ (0, import_jsx_runtime80.jsx)(Text, { preset: "title", fontSize: "0.9em", children: sub }) : sub
         ]
       }

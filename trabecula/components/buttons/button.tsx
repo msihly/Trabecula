@@ -192,7 +192,7 @@ export const Button = ({
         {...(href ? { component: "a", href } : {})}
         className={cx(css.root, className)}
       >
-        <LoadingOverlay isLoading={loading} />
+        <LoadingOverlay isLoading={loading} spinnerSize={iconSize} />
 
         {pillPosition === "left" && pillNode}
 

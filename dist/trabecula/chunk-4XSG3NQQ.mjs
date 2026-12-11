@@ -731,7 +731,7 @@ var Button = (_a) => {
     }), href ? { component: "a", href } : {}), {
       className: cx(css.root, className),
       children: [
-        /* @__PURE__ */ jsx3(LoadingOverlay, { isLoading: loading }),
+        /* @__PURE__ */ jsx3(LoadingOverlay, { isLoading: loading, spinnerSize: iconSize }),
         pillPosition === "left" && pillNode,
         /* @__PURE__ */ jsxs3(
           View,
@@ -6570,7 +6570,7 @@ var HeaderContent = ({ children, leftNode, rightNode }) => /* @__PURE__ */ jsx79
 // trabecula/components/wrappers/loading-overlay.tsx
 import { CircularProgress as CircularProgress2 } from "@mui/material";
 import { Fragment as Fragment10, jsx as jsx80, jsxs as jsxs40 } from "react/jsx-runtime";
-var LoadingOverlay = ({ children, isLoading, sub }) => {
+var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
   const { css } = useClasses51({ isLoading });
   return /* @__PURE__ */ jsxs40(Fragment10, { children: [
     children,
@@ -6586,7 +6586,7 @@ var LoadingOverlay = ({ children, isLoading, sub }) => {
         opacity: isLoading ? 1 : 0,
         className: css.loadingOverlay,
         children: [
-          /* @__PURE__ */ jsx80(CircularProgress2, { color: "inherit" }),
+          /* @__PURE__ */ jsx80(CircularProgress2, { color: "inherit", size: spinnerSize }),
           typeof sub === "string" ? /* @__PURE__ */ jsx80(Text, { preset: "title", fontSize: "0.9em", children: sub }) : sub
         ]
       }
@@ -7404,4 +7404,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-GB2DG32P.mjs.map
+//# sourceMappingURL=chunk-4XSG3NQQ.mjs.map

@@ -2,7 +2,7 @@ import * as react from 'react';
 import react__default, { Ref, ForwardRefExoticComponent, PropsWithoutRef, RefAttributes, ReactNode, MouseEvent, Dispatch, SetStateAction, AriaAttributes, ElementType, DetailedHTMLProps, ImgHTMLAttributes, DragEvent, ComponentPropsWithoutRef, ElementRef } from 'react';
 import { CssColor, BorderRadiuses, Borders, CSS, Margins, Padding } from '../utils/client/index.mjs';
 import * as _mui_material from '@mui/material';
-import { ButtonProps as ButtonProps$1, IconButtonProps as IconButtonProps$1, MenuProps, AutocompleteProps, TextFieldProps, SliderProps as SliderProps$1, ListProps as ListProps$1, ListItemProps as ListItemProps$1, IconProps as IconProps$1, DialogProps, PaginationProps as PaginationProps$1, LinkProps as LinkProps$1, TypographyProps, AccordionProps as AccordionProps$1, TooltipProps as TooltipProps$2, ChipProps as ChipProps$2, DividerProps as DividerProps$1 } from '@mui/material';
+import { ButtonProps as ButtonProps$1, IconButtonProps as IconButtonProps$1, MenuProps, AutocompleteProps, TextFieldProps, SliderProps as SliderProps$1, ListProps as ListProps$1, ListItemProps as ListItemProps$1, IconProps as IconProps$1, DialogProps, PaginationProps as PaginationProps$1, LinkProps as LinkProps$1, TypographyProps, AccordionProps as AccordionProps$1, TooltipProps as TooltipProps$2, ChipProps as ChipProps$2, DividerProps as DividerProps$1, CircularProgressProps } from '@mui/material';
 import { IconName as IconName$1 } from '../_generated/client/index.mjs';
 import { DatePickerProps } from '@mui/x-date-pickers/DatePicker';
 import { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField';
@@ -1223,9 +1223,11 @@ declare const HeaderContent: ({ children, leftNode, rightNode }: HeaderContentPr
 interface LoadingOverlayProps {
     children?: ReactNode | ReactNode[];
     isLoading: boolean;
+    /** The spinner's width and height, MUI's 40px by default. */
+    spinnerSize?: CircularProgressProps["size"];
     sub?: ReactNode;
 }
-declare const LoadingOverlay: ({ children, isLoading, sub }: LoadingOverlayProps) => react.JSX.Element;
+declare const LoadingOverlay: ({ children, isLoading, spinnerSize, sub }: LoadingOverlayProps) => react.JSX.Element;
 
 interface PillProps extends ViewProps {
     fontFamily?: CSS["fontFamily"];
