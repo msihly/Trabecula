@@ -6800,6 +6800,7 @@ var DashboardCard = Comp(
   (_a, ref) => {
     var _b = _a, { children, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerRightNode", "onRemove", "title"]);
     const isEditing = (0, import_react8.useContext)(DashboardEditingContext);
+    const { css } = useClasses11(null);
     return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
       Card,
       __spreadProps(__spreadValues({
@@ -6815,22 +6816,28 @@ var DashboardCard = Comp(
           minHeight: 40,
           padding: { all: "0 0.45rem" }
         },
-        header: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
-          HeaderContent,
-          {
-            leftNode: isEditing && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }),
-            rightNode: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(View, { row: true, align: "center", children: [
-              headerRightNode,
-              isEditing && onRemove && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { name: "Close", tooltip: "Remove", onClick: onRemove })
-            ] }),
-            children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { preset: "title", children: title })
-          }
-        ),
+        header: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(View, { className: css.header, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(View, { row: true, align: "center", children: isEditing && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { preset: "title", minWidth: 0, children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(View, { row: true, align: "center", justify: "flex-end", children: [
+            headerRightNode,
+            isEditing && onRemove && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { name: "Close", tooltip: "Remove", onClick: onRemove })
+          ] })
+        ] }),
         children
       })
     );
   }
 );
+var useClasses11 = makeClasses({
+  // Equal sides center the title, and once the controls need more room, the sides keep their content's width while the title shrinks and truncates.
+  header: {
+    display: "grid",
+    gridTemplateColumns: "minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr)",
+    alignItems: "center",
+    width: "100%"
+  }
+});
 
 // trabecula/components/dashboard/dashboard-grid.tsx
 var import_react9 = require("react");
@@ -6849,7 +6856,7 @@ var DashboardGrid = Comp(
     rowHeight = 40
   }) => {
     const { containerRef, mounted, width } = (0, import_react_grid_layout.useContainerWidth)({ measureBeforeMount: true });
-    const { css } = useClasses11({ isEditing });
+    const { css } = useClasses12({ isEditing });
     const [shownWidth, setShownWidth] = (0, import_react9.useState)(0);
     if (mounted && width > 0 && width !== shownWidth) setShownWidth(width);
     const handleLayoutChange = (_, allLayouts) => onLayoutsChange(allLayouts);
@@ -6923,7 +6930,7 @@ var placeItems = (layouts, items, breakpoints, cols) => {
   if (!placed[widest]) placed[widest] = flowLayout(items, cols[widest]);
   return placed;
 };
-var useClasses11 = makeClasses((props) => ({
+var useClasses12 = makeClasses((props) => ({
   grid: {
     position: "relative",
     transition: "height 200ms ease",
@@ -7048,7 +7055,7 @@ var AutoComplete = Comp(
       "required"
     ]);
     var _a2, _b2;
-    const { css, cx } = useClasses12(null);
+    const { css, cx } = useClasses13(null);
     return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       import_material7.Autocomplete,
       __spreadProps(__spreadValues({
@@ -7084,7 +7091,7 @@ var AutoComplete = Comp(
     );
   }
 );
-var useClasses12 = makeClasses({
+var useClasses13 = makeClasses({
   // Results fill the popup, without bands of its color above and below them.
   listbox: {
     padding: 0
@@ -7119,7 +7126,7 @@ var ChipInput = Comp(
       "setValue",
       "value"
     ]);
-    const { css, cx } = useClasses13({ opaque });
+    const { css, cx } = useClasses14({ opaque });
     const [inputValue, setInputValue] = (0, import_react10.useState)("");
     const handleChange = (_, val) => {
       setValue == null ? void 0 : setValue(
@@ -7162,7 +7169,7 @@ var ChipInput = Comp(
     );
   }
 );
-var useClasses13 = makeClasses((props) => ({
+var useClasses14 = makeClasses((props) => ({
   input: {
     backgroundColor: props.opaque ? colors.mui.grey["800"] : "transparent"
   }
@@ -7406,7 +7413,7 @@ var Input = Comp((rawProps, ref) => {
   const inputHeight = rawProps.multiline && rawProps.height === void 0 ? void 0 : height;
   const inputRootHeight = rawProps.height === void 0 && !rawProps.multiline ? dense ? DENSE_FORM_ROW_HEIGHT : FORM_ROW_HEIGHT : void 0;
   const inputName = (_b = props.name) != null ? _b : typeof resolvedLabel === "string" ? resolvedLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : void 0;
-  const { css, cx } = useClasses14({
+  const { css, cx } = useClasses15({
     adornmentColor,
     background,
     borderRadiuses,
@@ -7487,7 +7494,7 @@ var Input = Comp((rawProps, ref) => {
     }
   );
 });
-var useClasses14 = makeClasses((props) => {
+var useClasses15 = makeClasses((props) => {
   var _a, _b, _c, _d, _e, _f, _g;
   return {
     input: __spreadProps(__spreadValues({
@@ -7676,7 +7683,7 @@ function Dropdown(_a) {
   const isChangedRef = (0, import_react13.useRef)(false);
   const isTypingRef = (0, import_react13.useRef)(false);
   const { width: inputWidth } = useElementResize(containerRef);
-  const { css, cx } = useClasses15({
+  const { css, cx } = useClasses16({
     dense,
     inputFontSize,
     inputFontWeight,
@@ -7847,7 +7854,7 @@ function Dropdown(_a) {
     }
   );
 }
-var useClasses15 = makeClasses((props) => {
+var useClasses16 = makeClasses((props) => {
   var _a;
   const inputPadding = (_a = props.inputPadding) != null ? _a : props.dense ? DENSE_INPUT_PADDING : void 0;
   return {
@@ -7970,7 +7977,7 @@ var Field = ({
   wide = false
 }) => {
   const columns = (0, import_react16.useContext)(LabelColumnsContext);
-  const { css, cx } = useClasses16(null);
+  const { css, cx } = useClasses17(null);
   const id = (0, import_react16.useId)();
   const labelRef = (0, import_react16.useRef)(null);
   (0, import_react16.useLayoutEffect)(() => {
@@ -7999,7 +8006,7 @@ var Field = ({
     /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(View, { row: true, flex: wide ? 1 : void 0, align: "center", minWidth: 0, spacing: "0.5rem", children })
   ] });
 };
-var useClasses16 = makeClasses({
+var useClasses17 = makeClasses({
   top: {
     alignSelf: "flex-start",
     paddingTop: "0.5rem"
@@ -8053,7 +8060,7 @@ var FilterMenu = Comp(
       "store",
       "viewProps"
     ]);
-    const { css } = useClasses17(null);
+    const { css } = useClasses18(null);
     const hasSavedSearchApi = !!store.applySavedSearch && !!store.deleteSavedSearch && !!store.loadSavedSearches && !!store.saveSavedSearch;
     const handleReset = () => {
       if (resetFn) resetFn();
@@ -8125,7 +8132,7 @@ var FilterMenu = Comp(
     ] })) }));
   }
 );
-var useClasses17 = makeClasses({
+var useClasses18 = makeClasses({
   badge: {
     position: "absolute",
     top: 0,
@@ -8320,7 +8327,7 @@ var MultiInputRow = (_a) => {
   var _b = _a, { bgColor } = _b, props = __objRest(_b, ["bgColor"]);
   var _a2, _b2;
   const hasClick = !!props.onClick;
-  const { css } = useClasses18({ bgColor: bgColor || colors.foreground, hasClick });
+  const { css } = useClasses19({ bgColor: bgColor || colors.foreground, hasClick });
   const value = (_b2 = (_a2 = props.valueExtractor) == null ? void 0 : _a2.call(props, props.value)) != null ? _b2 : props.value;
   const label = String(value != null ? value : "");
   const handleClick = () => {
@@ -8371,7 +8378,7 @@ var MultiInputRow = (_a) => {
     )
   ] });
 };
-var useClasses18 = makeClasses((props) => ({
+var useClasses19 = makeClasses((props) => ({
   label: {
     padding: "0 0.3rem",
     fontSize: "0.8em",
@@ -8400,7 +8407,7 @@ var MultiInputList = ({
   search,
   viewProps = {}
 }) => {
-  const { css } = useClasses19({ hasDeleteAll, hasInput });
+  const { css } = useClasses20({ hasDeleteAll, hasInput });
   const handleDeleteAll = () => search.onChange([]);
   return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(View, { column: true, flex: 1, minHeight: 0, children: [
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
@@ -8455,7 +8462,7 @@ var MultiInputListRow = ({
     style
   }
 );
-var useClasses19 = makeClasses((props) => ({
+var useClasses20 = makeClasses((props) => ({
   listContainer: {
     border: `1px dotted ${colors.custom.grey}`,
     borderTop: props.hasInput ? "none" : void 0,
@@ -8642,7 +8649,7 @@ var PickerField = (_a) => {
     "onKeyDown",
     "width"
   ]);
-  const { css, cx } = useClasses20({ borderRadiuses, hasHeader: !!header });
+  const { css, cx } = useClasses21({ borderRadiuses, hasHeader: !!header });
   const handleKeyDown = (event) => {
     event.stopPropagation();
     onKeyDown == null ? void 0 : onKeyDown(event);
@@ -8665,7 +8672,7 @@ var PickerField = (_a) => {
     }
   );
 };
-var useClasses20 = makeClasses((props) => {
+var useClasses21 = makeClasses((props) => {
   var _a;
   return {
     field: {
@@ -8753,7 +8760,7 @@ var Slider = Comp(
       "value",
       "width"
     ]);
-    const { css, cx } = useClasses21({ color, flex, height, margins, orientation, padding, width });
+    const { css, cx } = useClasses22({ color, flex, height, margins, orientation, padding, width });
     const handleChange = (_, value2) => setValue == null ? void 0 : setValue(value2);
     const handleCommit = (_, value2) => onCommit == null ? void 0 : onCommit(value2);
     return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
@@ -8769,7 +8776,7 @@ var Slider = Comp(
     );
   }
 );
-var useClasses21 = makeClasses((props) => ({
+var useClasses22 = makeClasses((props) => ({
   slider: __spreadProps(__spreadValues(__spreadValues({
     color: props.color,
     "& .MuiSlider-markLabel": {
@@ -8897,7 +8904,7 @@ var Kanban = Comp(
 // trabecula/components/kanban/kanban-card.tsx
 var import_jsx_runtime40 = require("react/jsx-runtime");
 var KanbanCard = Comp(({ card, labelsById, onOpen }) => {
-  const { css } = useClasses22(null);
+  const { css } = useClasses23(null);
   const labels = card.labelIds.map((id) => labelsById.get(id)).filter(Boolean);
   const handleClick = () => onOpen(card.id);
   const handleExtraClick = (event) => event.stopPropagation();
@@ -8921,7 +8928,7 @@ var KanbanCard = Comp(({ card, labelsById, onOpen }) => {
     }
   );
 });
-var useClasses22 = makeClasses({
+var useClasses23 = makeClasses({
   labels: {
     gap: "0.2rem"
   },
@@ -9133,13 +9140,13 @@ var KanbanColumn = Comp(
 // trabecula/components/list/detail-rows.tsx
 var import_jsx_runtime43 = require("react/jsx-runtime");
 var DetailRows = ({ labelWidth = "8rem", rows }) => {
-  const { css } = useClasses23({ labelWidth });
+  const { css } = useClasses24({ labelWidth });
   return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(View, { className: css.table, children: rows.map(({ label, value }, i) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(View, { className: css.row, children: [
     typeof label === "string" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Text, { className: css.label, children: label }) : label,
     typeof value === "string" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Text, { noWrap: true, tooltip: value, children: value }) : value
   ] }, `${i}-${label}`)) });
 };
-var useClasses23 = makeClasses((props) => ({
+var useClasses24 = makeClasses((props) => ({
   label: {
     flexShrink: 0,
     marginRight: "1rem",
@@ -9174,10 +9181,10 @@ var List2 = (_a) => {
     "dividerColor",
     "noDividers"
   ]);
-  const { css, cx } = useClasses24({ dividerColor, noDividers });
+  const { css, cx } = useClasses25({ dividerColor, noDividers });
   return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(import_material12.List, __spreadProps(__spreadValues({ className: cx(css.list, className) }, props), { children }));
 };
-var useClasses24 = makeClasses((props) => ({
+var useClasses25 = makeClasses((props) => ({
   list: {
     padding: 0,
     "& > *:not(:last-child)": {
@@ -9217,7 +9224,7 @@ var ListItem = (_a) => {
   ]);
   iconMargins = __spreadValues(__spreadValues({}, DEFAULT_ICON_MARGINS), iconMargins);
   iconEndMargins = __spreadValues(__spreadValues({}, DEFAULT_ICON_END_MARGINS), iconEndMargins);
-  const { css, cx } = useClasses25({ color });
+  const { css, cx } = useClasses26({ color });
   const content = /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
     icon && /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(import_material13.ListItemIcon, { className: css.icon, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Icon, __spreadProps(__spreadValues({}, iconProps), { name: icon, margins: iconMargins })) }),
     /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(import_material13.ListItemText, { className: css.text, children: text }),
@@ -9249,7 +9256,7 @@ var ListItem = (_a) => {
     }
   );
 };
-var useClasses25 = makeClasses((props) => ({
+var useClasses26 = makeClasses((props) => ({
   icon: {
     minWidth: 0
   },
@@ -9294,7 +9301,7 @@ var SortableList = Comp(
       "onMove",
       "row"
     ]);
-    const { css, cx } = useClasses26({ row });
+    const { css, cx } = useClasses27({ row });
     const [dropIndex, setDropIndex] = (0, import_react23.useState)(null);
     const listRef = (0, import_react23.useRef)(null);
     const isEmptyTarget = dropIndex !== null && items.length === 0;
@@ -9386,7 +9393,7 @@ var SortableHandle = Comp((_a, ref) => {
     })
   );
 });
-var useClasses26 = makeClasses((props) => {
+var useClasses27 = makeClasses((props) => {
   const line = __spreadProps(__spreadValues({
     content: '""',
     position: "absolute"
@@ -9449,7 +9456,7 @@ var Icon = (_a) => {
     "viewProps"
   ]);
   var _a2;
-  const { css, cx } = useClasses27({
+  const { css, cx } = useClasses28({
     color,
     hasLayers: !!(layers == null ? void 0 : layers.length),
     layers,
@@ -9484,7 +9491,7 @@ var makeLayerTransform = ({ rotation, x, y }) => {
   const rotate = rotation !== void 0 ? ` rotate(${rotation}deg)` : "";
   return `translate(-50%, -50%) translate(${offsetX}, ${offsetY})${rotate}`;
 };
-var useClasses27 = makeClasses((props) => {
+var useClasses28 = makeClasses((props) => {
   var _a;
   const rootSize = !props.hasLayers ? void 0 : defaultCssValue(props.layerSize);
   return {
@@ -9635,7 +9642,7 @@ var Container = (_a) => {
     "width"
   ]);
   const group = (0, import_react26.useContext)(ModalGroupContext);
-  const { css, cx } = useClasses28({ height, margin, maxHeight, maxWidth, width });
+  const { css, cx } = useClasses29({ height, margin, maxHeight, maxWidth, width });
   const [ownerGroup, setOwnerGroup] = (0, import_react26.useState)(group);
   if (!visible && ownerGroup !== group) setOwnerGroup(group);
   const isGroupActive = ownerGroup === group;
@@ -9663,7 +9670,7 @@ var DraggablePaper = (props) => {
   const ref = (0, import_react26.useRef)(null);
   return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(import_react_draggable.default, { nodeRef: ref, cancel: '[class*="MuiDialogContent-root"]', children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(import_material15.Paper, __spreadProps(__spreadValues({}, props), { ref, className: cx(props.className, css.draggable) })) });
 };
-var useClasses28 = makeClasses((props) => {
+var useClasses29 = makeClasses((props) => {
   var _a, _b;
   return {
     modal: {
@@ -9709,7 +9716,7 @@ var Content = (_a) => {
     "padding",
     "position"
   ]);
-  const { css } = useClasses29(null);
+  const { css } = useClasses30(null);
   padding = __spreadValues({ all: `${dividers ? "0.5rem" : "0.2rem"} 1rem` }, padding);
   return /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(import_material16.DialogContent, { dividers, className: css.content, children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
     View,
@@ -9728,7 +9735,7 @@ var Content = (_a) => {
     })
   ) });
 };
-var useClasses29 = makeClasses({
+var useClasses30 = makeClasses({
   content: {
     display: "flex",
     padding: 0
@@ -9764,10 +9771,10 @@ var Header = ({
   leftNode,
   rightNode
 }) => {
-  const { css, cx } = useClasses30({ justify });
+  const { css, cx } = useClasses31({ justify });
   return /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(import_material18.DialogTitle, { className: cx(css.root, className), children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(HeaderContent, { leftNode, rightNode, children }) });
 };
-var useClasses30 = makeClasses((props) => ({
+var useClasses31 = makeClasses((props) => ({
   root: {
     display: "flex",
     flexDirection: "row",
@@ -9792,7 +9799,7 @@ var import_jsx_runtime53 = require("react/jsx-runtime");
 var ProgressBar = Comp((props) => {
   var _a, _b, _c, _d, _e;
   const minWidth = (props == null ? void 0 : props.minWidth) || "2em";
-  const { css } = useClasses31(null);
+  const { css } = useClasses32(null);
   return /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(View, __spreadProps(__spreadValues({ row: true, flex: 1, align: "center", spacing: "1rem" }, props.viewProps), { children: [
     props.withText ? /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(
       Chip2,
@@ -9816,7 +9823,7 @@ var ProgressBar = Comp((props) => {
     )
   ] }));
 });
-var useClasses31 = makeClasses({
+var useClasses32 = makeClasses({
   progressBar: {
     flex: 1,
     backgroundColor: colors.control,
@@ -9833,7 +9840,7 @@ var import_jsx_runtime54 = require("react/jsx-runtime");
 var ProgressCircle = Comp((props) => {
   var _a;
   const color = props.color || colors.custom.white;
-  const { css } = useClasses32({
+  const { css } = useClasses33({
     bgColor: props.variant === "indeterminate" ? void 0 : props.bgColor || (0, import_color6.default)(color).fade(0.5).string(),
     color
   });
@@ -9861,7 +9868,7 @@ var ProgressCircle = Comp((props) => {
     ) })
   ] });
 });
-var useClasses32 = makeClasses((props) => ({
+var useClasses33 = makeClasses((props) => ({
   bgCircle: {
     zIndex: 1,
     "& circle": { color: props.bgColor }
@@ -10140,7 +10147,7 @@ var DataGridHeader = ({
   sort,
   textPreset
 }) => {
-  const { css, cx } = useClasses33(null);
+  const { css, cx } = useClasses34(null);
   const [hoveredColumnKey, setHoveredColumnKey] = (0, import_react28.useState)(null);
   const suppressSortClickRef = (0, import_react28.useRef)(false);
   return /* @__PURE__ */ (0, import_jsx_runtime56.jsxs)(
@@ -10242,7 +10249,7 @@ var DataGridHeader = ({
     }
   );
 };
-var useClasses33 = makeClasses({
+var useClasses34 = makeClasses({
   cell: dataGridCellClasses.cell,
   resizeHandle: {
     bottom: 0,
@@ -10284,7 +10291,7 @@ var DataGridRow = ({
   textPreset
 }) => {
   var _a;
-  const { css, cx } = useClasses34(null);
+  const { css, cx } = useClasses35(null);
   const isExpanded = expandedRows.has(index);
   const isSelected = (_a = isRowSelected == null ? void 0 : isRowSelected(row, index)) != null ? _a : false;
   const getBackgroundColor = () => {
@@ -10380,7 +10387,7 @@ var DataGridRow = ({
     ) }) : null
   ] });
 };
-var useClasses34 = makeClasses({
+var useClasses35 = makeClasses({
   cell: dataGridCellClasses.cell,
   expansion: {
     margin: 0,
@@ -10422,7 +10429,7 @@ var Pagination = Comp(
       "onFullLoad",
       "viewProps"
     ]);
-    const { css, cx } = useClasses35({ inline });
+    const { css, cx } = useClasses36({ inline });
     const [isJumpModalOpen, setIsJumpModalOpen] = (0, import_react30.useState)(false);
     const [jumpPage, setJumpPage] = (0, import_react30.useState)(null);
     const hasError = !Number.isInteger(jumpPage) || jumpPage < 1 || jumpPage > count;
@@ -10516,7 +10523,7 @@ var Pagination = Comp(
     );
   }
 );
-var useClasses35 = makeClasses((props) => ({
+var useClasses36 = makeClasses((props) => ({
   pagination: {
     borderRadius: 0,
     borderTop: `1px solid ${colors.border}`,
@@ -10560,7 +10567,7 @@ var Table = ({
     [page, rowsPerPage, rows]
   );
   const emptyRows = rowsPerPage - displayedRows.length;
-  const { css, cx } = useClasses36({ emptyRows });
+  const { css, cx } = useClasses37({ emptyRows });
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setPage(0);
@@ -10597,7 +10604,7 @@ var Table = ({
   ] });
 };
 var TableCellTrunc = ({ className, value, wrap = false }) => {
-  const { css, cx } = useClasses36(null);
+  const { css, cx } = useClasses37(null);
   return /* @__PURE__ */ (0, import_jsx_runtime59.jsx)(import_material23.TableCell, { className: cx(css.tableCell, className), title: String(value), children: wrap ? /* @__PURE__ */ (0, import_jsx_runtime59.jsx)(
     Text,
     {
@@ -10612,7 +10619,7 @@ var TableCellTrunc = ({ className, value, wrap = false }) => {
     }
   ) : value });
 };
-var useClasses36 = makeClasses((props) => {
+var useClasses37 = makeClasses((props) => {
   var _a;
   return {
     emptyRow: { height: MUI_TABLE_ROW_HEIGHT * ((_a = props == null ? void 0 : props.emptyRows) != null ? _a : 0) },
@@ -10741,7 +10748,7 @@ var Link = (_a) => {
     "target",
     "underline"
   ]);
-  const { css, cx } = useClasses37({ bold, color });
+  const { css, cx } = useClasses38({ bold, color });
   return /* @__PURE__ */ (0, import_jsx_runtime63.jsx)(
     import_material24.Link,
     __spreadProps(__spreadValues({
@@ -10754,7 +10761,7 @@ var Link = (_a) => {
     })
   );
 };
-var useClasses37 = makeClasses((props) => ({
+var useClasses38 = makeClasses((props) => ({
   link: {
     color: props.color,
     fontSize: "1em",
@@ -10874,7 +10881,7 @@ var Text = (_a) => {
     "width",
     "wordBreak"
   ]);
-  const { css, cx } = useClasses38({
+  const { css, cx } = useClasses39({
     alignSelf,
     bold,
     color,
@@ -10904,7 +10911,7 @@ var Text = (_a) => {
   return /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(TooltipWrapper, { tooltip, tooltipProps, children: /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(import_material25.Typography, __spreadProps(__spreadValues({}, props), { component, className: cx(css.root, className), children })) });
 };
 Text.Inline = (props) => /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(Text, __spreadValues({ display: "inline" }, props));
-var useClasses38 = makeClasses((props) => {
+var useClasses39 = makeClasses((props) => {
   var _a, _b, _c, _d, _e, _f, _g, _h;
   const preset = PRESETS[props.preset];
   return {
@@ -10988,7 +10995,7 @@ var TruncatedText = (_a) => {
     "wordBoundaryRatio",
     "wordBreak"
   ]);
-  const { css, cx } = useClasses39({ lineClamp });
+  const { css, cx } = useClasses40({ lineClamp });
   const { isTruncated, preview } = getTextTruncation(text, maxLength, wordBoundaryRatio);
   const shouldClamp = lineClamp > 0;
   return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)(
@@ -11023,7 +11030,7 @@ TruncatedText.Remainder = (_a) => {
   if (!isTruncated) return null;
   else return /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(Text, __spreadProps(__spreadValues({}, textProps), { children: remainder }));
 };
-var useClasses39 = makeClasses((props) => ({
+var useClasses40 = makeClasses((props) => ({
   text: {
     WebkitBoxOrient: props.lineClamp > 0 ? "vertical" : void 0,
     WebkitLineClamp: props.lineClamp > 0 ? props.lineClamp : void 0
@@ -11093,7 +11100,7 @@ var Accordion = (rawProps) => {
   const effectiveExpanded = isExpanded != null ? isExpanded : internalExpanded;
   const contentExpanded = showExpandToggle ? effectiveExpanded : true;
   const hasHeaderWrapper = title !== void 0 || headerBgColor !== void 0 || headerBorderColor !== void 0 || headerPadding !== void 0;
-  const { css, cx } = useClasses40({
+  const { css, cx } = useClasses41({
     borderColor,
     contentExpanded,
     contentPadding,
@@ -11171,7 +11178,7 @@ var shouldShowHeaderBorder = (props) => {
   else if (props.headerBorderMode === "expanded") return props.contentExpanded;
   else return props.showExpandToggle ? props.showBorder : true;
 };
-var useClasses40 = makeClasses((props) => {
+var useClasses41 = makeClasses((props) => {
   var _a;
   return {
     accordion: {
@@ -11317,7 +11324,7 @@ var Checkbox = ({
   width = "100%"
 }) => {
   var _a, _b, _c;
-  const { css, cx } = useClasses41({
+  const { css, cx } = useClasses42({
     center,
     color: (ternary != null ? ternary : indeterminate) ? ternaryColor || indeterminateColor || color : color,
     disabled,
@@ -11358,7 +11365,7 @@ var Checkbox = ({
     }
   );
 };
-var useClasses41 = makeClasses((props) => ({
+var useClasses42 = makeClasses((props) => ({
   checkbox: __spreadProps(__spreadValues({}, makePadding(props.padding)), {
     color: `${UNCHECKED_TOGGLE_COLOR} !important`,
     opacity: props.disabled ? 0.5 : 1,
@@ -11410,7 +11417,7 @@ var Radio2 = (rawProps) => {
     whiteSpace = "nowrap",
     width = "100%"
   } = rawProps;
-  const { css, cx } = useClasses42({
+  const { css, cx } = useClasses43({
     center,
     color,
     disabled,
@@ -11447,7 +11454,7 @@ var Radio2 = (rawProps) => {
     }
   );
 };
-var useClasses42 = makeClasses((props) => ({
+var useClasses43 = makeClasses((props) => ({
   label: __spreadProps(__spreadValues({
     display: "flex",
     flex: props.flex,
@@ -11512,7 +11519,7 @@ var Tooltip = (_a) => {
     "title",
     "viewProps"
   ]);
-  const { css } = useClasses43({
+  const { css } = useClasses44({
     bgColor,
     borderColor,
     color,
@@ -11533,7 +11540,7 @@ var Tooltip = (_a) => {
     })
   );
 };
-var useClasses43 = makeClasses((props) => {
+var useClasses44 = makeClasses((props) => {
   const bgColor = (0, import_color9.default)(props.bgColor).fade(0.03).string();
   return {
     // The arrow continues the tooltip, outlined in its border.
@@ -11663,7 +11670,7 @@ var Card = Comp(
       headerProps != null ? headerProps : {}
     );
     padding = deepMerge({ all: "0.5rem" }, padding);
-    const { css } = useClasses44({ boxShadow, elevated, hasHeader });
+    const { css } = useClasses45({ boxShadow, elevated, hasHeader });
     return /* @__PURE__ */ (0, import_jsx_runtime73.jsx)(
       HeaderWrapper,
       __spreadProps(__spreadValues(__spreadValues({}, sizeProps), viewProps), {
@@ -11708,7 +11715,7 @@ var Card = Comp(
     );
   }
 );
-var useClasses44 = makeClasses((props) => {
+var useClasses45 = makeClasses((props) => {
   var _a;
   return {
     root: {
@@ -11735,10 +11742,10 @@ var Chip3 = (_a) => {
     "opacity",
     "position"
   ]);
-  const { css, cx } = useClasses45({ flush, hasFooter, opacity, position });
+  const { css, cx } = useClasses46({ flush, hasFooter, opacity, position });
   return /* @__PURE__ */ (0, import_jsx_runtime74.jsx)(Chip2, __spreadProps(__spreadValues({ overMedia: true }, props), { className: cx(css.chip, className) }));
 };
-var useClasses45 = makeClasses((props) => ({
+var useClasses46 = makeClasses((props) => ({
   chip: {
     position: "absolute",
     top: props.position.includes("top") ? props.flush ? 0 : "0.3rem" : void 0,
@@ -11778,7 +11785,7 @@ var Container2 = (_a) => {
     "selectedColor",
     "width"
   ]);
-  const { css, cx } = useClasses46({ disabled, display, height, selected, selectedColor, width });
+  const { css, cx } = useClasses47({ disabled, display, height, selected, selectedColor, width });
   return /* @__PURE__ */ (0, import_jsx_runtime75.jsx)(View, __spreadProps(__spreadValues({}, viewProps), { className: cx(css.container, className), children: /* @__PURE__ */ (0, import_jsx_runtime75.jsx)(
     import_material30.Paper,
     {
@@ -11790,7 +11797,7 @@ var Container2 = (_a) => {
     }
   ) }));
 };
-var useClasses46 = makeClasses((props, theme) => {
+var useClasses47 = makeClasses((props, theme) => {
   var _a;
   return {
     container: __spreadProps(__spreadValues({
@@ -11830,10 +11837,10 @@ var useClasses46 = makeClasses((props, theme) => {
 // trabecula/components/wrappers/card-base/footer.tsx
 var import_jsx_runtime76 = require("react/jsx-runtime");
 var Footer2 = ({ children }) => {
-  const { css } = useClasses47(null);
+  const { css } = useClasses48(null);
   return /* @__PURE__ */ (0, import_jsx_runtime76.jsx)(View, { className: css.footer, children });
 };
-var useClasses47 = makeClasses({
+var useClasses48 = makeClasses({
   footer: {
     position: "absolute",
     bottom: 0,
@@ -11881,7 +11888,7 @@ var Image = ({
   const [imagePos, setImagePos] = (0, import_react34.useState)(null);
   const [isHovered, setIsHovered] = (0, import_react34.useState)(false);
   const [thumbIndex, setThumbIndex] = (0, import_react34.useState)(0);
-  const { css, cx } = useClasses48({ fit, height, imagePos, rounded });
+  const { css, cx } = useClasses49({ fit, height, imagePos, rounded });
   const thumbPath = (_a = thumbPaths == null ? void 0 : thumbPaths[thumbIndex]) != null ? _a : thumbPaths == null ? void 0 : thumbPaths[0];
   (0, import_react34.useEffect)(() => {
     const interval = !disabled && (autoAnimate || isHovered) && (thumbPaths == null ? void 0 : thumbPaths.length) > 1 ? setInterval(() => setThumbIndex((index) => (index + 1) % thumbPaths.length), 300) : null;
@@ -11943,7 +11950,7 @@ var Image = ({
     }
   );
 };
-var useClasses48 = makeClasses((props) => {
+var useClasses49 = makeClasses((props) => {
   var _a;
   const radii = __spreadValues(__spreadValues({}, ["all", "top"].includes(props.rounded) && {
     borderTopLeftRadius: "inherit",
@@ -12024,7 +12031,7 @@ var CardGrid = Comp(
       "padding",
       "position"
     ]);
-    const { css, cx } = useClasses49({ flexFlow, hasCards: cards.length > 0, maxCards, position });
+    const { css, cx } = useClasses50({ flexFlow, hasCards: cards.length > 0, maxCards, position });
     return /* @__PURE__ */ (0, import_jsx_runtime80.jsxs)(View, __spreadProps(__spreadValues({}, props), { className: cx(css.root, className), children: [
       cards.length ? /* @__PURE__ */ (0, import_jsx_runtime80.jsx)(
         View,
@@ -12039,7 +12046,7 @@ var CardGrid = Comp(
     ] }));
   }
 );
-var useClasses49 = makeClasses((props, theme) => ({
+var useClasses50 = makeClasses((props, theme) => ({
   cards: __spreadProps(__spreadValues({
     display: "flex",
     flexFlow: props.flexFlow,
@@ -12116,7 +12123,7 @@ var Chip2 = Comp(
       "width"
     ]);
     const isFraction = denominator != null;
-    const { css, cx } = useClasses50({
+    const { css, cx } = useClasses51({
       bgColor,
       color,
       fontSize,
@@ -12149,7 +12156,7 @@ var Chip2 = Comp(
     );
   }
 );
-var useClasses50 = makeClasses((props) => {
+var useClasses51 = makeClasses((props) => {
   var _a;
   const chipColors = getChipColors(props.bgColor);
   const getFill = (tint) => props.overMedia ? `linear-gradient(${tint}, ${tint}), ${MEDIA_FILL}` : tint;
@@ -12213,7 +12220,7 @@ var import_material32 = require("@mui/material");
 var import_jsx_runtime83 = require("react/jsx-runtime");
 var ContextMenu = (_a) => {
   var _b = _a, { children, disabled, id, menuItems } = _b, props = __objRest(_b, ["children", "disabled", "id", "menuItems"]);
-  const { css } = useClasses51(null);
+  const { css } = useClasses52(null);
   const [mouseX, setMouseX] = (0, import_react35.useState)(null);
   const [mouseY, setMouseY] = (0, import_react35.useState)(null);
   const handleContext = (event) => {
@@ -12251,7 +12258,7 @@ var Item = ({
   onClose
 }) => {
   var _a, _b, _c;
-  const { css } = useClasses51(null);
+  const { css } = useClasses52(null);
   const color = item.color || colors.custom.lightGrey;
   const handleClick = item.onClick ? () => {
     item.onClick();
@@ -12292,7 +12299,7 @@ var SubItem = ({
     }
   );
 };
-var useClasses51 = makeClasses({
+var useClasses52 = makeClasses({
   contextMenu: {
     background: colors.overlay
   },
@@ -12311,13 +12318,13 @@ var DisabledOverlay = ({
   isDisabled = false,
   zIndex = 2
 }) => {
-  const { css } = useClasses52({ isDisabled, zIndex });
+  const { css } = useClasses53({ isDisabled, zIndex });
   return /* @__PURE__ */ (0, import_jsx_runtime84.jsxs)(import_jsx_runtime84.Fragment, { children: [
     children,
     isDisabled && /* @__PURE__ */ (0, import_jsx_runtime84.jsx)(View, { className: css.disabledOverlay })
   ] });
 };
-var useClasses52 = makeClasses((props) => ({
+var useClasses53 = makeClasses((props) => ({
   disabledOverlay: {
     position: "absolute",
     top: 0,
@@ -12360,7 +12367,7 @@ var Divider = Comp(
       "margins",
       "orientation"
     ]);
-    const { css, cx } = useClasses53({ alignSelf, borderWidth, color, height, margins, orientation });
+    const { css, cx } = useClasses54({ alignSelf, borderWidth, color, height, margins, orientation });
     return /* @__PURE__ */ (0, import_jsx_runtime85.jsx)(
       import_material33.Divider,
       __spreadProps(__spreadValues({}, props), {
@@ -12372,7 +12379,7 @@ var Divider = Comp(
     );
   }
 );
-var useClasses53 = makeClasses((props) => ({
+var useClasses54 = makeClasses((props) => ({
   divider: __spreadValues({
     alignSelf: props.alignSelf,
     borderColor: props.color,
@@ -12386,10 +12393,10 @@ var useClasses53 = makeClasses((props) => ({
 var import_color11 = __toESM(require("color"));
 var import_jsx_runtime86 = require("react/jsx-runtime");
 var DropOverlay = ({ onDragLeave, onDrop }) => {
-  const { css } = useClasses54(null);
+  const { css } = useClasses55(null);
   return /* @__PURE__ */ (0, import_jsx_runtime86.jsx)(View, { onDragLeave, onDrop, className: css.overlay });
 };
-var useClasses54 = makeClasses({
+var useClasses55 = makeClasses({
   overlay: {
     backgroundColor: (0, import_color11.default)(colors.custom.blue).fade(0.5).string(),
     border: `15px dashed ${colors.custom.blue}`,
@@ -12549,7 +12556,7 @@ var HeaderContent = ({ children, leftNode, rightNode }) => /* @__PURE__ */ (0, i
 var import_material34 = require("@mui/material");
 var import_jsx_runtime89 = require("react/jsx-runtime");
 var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
-  const { css } = useClasses55({ isLoading });
+  const { css } = useClasses56({ isLoading });
   return /* @__PURE__ */ (0, import_jsx_runtime89.jsxs)(import_jsx_runtime89.Fragment, { children: [
     children,
     /* @__PURE__ */ (0, import_jsx_runtime89.jsxs)(
@@ -12571,7 +12578,7 @@ var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
     )
   ] });
 };
-var useClasses55 = makeClasses((props) => ({
+var useClasses56 = makeClasses((props) => ({
   loadingOverlay: {
     position: "absolute",
     top: 0,
@@ -12738,7 +12745,7 @@ var SideScroller = ({ children, className, innerClassName }) => {
     isLeftButtonVisible: false,
     isRightButtonVisible: false
   });
-  const { css, cx } = useClasses56(buttonVisibility);
+  const { css, cx } = useClasses57(buttonVisibility);
   const handleScroll = (direction) => {
     if (!ref.current) return;
     const scrollAmount = (direction === "left" ? -1 : 1) * width / 2;
@@ -12787,7 +12794,7 @@ var SideScroller = ({ children, className, innerClassName }) => {
     )
   ] });
 };
-var useClasses56 = makeClasses((props) => ({
+var useClasses57 = makeClasses((props) => ({
   items: {
     display: "flex",
     flexFlow: "row nowrap",
@@ -12853,7 +12860,7 @@ var TabContainer = ({
   viewProps = {},
   withBorder = false
 }) => {
-  const { css, cx } = useClasses57({
+  const { css, cx } = useClasses58({
     borderRadius,
     color,
     maxWidth,
@@ -12916,7 +12923,7 @@ var TabContainer = ({
     }) })
   ] }));
 };
-var useClasses57 = makeClasses((props) => {
+var useClasses58 = makeClasses((props) => {
   var _a;
   return {
     content: {
@@ -12983,10 +12990,10 @@ var useClasses57 = makeClasses((props) => {
 var import_jsx_runtime94 = require("react/jsx-runtime");
 var UniformList = (_a) => {
   var _b = _a, { children, uniformWidth } = _b, props = __objRest(_b, ["children", "uniformWidth"]);
-  const { css, cx } = useClasses58({ uniformWidth });
+  const { css, cx } = useClasses59({ uniformWidth });
   return /* @__PURE__ */ (0, import_jsx_runtime94.jsx)(View, __spreadProps(__spreadValues({}, props), { className: cx(css.uniform, props == null ? void 0 : props.className), children }));
 };
-var useClasses58 = makeClasses((props) => ({
+var useClasses59 = makeClasses((props) => ({
   uniform: {
     "& > *": {
       flexBasis: "100%",
@@ -13055,7 +13062,7 @@ var View = Comp(
       "wrap"
     ]);
     if (row) column = false;
-    const { css, cx } = useClasses59({
+    const { css, cx } = useClasses60({
       align,
       bgColor,
       borderRadiuses,
@@ -13087,7 +13094,7 @@ var View = Comp(
     );
   }
 );
-var useClasses59 = makeClasses((props) => {
+var useClasses60 = makeClasses((props) => {
   var _a;
   return {
     view: __spreadValues(__spreadProps(__spreadValues(__spreadValues(__spreadValues(__spreadValues({

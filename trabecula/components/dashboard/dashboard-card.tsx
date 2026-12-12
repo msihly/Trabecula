@@ -5,13 +5,12 @@ import {
   Comp,
   DASHBOARD_DRAG_HANDLE_CLASS,
   DashboardEditingContext,
-  HeaderContent,
   Icon,
   IconButton,
   Text,
   View,
 } from "trabecula/components";
-import { colors } from "trabecula/utils/client";
+import { colors, makeClasses } from "trabecula/utils/client";
 
 export interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
   /** Controls at the header's right, such as Refresh or Configure, with Remove after them while editing. */
@@ -24,6 +23,8 @@ export interface DashboardCardProps extends Omit<CardProps, "header" | "headerPr
 export const DashboardCard = Comp(
   ({ children, headerRightNode, onRemove, title, ...props }: DashboardCardProps, ref) => {
     const isEditing = useContext(DashboardEditingContext);
+
+    const { css } = useClasses(null);
 
     return (
       <Card
@@ -41,20 +42,23 @@ export const DashboardCard = Comp(
           padding: { all: "0 0.45rem" },
         }}
         header={
-          <HeaderContent
-            leftNode={isEditing && <Icon name="DragIndicator" color={colors.custom.lightGrey} />}
-            rightNode={
-              <View row align="center">
-                {headerRightNode}
+          <View className={css.header}>
+            <View row align="center">
+              {isEditing && <Icon name="DragIndicator" color={colors.custom.lightGrey} />}
+            </View>
 
-                {isEditing && onRemove && (
-                  <IconButton name="Close" tooltip="Remove" onClick={onRemove} />
-                )}
-              </View>
-            }
-          >
-            <Text preset="title">{title}</Text>
-          </HeaderContent>
+            <Text preset="title" minWidth={0}>
+              {title}
+            </Text>
+
+            <View row align="center" justify="flex-end">
+              {headerRightNode}
+
+              {isEditing && onRemove && (
+                <IconButton name="Close" tooltip="Remove" onClick={onRemove} />
+              )}
+            </View>
+          </View>
         }
       >
         {children}
@@ -62,3 +66,13 @@ export const DashboardCard = Comp(
     );
   },
 );
+
+const useClasses = makeClasses({
+  // Equal sides center the title, and once the controls need more room, the sides keep their content's width while the title shrinks and truncates.
+  header: {
+    display: "grid",
+    gridTemplateColumns: "minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr)",
+    alignItems: "center",
+    width: "100%",
+  },
+});
