@@ -18,6 +18,7 @@ import {
   debounce,
   deepClone,
   deepMerge,
+  getCountLabel,
   getPaletteColorName,
   handleErrors,
   isDeepEqual
@@ -1469,9 +1470,252 @@ var useClasses9 = makeClasses({
   }
 });
 
+// trabecula/components/dashboard/dashboard-card.tsx
+import { useContext } from "react";
+import { jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
+var DashboardCard = Comp(
+  (_a, ref) => {
+    var _b = _a, { children, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerRightNode", "onRemove", "title"]);
+    const isEditing = useContext(DashboardEditingContext);
+    return /* @__PURE__ */ jsx14(
+      Card,
+      __spreadProps(__spreadValues({
+        flex: 1,
+        minHeight: 0,
+        overflow: "hidden"
+      }, props), {
+        ref,
+        headerProps: {
+          className: DASHBOARD_DRAG_HANDLE_CLASS,
+          cursor: isEditing ? "grab" : void 0,
+          flex: "none",
+          minHeight: 40,
+          padding: { all: "0 0.45rem" }
+        },
+        header: /* @__PURE__ */ jsx14(
+          HeaderContent,
+          {
+            leftNode: isEditing && /* @__PURE__ */ jsx14(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }),
+            rightNode: /* @__PURE__ */ jsxs11(View, { row: true, align: "center", children: [
+              headerRightNode,
+              isEditing && onRemove && /* @__PURE__ */ jsx14(IconButton, { name: "Close", tooltip: "Remove", onClick: onRemove })
+            ] }),
+            children: /* @__PURE__ */ jsx14(Text, { preset: "title", children: title })
+          }
+        ),
+        children
+      })
+    );
+  }
+);
+
+// trabecula/components/dashboard/dashboard-grid.tsx
+import { createContext, useState as useState6 } from "react";
+import {
+  bottom,
+  DEFAULT_BREAKPOINTS,
+  DEFAULT_COLS,
+  Responsive,
+  useContainerWidth
+} from "react-grid-layout";
+import { jsx as jsx15 } from "react/jsx-runtime";
+var DASHBOARD_DRAG_HANDLE_CLASS = "dashboard-drag-handle";
+var DashboardEditingContext = createContext(false);
+var DashboardGrid = Comp(
+  ({
+    breakpoints = DEFAULT_BREAKPOINTS,
+    cols = DEFAULT_COLS,
+    isEditing,
+    items,
+    layouts,
+    onLayoutsChange,
+    rowHeight = 40
+  }) => {
+    const { containerRef, mounted, width } = useContainerWidth({ measureBeforeMount: true });
+    const { css } = useClasses10({ isEditing });
+    const [shownWidth, setShownWidth] = useState6(0);
+    if (mounted && width > 0 && width !== shownWidth) setShownWidth(width);
+    const handleLayoutChange = (_, allLayouts) => onLayoutsChange(allLayouts);
+    return (
+      // A block rather than a flex column, as the grid's height comes from its style alone, its cards being absolutely placed, which a flex column could shrink.
+      /* @__PURE__ */ jsx15(View, { ref: containerRef, flex: 1, minHeight: 0, overflow: "hidden auto", children: shownWidth > 0 && /* @__PURE__ */ jsx15(DashboardEditingContext.Provider, { value: isEditing, children: /* @__PURE__ */ jsx15(
+        Responsive,
+        {
+          breakpoints,
+          cols,
+          dragConfig: {
+            cancel: "button",
+            enabled: isEditing,
+            enableUserSelectHack: false,
+            handle: `.${DASHBOARD_DRAG_HANDLE_CLASS}`
+          },
+          layouts: placeItems(layouts, items, breakpoints, cols),
+          onLayoutChange: handleLayoutChange,
+          resizeConfig: { enabled: isEditing, enableUserSelectHack: false },
+          rowHeight,
+          width: shownWidth,
+          className: css.grid,
+          children: items.map((item) => /* @__PURE__ */ jsx15(View, { column: true, overflow: "hidden", children: item.node }, item.id))
+        }
+      ) }) })
+    );
+  }
+);
+var fillLayout = (layout, items, colCount) => {
+  const itemsById = new Map(items.map((item) => [item.id, item]));
+  const filled = layout.filter((layoutItem) => itemsById.has(layoutItem.i)).map((layoutItem) => __spreadValues(__spreadValues({}, layoutItem), getMinSize(itemsById.get(layoutItem.i), colCount)));
+  const placedIds = new Set(filled.map((layoutItem) => layoutItem.i));
+  for (const item of items) {
+    if (!placedIds.has(item.id)) filled.push(makeLayoutItem(item, colCount, 0, bottom(filled)));
+  }
+  return filled;
+};
+var flowLayout = (items, colCount) => {
+  const layout = [];
+  let rowHeight = 0;
+  let x = 0;
+  let y = 0;
+  for (const item of items) {
+    const w = Math.min(item.defaultSize.w, colCount);
+    if (x + w > colCount) {
+      x = 0;
+      y += rowHeight;
+      rowHeight = 0;
+    }
+    layout.push(makeLayoutItem(item, colCount, x, y));
+    rowHeight = Math.max(rowHeight, item.defaultSize.h);
+    x += w;
+  }
+  return layout;
+};
+var getMinSize = (item, colCount) => item.minSize ? { minH: item.minSize.h, minW: Math.min(item.minSize.w, colCount) } : {};
+var makeLayoutItem = (item, colCount, x, y) => __spreadProps(__spreadValues({}, getMinSize(item, colCount)), {
+  h: item.defaultSize.h,
+  i: item.id,
+  w: Math.min(item.defaultSize.w, colCount),
+  x,
+  y
+});
+var placeItems = (layouts, items, breakpoints, cols) => {
+  const placed = Object.fromEntries(
+    Object.keys(layouts).filter((breakpoint) => breakpoint in cols && layouts[breakpoint]).map((breakpoint) => [breakpoint, fillLayout(layouts[breakpoint], items, cols[breakpoint])])
+  );
+  const widest = Object.keys(breakpoints).reduce(
+    (widestSoFar, breakpoint) => breakpoints[breakpoint] > breakpoints[widestSoFar] ? breakpoint : widestSoFar
+  );
+  if (!placed[widest]) placed[widest] = flowLayout(items, cols[widest]);
+  return placed;
+};
+var useClasses10 = makeClasses((props) => ({
+  grid: {
+    position: "relative",
+    transition: "height 200ms ease",
+    userSelect: props.isEditing ? "none" : void 0,
+    "& .react-grid-item": {
+      transition: "all 200ms ease",
+      transitionProperty: "left, top, width, height"
+    },
+    "& .react-grid-item.cssTransforms": {
+      transitionProperty: "transform, width, height"
+    },
+    "& .react-grid-item.resizing": {
+      transition: "none",
+      zIndex: 1,
+      willChange: "width, height"
+    },
+    "& .react-grid-item.react-draggable-dragging": {
+      transition: "none",
+      zIndex: 3,
+      willChange: "transform"
+    },
+    "& .react-grid-item.react-grid-placeholder": {
+      background: colors.custom.blue,
+      borderRadius: "0.5rem",
+      opacity: 0.2,
+      transitionDuration: "100ms",
+      zIndex: 2,
+      userSelect: "none"
+    },
+    "& .react-grid-item.react-grid-placeholder.placeholder-resizing": {
+      transition: "none"
+    },
+    "& .react-grid-item > .react-resizable-handle": {
+      position: "absolute",
+      bottom: 0,
+      right: 0,
+      width: 20,
+      height: 20,
+      cursor: "se-resize",
+      zIndex: 1,
+      "&::after": {
+        content: '""',
+        position: "absolute",
+        right: 4,
+        bottom: 4,
+        width: 6,
+        height: 6,
+        borderRight: `2px solid ${colors.custom.lightGrey}`,
+        borderBottom: `2px solid ${colors.custom.lightGrey}`
+      }
+    },
+    "& .react-resizable-hide > .react-resizable-handle": {
+      display: "none"
+    }
+  }
+}));
+
+// trabecula/components/dashboard/task-queue.tsx
+import { jsx as jsx16, jsxs as jsxs12 } from "react/jsx-runtime";
+var DRAG_TYPE = "trabecula/task-queue-task";
+var TaskQueue = Comp(
+  ({ isDisabled, noTasksText = "No tasks", onMove, tasks }) => /* @__PURE__ */ jsx16(
+    SortableList,
+    {
+      dragType: DRAG_TYPE,
+      isDisabled,
+      items: tasks.map((task) => ({ id: task.id, node: /* @__PURE__ */ jsx16(TaskQueueRow, { task }) })),
+      noItemsText: noTasksText,
+      onMove,
+      flex: 1,
+      minHeight: 0,
+      overflow: "hidden auto",
+      padding: { all: "0.3rem" },
+      spacing: "0.3rem"
+    }
+  )
+);
+var TaskQueueRow = Comp(({ task }) => /* @__PURE__ */ jsxs12(
+  View,
+  {
+    column: true,
+    padding: { all: "0.3rem 0.5rem" },
+    spacing: "0.2rem",
+    bgColor: colors.foregroundCard,
+    borderRadiuses: { all: CONTROL_RADIUS },
+    children: [
+      /* @__PURE__ */ jsxs12(View, { row: true, align: "center", spacing: "0.5rem", children: [
+        /* @__PURE__ */ jsx16(Icon, { name: task.icon, color: task.iconColor }),
+        /* @__PURE__ */ jsx16(Text, { flex: 1, minWidth: 0, children: task.title }),
+        task.status,
+        task.controls
+      ] }),
+      task.error && /* @__PURE__ */ jsx16(
+        Text,
+        {
+          color: colors.custom.red,
+          fontSize: "0.8em",
+          overflowWrap: "anywhere",
+          whiteSpace: "pre-wrap",
+          children: task.error
+        }
+      )
+    ]
+  }
+));
+
 // trabecula/components/inputs/auto-complete.tsx
 import { Autocomplete } from "@mui/material";
-import { jsx as jsx14 } from "react/jsx-runtime";
+import { jsx as jsx17 } from "react/jsx-runtime";
 var createAutoCompleteOptions = (values) => Array.isArray(values) ? values.map((v) => ({ label: String(v), value: v })) : [];
 var AutoComplete = Comp(
   (_a, ref) => {
@@ -1487,8 +1731,8 @@ var AutoComplete = Comp(
       "required"
     ]);
     var _a2, _b2;
-    const { css, cx } = useClasses10(null);
-    return /* @__PURE__ */ jsx14(
+    const { css, cx } = useClasses11(null);
+    return /* @__PURE__ */ jsx17(
       Autocomplete,
       __spreadProps(__spreadValues({
         autoComplete: true,
@@ -1503,7 +1747,7 @@ var AutoComplete = Comp(
         ref,
         renderInput: renderInput != null ? renderInput : ((params) => {
           var _a3, _b3;
-          return /* @__PURE__ */ jsx14(
+          return /* @__PURE__ */ jsx17(
             Input,
             __spreadProps(__spreadValues(__spreadValues({
               header,
@@ -1523,7 +1767,7 @@ var AutoComplete = Comp(
     );
   }
 );
-var useClasses10 = makeClasses({
+var useClasses11 = makeClasses({
   // Results fill the popup, without bands of its color above and below them.
   listbox: {
     padding: 0
@@ -1536,9 +1780,9 @@ var useClasses10 = makeClasses({
 });
 
 // trabecula/components/inputs/chip-input.tsx
-import { useState as useState6 } from "react";
+import { useState as useState7 } from "react";
 import { Autocomplete as Autocomplete2, Chip, createFilterOptions } from "@mui/material";
-import { jsx as jsx15 } from "react/jsx-runtime";
+import { jsx as jsx18 } from "react/jsx-runtime";
 import { createElement as createElement2 } from "react";
 var filterOptions = createFilterOptions({ limit: 100, matchFrom: "start" });
 var ChipInput = Comp(
@@ -1558,8 +1802,8 @@ var ChipInput = Comp(
       "setValue",
       "value"
     ]);
-    const { css, cx } = useClasses11({ opaque });
-    const [inputValue, setInputValue] = useState6("");
+    const { css, cx } = useClasses12({ opaque });
+    const [inputValue, setInputValue] = useState7("");
     const handleChange = (_, val) => {
       setValue == null ? void 0 : setValue(
         val.map((v) => typeof v === "string" ? { label: v, value: v } : v)
@@ -1570,13 +1814,13 @@ var ChipInput = Comp(
       event.stopPropagation();
       onKeyDown == null ? void 0 : onKeyDown(event);
     };
-    return /* @__PURE__ */ jsx15(
+    return /* @__PURE__ */ jsx18(
       Autocomplete2,
       __spreadValues({
         options,
         value,
         getOptionLabel: (option) => option.label,
-        renderInput: (params) => /* @__PURE__ */ jsx15(
+        renderInput: (params) => /* @__PURE__ */ jsx18(
           Input,
           __spreadProps(__spreadValues({}, params), {
             value: inputValue,
@@ -1601,18 +1845,18 @@ var ChipInput = Comp(
     );
   }
 );
-var useClasses11 = makeClasses((props) => ({
+var useClasses12 = makeClasses((props) => ({
   input: {
     backgroundColor: props.opaque ? colors.mui.grey["800"] : "transparent"
   }
 }));
 
 // trabecula/components/inputs/date-input.tsx
-import { useEffect as useEffect5, useState as useState7 } from "react";
+import { useEffect as useEffect5, useState as useState8 } from "react";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { jsx as jsx16 } from "react/jsx-runtime";
+import { jsx as jsx19 } from "react/jsx-runtime";
 var DateInput = Comp(
   (_a) => {
     var _b = _a, {
@@ -1634,7 +1878,7 @@ var DateInput = Comp(
       "viewProps",
       "width"
     ]);
-    const [dateValue, setDateValue] = useState7((value == null ? void 0 : value.length) ? dayjs(value) : null);
+    const [dateValue, setDateValue] = useState8((value == null ? void 0 : value.length) ? dayjs(value) : null);
     useEffect5(() => {
       if (value == null ? void 0 : value.length) setDateValue(dayjs(value));
       else setDateValue(null);
@@ -1649,7 +1893,7 @@ var DateInput = Comp(
       headerProps,
       width
     });
-    return /* @__PURE__ */ jsx16(LocalizationProvider, { dateAdapter: AdapterDayjs, children: /* @__PURE__ */ jsx16(View, __spreadProps(__spreadValues({}, viewProps), { width, children: /* @__PURE__ */ jsx16(
+    return /* @__PURE__ */ jsx19(LocalizationProvider, { dateAdapter: AdapterDayjs, children: /* @__PURE__ */ jsx19(View, __spreadProps(__spreadValues({}, viewProps), { width, children: /* @__PURE__ */ jsx19(
       DatePicker,
       __spreadProps(__spreadValues({}, datePickerProps), {
         value: dateValue,
@@ -1667,7 +1911,7 @@ var DateInput = Comp(
 );
 
 // trabecula/components/inputs/date-range.tsx
-import { jsx as jsx17 } from "react/jsx-runtime";
+import { jsx as jsx20 } from "react/jsx-runtime";
 var DateRange = Comp(
   ({
     dateInputProps = {},
@@ -1679,12 +1923,12 @@ var DateRange = Comp(
     startDate
   }) => {
     const viewProps = __spreadValues({ flex: 1, minWidth: 0 }, dateInputProps.viewProps);
-    return /* @__PURE__ */ jsx17(
+    return /* @__PURE__ */ jsx20(
       RangeWrapper,
       {
         header,
         headerProps,
-        startInput: /* @__PURE__ */ jsx17(
+        startInput: /* @__PURE__ */ jsx20(
           DateInput,
           __spreadProps(__spreadValues({}, dateInputProps), {
             value: startDate,
@@ -1693,7 +1937,7 @@ var DateRange = Comp(
             viewProps
           })
         ),
-        endInput: /* @__PURE__ */ jsx17(
+        endInput: /* @__PURE__ */ jsx20(
           DateInput,
           __spreadProps(__spreadValues({}, dateInputProps), {
             value: endDate,
@@ -1708,12 +1952,12 @@ var DateRange = Comp(
 );
 
 // trabecula/components/inputs/dropdown.tsx
-import { useEffect as useEffect6, useRef as useRef3, useState as useState8 } from "react";
+import { useEffect as useEffect6, useRef as useRef3, useState as useState9 } from "react";
 import { Autocomplete as Autocomplete3 } from "@mui/material";
 import Color4 from "color";
 
 // trabecula/components/wrappers/pill-label.tsx
-import { jsx as jsx18, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx21, jsxs as jsxs13 } from "react/jsx-runtime";
 var PillLabel = (_a) => {
   var _b = _a, {
     children,
@@ -1726,7 +1970,7 @@ var PillLabel = (_a) => {
     "pillPosition",
     "pillProps"
   ]);
-  const pillNode = pill !== void 0 && /* @__PURE__ */ jsx18(
+  const pillNode = pill !== void 0 && /* @__PURE__ */ jsx21(
     Pill,
     __spreadProps(__spreadValues({
       borderRadiuses: { all: "0.6rem" },
@@ -1736,7 +1980,7 @@ var PillLabel = (_a) => {
       children: pill
     })
   );
-  return /* @__PURE__ */ jsxs11(View, __spreadProps(__spreadValues({ row: true, align: "center" }, viewProps), { children: [
+  return /* @__PURE__ */ jsxs13(View, __spreadProps(__spreadValues({ row: true, align: "center" }, viewProps), { children: [
     pillPosition === "left" && pillNode,
     children,
     pillPosition === "right" && pillNode
@@ -1746,7 +1990,7 @@ var PillLabel = (_a) => {
 // trabecula/components/inputs/input.tsx
 import { InputAdornment, TextField } from "@mui/material";
 import Color3 from "color";
-import { jsx as jsx19 } from "react/jsx-runtime";
+import { jsx as jsx22 } from "react/jsx-runtime";
 var DENSE_INPUT_PADDING = "0.1rem 0.5rem";
 var DEFAULT_INPUT_HEADER_PROPS = {
   fontSize: "0.8em",
@@ -1845,7 +2089,7 @@ var Input = Comp((rawProps, ref) => {
   const inputHeight = rawProps.multiline && rawProps.height === void 0 ? void 0 : height;
   const inputRootHeight = rawProps.height === void 0 && !rawProps.multiline ? dense ? DENSE_FORM_ROW_HEIGHT : FORM_ROW_HEIGHT : void 0;
   const inputName = (_b = props.name) != null ? _b : typeof resolvedLabel === "string" ? resolvedLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : void 0;
-  const { css, cx } = useClasses12({
+  const { css, cx } = useClasses13({
     adornmentColor,
     background,
     borderRadiuses,
@@ -1883,7 +2127,7 @@ var Input = Comp((rawProps, ref) => {
     event.preventDefault();
     onEnter();
   };
-  return /* @__PURE__ */ jsx19(
+  return /* @__PURE__ */ jsx22(
     HeaderWrapper,
     {
       flex,
@@ -1893,7 +2137,7 @@ var Input = Comp((rawProps, ref) => {
       overflow: "initial",
       textProps: labelTextProps,
       width,
-      children: /* @__PURE__ */ jsx19(
+      children: /* @__PURE__ */ jsx22(
         TextField,
         __spreadProps(__spreadValues({}, props), {
           ref,
@@ -1903,7 +2147,7 @@ var Input = Comp((rawProps, ref) => {
           onKeyDown: handleKeyDown,
           value,
           variant,
-          helperText: !helperText ? void 0 : typeof helperText === "string" ? /* @__PURE__ */ jsx19(Text, __spreadProps(__spreadValues({ color: (_c = helperTextProps.color) != null ? _c : color }, helperTextProps), { children: helperText })) : helperText,
+          helperText: !helperText ? void 0 : typeof helperText === "string" ? /* @__PURE__ */ jsx22(Text, __spreadProps(__spreadValues({ color: (_c = helperTextProps.color) != null ? _c : color }, helperTextProps), { children: helperText })) : helperText,
           slotProps: __spreadProps(__spreadValues({}, slotProps), {
             formHelperText: { component: "div" },
             htmlInput: __spreadProps(__spreadValues({
@@ -1913,7 +2157,7 @@ var Input = Comp((rawProps, ref) => {
               value: value != null ? value : ""
             }),
             input: __spreadValues({
-              endAdornment: adornmentPosition === "end" && adornment ? /* @__PURE__ */ jsx19(InputAdornment, { position: "end", children: typeof adornment === "string" ? /* @__PURE__ */ jsx19(Text, { fontSize: "0.9em", color: adornmentColor, children: adornment }) : adornment }) : null,
+              endAdornment: adornmentPosition === "end" && adornment ? /* @__PURE__ */ jsx22(InputAdornment, { position: "end", children: typeof adornment === "string" ? /* @__PURE__ */ jsx22(Text, { fontSize: "0.9em", color: adornmentColor, children: adornment }) : adornment }) : null,
               startAdornment: adornmentPosition === "start" ? adornment : null
             }, slotProps == null ? void 0 : slotProps.input)
           }),
@@ -1926,7 +2170,7 @@ var Input = Comp((rawProps, ref) => {
     }
   );
 });
-var useClasses12 = makeClasses((props) => {
+var useClasses13 = makeClasses((props) => {
   var _a, _b, _c, _d, _e, _f, _g;
   return {
     input: __spreadProps(__spreadValues({
@@ -2004,7 +2248,7 @@ var useClasses12 = makeClasses((props) => {
 });
 
 // trabecula/components/inputs/dropdown.tsx
-import { jsx as jsx20 } from "react/jsx-runtime";
+import { jsx as jsx23 } from "react/jsx-runtime";
 import { createElement as createElement3 } from "react";
 function findValueOption(options, value) {
   var _a;
@@ -2107,15 +2351,15 @@ function Dropdown(_a) {
   var _a2, _b2;
   const resolvedLabel = label != null ? label : header;
   const resolvedHeader = typeof resolvedLabel === "string" && required ? `${resolvedLabel} *` : resolvedLabel;
-  const [inputValue, setInputValue] = useState8(
+  const [inputValue, setInputValue] = useState9(
     () => getValueLabel(findValueOption(options, value), value, freeSolo)
   );
-  const [valueOption, setValueOption] = useState8(null);
+  const [valueOption, setValueOption] = useState9(null);
   const containerRef = useRef3(null);
   const isChangedRef = useRef3(false);
   const isTypingRef = useRef3(false);
   const { width: inputWidth } = useElementResize(containerRef);
-  const { css, cx } = useClasses13({
+  const { css, cx } = useClasses14({
     dense,
     inputFontSize,
     inputFontWeight,
@@ -2208,7 +2452,7 @@ function Dropdown(_a) {
     }
     isChangedRef.current = false;
   };
-  const renderInput = (params) => /* @__PURE__ */ jsx20(
+  const renderInput = (params) => /* @__PURE__ */ jsx23(
     Input,
     __spreadProps(__spreadValues(__spreadValues({}, props), params), {
       className: cx(css.input, props.className),
@@ -2235,7 +2479,7 @@ function Dropdown(_a) {
       className: cx(itemProps.className, css.menuItem),
       title: option.label
     }),
-    /* @__PURE__ */ jsx20(
+    /* @__PURE__ */ jsx23(
       PillLabel,
       {
         flex: 1,
@@ -2243,11 +2487,11 @@ function Dropdown(_a) {
         pill: option.pill,
         pillPosition,
         spacing: "0.5rem",
-        children: /* @__PURE__ */ jsx20(Text, __spreadProps(__spreadValues({ flex: 1, minWidth: 0 }, optionTextProps), { children: option.label }))
+        children: /* @__PURE__ */ jsx23(Text, __spreadProps(__spreadValues({ flex: 1, minWidth: 0 }, optionTextProps), { children: option.label }))
       }
     )
   );
-  return /* @__PURE__ */ jsx20(
+  return /* @__PURE__ */ jsx23(
     HeaderWrapper,
     {
       ref: containerRef,
@@ -2256,7 +2500,7 @@ function Dropdown(_a) {
       overflow: "initial",
       textProps: labelTextProps,
       width: (_b2 = props.width) != null ? _b2 : "100%",
-      children: /* @__PURE__ */ jsx20(
+      children: /* @__PURE__ */ jsx23(
         Autocomplete3,
         {
           autoHighlight,
@@ -2274,7 +2518,7 @@ function Dropdown(_a) {
           onKeyDown: handleKeyDown,
           onOpen: handleOpen,
           options,
-          popupIcon: /* @__PURE__ */ jsx20(Icon, { name: "ArrowDropDown", color: caretColor, size: caretSize }),
+          popupIcon: /* @__PURE__ */ jsx23(Icon, { name: "ArrowDropDown", color: caretColor, size: caretSize }),
           renderInput,
           renderOption,
           selectOnFocus: false,
@@ -2286,7 +2530,7 @@ function Dropdown(_a) {
     }
   );
 }
-var useClasses13 = makeClasses((props) => {
+var useClasses14 = makeClasses((props) => {
   var _a;
   const inputPadding = (_a = props.inputPadding) != null ? _a : props.dense ? DENSE_INPUT_PADDING : void 0;
   return {
@@ -2360,15 +2604,15 @@ var useClasses13 = makeClasses((props) => {
 });
 
 // trabecula/components/inputs/field.tsx
-import { useContext, useId, useLayoutEffect, useRef as useRef4 } from "react";
+import { useContext as useContext2, useId, useLayoutEffect, useRef as useRef4 } from "react";
 
 // trabecula/components/inputs/label-columns.tsx
-import { createContext, useCallback as useCallback2, useState as useState9 } from "react";
-import { jsx as jsx21 } from "react/jsx-runtime";
-var LabelColumnsContext = createContext(null);
+import { createContext as createContext2, useCallback as useCallback2, useState as useState10 } from "react";
+import { jsx as jsx24 } from "react/jsx-runtime";
+var LabelColumnsContext = createContext2(null);
 var LabelColumns = ({ children }) => {
   var _a;
-  const [labels, setLabels] = useState9({});
+  const [labels, setLabels] = useState10({});
   const columnWidths = {};
   for (const { left, width } of Object.values(labels))
     columnWidths[left] = Math.max((_a = columnWidths[left]) != null ? _a : 0, width);
@@ -2393,11 +2637,11 @@ var LabelColumns = ({ children }) => {
     ),
     []
   );
-  return /* @__PURE__ */ jsx21(LabelColumnsContext.Provider, { value: { getWidth, removeLabel, setLabel }, children });
+  return /* @__PURE__ */ jsx24(LabelColumnsContext.Provider, { value: { getWidth, removeLabel, setLabel }, children });
 };
 
 // trabecula/components/inputs/field.tsx
-import { jsx as jsx22, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx25, jsxs as jsxs14 } from "react/jsx-runtime";
 var Field = ({
   alignTop = false,
   children,
@@ -2408,8 +2652,8 @@ var Field = ({
   spacing = "1rem",
   wide = false
 }) => {
-  const columns = useContext(LabelColumnsContext);
-  const { css, cx } = useClasses14(null);
+  const columns = useContext2(LabelColumnsContext);
+  const { css, cx } = useClasses15(null);
   const id = useId();
   const labelRef = useRef4(null);
   useLayoutEffect(() => {
@@ -2430,15 +2674,15 @@ var Field = ({
       columns.removeLabel(id);
     };
   }, []);
-  return /* @__PURE__ */ jsxs12(View, { row: true, align: "center", minWidth: 0, spacing, children: [
-    /* @__PURE__ */ jsx22(View, { row: true, flex: "none", minWidth: columns.getWidth(id), className: cx(alignTop && css.top), children: /* @__PURE__ */ jsxs12(View, { ref: labelRef, row: true, align: "center", spacing: "0.3rem", children: [
-      typeof label === "string" ? /* @__PURE__ */ jsx22(Text, __spreadProps(__spreadValues({}, labelProps), { color: labelColor, children: label })) : label,
-      description && /* @__PURE__ */ jsx22(InfoTooltip, { text: description })
+  return /* @__PURE__ */ jsxs14(View, { row: true, align: "center", minWidth: 0, spacing, children: [
+    /* @__PURE__ */ jsx25(View, { row: true, flex: "none", minWidth: columns.getWidth(id), className: cx(alignTop && css.top), children: /* @__PURE__ */ jsxs14(View, { ref: labelRef, row: true, align: "center", spacing: "0.3rem", children: [
+      typeof label === "string" ? /* @__PURE__ */ jsx25(Text, __spreadProps(__spreadValues({}, labelProps), { color: labelColor, children: label })) : label,
+      description && /* @__PURE__ */ jsx25(InfoTooltip, { text: description })
     ] }) }),
-    /* @__PURE__ */ jsx22(View, { row: true, flex: wide ? 1 : void 0, align: "center", minWidth: 0, spacing: "0.5rem", children })
+    /* @__PURE__ */ jsx25(View, { row: true, flex: wide ? 1 : void 0, align: "center", minWidth: 0, spacing: "0.5rem", children })
   ] });
 };
-var useClasses14 = makeClasses({
+var useClasses15 = makeClasses({
   top: {
     alignSelf: "flex-start",
     paddingTop: "0.5rem"
@@ -2446,13 +2690,13 @@ var useClasses14 = makeClasses({
 });
 
 // trabecula/components/inputs/filter-header.tsx
-import { jsx as jsx23 } from "react/jsx-runtime";
+import { jsx as jsx26 } from "react/jsx-runtime";
 var FilterHeader = Comp(({ label, mode, setMode }) => {
   const toggleMode = () => setMode(mode === "required" ? "optional" : "required");
-  return /* @__PURE__ */ jsx23(
+  return /* @__PURE__ */ jsx26(
     HeaderContent,
     {
-      rightNode: /* @__PURE__ */ jsx23(
+      rightNode: /* @__PURE__ */ jsx26(
         IconButton,
         {
           color: mode === "optional" ? colors.custom.lightBlue : colors.custom.grey,
@@ -2463,14 +2707,14 @@ var FilterHeader = Comp(({ label, mode, setMode }) => {
           tooltip: mode === "optional" ? "Optional" : "Required"
         }
       ),
-      children: /* @__PURE__ */ jsx23(Text, { fontSize: "0.8em", textAlign: "center", children: label })
+      children: /* @__PURE__ */ jsx26(Text, { fontSize: "0.8em", textAlign: "center", children: label })
     }
   );
 });
 
 // trabecula/components/inputs/filter-menu.tsx
-import { useEffect as useEffect7, useState as useState10 } from "react";
-import { Fragment as Fragment3, jsx as jsx24, jsxs as jsxs13 } from "react/jsx-runtime";
+import { useEffect as useEffect7, useState as useState11 } from "react";
+import { Fragment as Fragment3, jsx as jsx27, jsxs as jsxs15 } from "react/jsx-runtime";
 var FilterMenu = Comp(
   (_a) => {
     var _b = _a, {
@@ -2492,7 +2736,7 @@ var FilterMenu = Comp(
       "store",
       "viewProps"
     ]);
-    const { css } = useClasses15(null);
+    const { css } = useClasses16(null);
     const hasSavedSearchApi = !!store.applySavedSearch && !!store.deleteSavedSearch && !!store.loadSavedSearches && !!store.saveSavedSearch;
     const handleReset = () => {
       if (resetFn) resetFn();
@@ -2510,25 +2754,25 @@ var FilterMenu = Comp(
       onClose();
       handleSearch();
     };
-    const renderButton = (onOpen) => /* @__PURE__ */ jsxs13(View, { display: "inline-flex", position: "relative", flex: "none", children: [
-      /* @__PURE__ */ jsx24(
+    const renderButton = (onOpen) => /* @__PURE__ */ jsxs15(View, { display: "inline-flex", position: "relative", flex: "none", children: [
+      /* @__PURE__ */ jsx27(
         Button,
         __spreadProps(__spreadValues({}, buttonProps), {
           onClick: onOpen,
           color,
           justify: "space-between",
           padding: { left: "0.5em", right: "0.7em" },
-          text: /* @__PURE__ */ jsxs13(View, { row: true, align: "center", spacing: "0.5rem", children: [
-            /* @__PURE__ */ jsx24(Icon, { name: "FilterAlt", size: "1.15em" }),
-            /* @__PURE__ */ jsx24(Text, { children: "Filter" })
+          text: /* @__PURE__ */ jsxs15(View, { row: true, align: "center", spacing: "0.5rem", children: [
+            /* @__PURE__ */ jsx27(Icon, { name: "FilterAlt", size: "1.15em" }),
+            /* @__PURE__ */ jsx27(Text, { children: "Filter" })
           ] })
         })
       ),
-      store.hasChanges && /* @__PURE__ */ jsx24(View, { className: css.badge })
+      store.hasChanges && /* @__PURE__ */ jsx27(View, { className: css.badge })
     ] });
-    return /* @__PURE__ */ jsx24(MenuButton, __spreadProps(__spreadValues({ button: renderButton }, menuProps), { children: (onClose) => /* @__PURE__ */ jsxs13(View, __spreadProps(__spreadValues({ column: true, padding: { all: "0.5rem" }, spacing: "0.5rem", overflow: "auto" }, viewProps), { children: [
-      /* @__PURE__ */ jsxs13(View, { row: true, spacing: "0.5rem", width: "100%", children: [
-        /* @__PURE__ */ jsx24(
+    return /* @__PURE__ */ jsx27(MenuButton, __spreadProps(__spreadValues({ button: renderButton }, menuProps), { children: (onClose) => /* @__PURE__ */ jsxs15(View, __spreadProps(__spreadValues({ column: true, padding: { all: "0.5rem" }, spacing: "0.5rem", overflow: "auto" }, viewProps), { children: [
+      /* @__PURE__ */ jsxs15(View, { row: true, spacing: "0.5rem", width: "100%", children: [
+        /* @__PURE__ */ jsx27(
           Button,
           {
             icon: "Search",
@@ -2537,7 +2781,7 @@ var FilterMenu = Comp(
             color: store.hasChanges ? colors.custom.purple : colors.custom.blue
           }
         ),
-        /* @__PURE__ */ jsx24(
+        /* @__PURE__ */ jsx27(
           Button,
           {
             icon: "Refresh",
@@ -2546,7 +2790,7 @@ var FilterMenu = Comp(
             colorOnHover: colors.custom.red
           }
         ),
-        /* @__PURE__ */ jsx24(
+        /* @__PURE__ */ jsx27(
           SortMenu,
           {
             rows: sortOptions,
@@ -2555,16 +2799,16 @@ var FilterMenu = Comp(
             width: "9rem"
           }
         ),
-        hasSavedSearchApi && /* @__PURE__ */ jsxs13(Fragment3, { children: [
-          /* @__PURE__ */ jsx24(Divider, { orientation: "vertical" }),
-          /* @__PURE__ */ jsx24(SavedSearchMenu, { store, searchFn })
+        hasSavedSearchApi && /* @__PURE__ */ jsxs15(Fragment3, { children: [
+          /* @__PURE__ */ jsx27(Divider, { orientation: "vertical" }),
+          /* @__PURE__ */ jsx27(SavedSearchMenu, { store, searchFn })
         ] })
       ] }),
       children
     ] })) }));
   }
 );
-var useClasses15 = makeClasses({
+var useClasses16 = makeClasses({
   badge: {
     position: "absolute",
     top: 0,
@@ -2580,8 +2824,8 @@ var useClasses15 = makeClasses({
 });
 var SavedSearchMenu = Comp(({ searchFn, store }) => {
   var _a;
-  const [inputValue, setInputValue] = useState10("");
-  const [label, setLabel] = useState10("");
+  const [inputValue, setInputValue] = useState11("");
+  const [label, setLabel] = useState11("");
   const activeSearch = store.savedSearches.find((s) => s.id === store.selectedSavedSearchId);
   const options = store.savedSearches.map((savedSearch) => ({
     label: savedSearch.label,
@@ -2613,8 +2857,8 @@ var SavedSearchMenu = Comp(({ searchFn, store }) => {
     yield store.applySavedSearch(option.value);
     searchFn == null ? void 0 : searchFn();
   });
-  return /* @__PURE__ */ jsxs13(Fragment3, { children: [
-    /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsxs15(Fragment3, { children: [
+    /* @__PURE__ */ jsx27(
       AutoComplete,
       {
         options,
@@ -2629,7 +2873,7 @@ var SavedSearchMenu = Comp(({ searchFn, store }) => {
         }
       }
     ),
-    /* @__PURE__ */ jsx24(
+    /* @__PURE__ */ jsx27(
       Button,
       {
         icon: "Save",
@@ -2638,7 +2882,7 @@ var SavedSearchMenu = Comp(({ searchFn, store }) => {
         colorOnHover: colors.custom.blue
       }
     ),
-    /* @__PURE__ */ jsx24(
+    /* @__PURE__ */ jsx27(
       Button,
       {
         icon: "Delete",
@@ -2647,7 +2891,7 @@ var SavedSearchMenu = Comp(({ searchFn, store }) => {
         colorOnHover: colors.custom.red
       }
     ),
-    store.isDeleteModalOpen && /* @__PURE__ */ jsx24(
+    store.isDeleteModalOpen && /* @__PURE__ */ jsx27(
       ConfirmModal,
       {
         subText: `Delete saved search "${(_a = activeSearch == null ? void 0 : activeSearch.label) != null ? _a : "Selected Search"}"?`,
@@ -2655,7 +2899,7 @@ var SavedSearchMenu = Comp(({ searchFn, store }) => {
         onConfirm: handleDelete
       }
     ),
-    store.isSaveModalOpen && /* @__PURE__ */ jsx24(
+    store.isSaveModalOpen && /* @__PURE__ */ jsx27(
       SavedSearchModal,
       {
         label,
@@ -2666,12 +2910,12 @@ var SavedSearchMenu = Comp(({ searchFn, store }) => {
     )
   ] });
 });
-var SavedSearchModal = Comp(({ label, onClose, onSave, setLabel }) => /* @__PURE__ */ jsxs13(Modal.Container, { onClose, width: "24rem", children: [
-  /* @__PURE__ */ jsx24(Modal.Header, { children: /* @__PURE__ */ jsx24(Text, { preset: "title", children: "Save Search" }) }),
-  /* @__PURE__ */ jsx24(Modal.Content, { spacing: "0.5rem", dividers: false, children: /* @__PURE__ */ jsx24(Input, { header: "Label", value: label, setValue: setLabel, autoFocus: true }) }),
-  /* @__PURE__ */ jsxs13(Modal.Footer, { children: [
-    /* @__PURE__ */ jsx24(Button, { text: "Cancel", icon: "Close", onClick: onClose }),
-    /* @__PURE__ */ jsx24(
+var SavedSearchModal = Comp(({ label, onClose, onSave, setLabel }) => /* @__PURE__ */ jsxs15(Modal.Container, { onClose, width: "24rem", children: [
+  /* @__PURE__ */ jsx27(Modal.Header, { children: /* @__PURE__ */ jsx27(Text, { preset: "title", children: "Save Search" }) }),
+  /* @__PURE__ */ jsx27(Modal.Content, { spacing: "0.5rem", dividers: false, children: /* @__PURE__ */ jsx27(Input, { header: "Label", value: label, setValue: setLabel, autoFocus: true }) }),
+  /* @__PURE__ */ jsxs15(Modal.Footer, { children: [
+    /* @__PURE__ */ jsx27(Button, { text: "Cancel", icon: "Close", onClick: onClose }),
+    /* @__PURE__ */ jsx27(
       Button,
       {
         text: "Save",
@@ -2685,7 +2929,7 @@ var SavedSearchModal = Comp(({ label, onClose, onSave, setLabel }) => /* @__PURE
 ] }));
 
 // trabecula/components/inputs/log-ops-input.tsx
-import { jsx as jsx25, jsxs as jsxs14 } from "react/jsx-runtime";
+import { jsx as jsx28, jsxs as jsxs16 } from "react/jsx-runtime";
 var LOG_OPS_OPTS = [
   { label: "Any", value: "" },
   ...LOGICAL_OPS.map((op) => ({ label: op, value: op }))
@@ -2715,8 +2959,8 @@ var LogOpsInput = Comp(
       "setNumValue",
       "setNumValueDisplay"
     ]);
-    return /* @__PURE__ */ jsxs14(HeaderWrapper, __spreadProps(__spreadValues({ row: true, overflow: "hidden", header, headerProps }, props), { children: [
-      /* @__PURE__ */ jsx25(
+    return /* @__PURE__ */ jsxs16(HeaderWrapper, __spreadProps(__spreadValues({ row: true, overflow: "hidden", header, headerProps }, props), { children: [
+      /* @__PURE__ */ jsx28(
         Dropdown,
         __spreadValues({
           value: logOpValue,
@@ -2727,7 +2971,7 @@ var LogOpsInput = Comp(
           textAlign: "center"
         }, dropdownProps)
       ),
-      /* @__PURE__ */ jsx25(
+      /* @__PURE__ */ jsx28(
         NumInput,
         __spreadValues({
           value: numValue,
@@ -2747,19 +2991,19 @@ var LogOpsInput = Comp(
 );
 
 // trabecula/components/inputs/multi-input.tsx
-import { useState as useState11 } from "react";
+import { useState as useState12 } from "react";
 
 // trabecula/components/inputs/multi-input-list.tsx
 import { List } from "react-window";
 
 // trabecula/components/inputs/multi-input-row.tsx
-import { jsx as jsx26, jsxs as jsxs15 } from "react/jsx-runtime";
+import { jsx as jsx29, jsxs as jsxs17 } from "react/jsx-runtime";
 var MULTI_INPUT_ROW_HEIGHT = 35;
 var MultiInputRow = (_a) => {
   var _b = _a, { bgColor } = _b, props = __objRest(_b, ["bgColor"]);
   var _a2, _b2;
   const hasClick = !!props.onClick;
-  const { css } = useClasses16({ bgColor: bgColor || colors.foreground, hasClick });
+  const { css } = useClasses17({ bgColor: bgColor || colors.foreground, hasClick });
   const value = (_b2 = (_a2 = props.valueExtractor) == null ? void 0 : _a2.call(props, props.value)) != null ? _b2 : props.value;
   const label = String(value != null ? value : "");
   const handleClick = () => {
@@ -2772,9 +3016,9 @@ var MultiInputRow = (_a) => {
       return ((_b3 = (_a3 = props.valueExtractor) == null ? void 0 : _a3.call(props, v)) != null ? _b3 : v) !== value;
     })
   );
-  return /* @__PURE__ */ jsxs15(View, { row: true, className: css.root, style: props.style, children: [
+  return /* @__PURE__ */ jsxs17(View, { row: true, className: css.root, style: props.style, children: [
     props.leftNode,
-    /* @__PURE__ */ jsx26(
+    /* @__PURE__ */ jsx29(
       View,
       {
         onClick: hasClick ? handleClick : null,
@@ -2782,7 +3026,7 @@ var MultiInputRow = (_a) => {
         flex: 1,
         overflow: "hidden",
         padding: { all: "0 0.3rem" },
-        children: /* @__PURE__ */ jsx26(
+        children: /* @__PURE__ */ jsx29(
           Text,
           {
             tooltip: label,
@@ -2798,7 +3042,7 @@ var MultiInputRow = (_a) => {
       }
     ),
     props.rightNode,
-    props.hasDelete && /* @__PURE__ */ jsx26(
+    props.hasDelete && /* @__PURE__ */ jsx29(
       Button,
       {
         onClick: handleDelete,
@@ -2810,7 +3054,7 @@ var MultiInputRow = (_a) => {
     )
   ] });
 };
-var useClasses16 = makeClasses((props) => ({
+var useClasses17 = makeClasses((props) => ({
   label: {
     padding: "0 0.3rem",
     fontSize: "0.8em",
@@ -2830,7 +3074,7 @@ var useClasses16 = makeClasses((props) => ({
 }));
 
 // trabecula/components/inputs/multi-input-list.tsx
-import { jsx as jsx27, jsxs as jsxs16 } from "react/jsx-runtime";
+import { jsx as jsx30, jsxs as jsxs18 } from "react/jsx-runtime";
 var MultiInputList = ({
   hasDelete,
   hasDeleteAll = false,
@@ -2839,10 +3083,10 @@ var MultiInputList = ({
   search,
   viewProps = {}
 }) => {
-  const { css } = useClasses17({ hasDeleteAll, hasInput });
+  const { css } = useClasses18({ hasDeleteAll, hasInput });
   const handleDeleteAll = () => search.onChange([]);
-  return /* @__PURE__ */ jsxs16(View, { column: true, flex: 1, minHeight: 0, children: [
-    /* @__PURE__ */ jsx27(
+  return /* @__PURE__ */ jsxs18(View, { column: true, flex: 1, minHeight: 0, children: [
+    /* @__PURE__ */ jsx30(
       View,
       __spreadProps(__spreadValues({}, viewProps), {
         column: true,
@@ -2853,7 +3097,7 @@ var MultiInputList = ({
           bottom: hasDeleteAll ? 0 : void 0
         },
         className: css.listContainer,
-        children: !search.value.length ? /* @__PURE__ */ jsx27(CenteredText, { text: "No items", color: colors.custom.lightGrey }) : /* @__PURE__ */ jsx27(
+        children: !search.value.length ? /* @__PURE__ */ jsx30(CenteredText, { text: "No items", color: colors.custom.lightGrey }) : /* @__PURE__ */ jsx30(
           List,
           {
             rowComponent: MultiInputListRow,
@@ -2864,7 +3108,7 @@ var MultiInputList = ({
         )
       })
     ),
-    hasDeleteAll && /* @__PURE__ */ jsx27(
+    hasDeleteAll && /* @__PURE__ */ jsx30(
       Button,
       {
         text: "Delete All",
@@ -2885,7 +3129,7 @@ var MultiInputListRow = ({
   renderRow,
   search,
   style
-}) => renderRow ? renderRow(index, style) : /* @__PURE__ */ jsx27(
+}) => renderRow ? renderRow(index, style) : /* @__PURE__ */ jsx30(
   MultiInputRow,
   {
     hasDelete,
@@ -2894,7 +3138,7 @@ var MultiInputListRow = ({
     style
   }
 );
-var useClasses17 = makeClasses((props) => ({
+var useClasses18 = makeClasses((props) => ({
   listContainer: {
     border: `1px dotted ${colors.custom.grey}`,
     borderTop: props.hasInput ? "none" : void 0,
@@ -2906,7 +3150,7 @@ var useClasses17 = makeClasses((props) => ({
 }));
 
 // trabecula/components/inputs/multi-input.tsx
-import { Fragment as Fragment4, jsx as jsx28, jsxs as jsxs17 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx31, jsxs as jsxs19 } from "react/jsx-runtime";
 var MultiInput = Comp(
   ({
     hasDelete = true,
@@ -2923,7 +3167,7 @@ var MultiInput = Comp(
   }, inputRef) => {
     const isMax = max > -1 && value.length >= max;
     const disabled = (inputProps == null ? void 0 : inputProps.disabled) || isMax;
-    const [inputValue, setInputValue] = useState11("");
+    const [inputValue, setInputValue] = useState12("");
     const onKeyDown = (e) => {
       if (e.key === "Enter" && !isMax) {
         e.preventDefault();
@@ -2932,7 +3176,7 @@ var MultiInput = Comp(
         setInputValue("");
       }
     };
-    const renderList = () => /* @__PURE__ */ jsx28(
+    const renderList = () => /* @__PURE__ */ jsx31(
       MultiInputList,
       {
         hasDelete,
@@ -2941,8 +3185,8 @@ var MultiInput = Comp(
         hasInput: true
       }
     );
-    return /* @__PURE__ */ jsx28(View, { column: true, height: "100%", width: "100%", children: single && value.length > 0 ? /* @__PURE__ */ jsx28(HeaderWrapper, { header, headerProps, children: renderList() }) : /* @__PURE__ */ jsxs17(Fragment4, { children: [
-      /* @__PURE__ */ jsx28(
+    return /* @__PURE__ */ jsx31(View, { column: true, height: "100%", width: "100%", children: single && value.length > 0 ? /* @__PURE__ */ jsx31(HeaderWrapper, { header, headerProps, children: renderList() }) : /* @__PURE__ */ jsxs19(Fragment4, { children: [
+      /* @__PURE__ */ jsx31(
         Input,
         __spreadProps(__spreadValues({
           disabled,
@@ -2963,8 +3207,8 @@ var MultiInput = Comp(
 );
 
 // trabecula/components/inputs/num-input.tsx
-import { useState as useState12 } from "react";
-import { jsx as jsx29 } from "react/jsx-runtime";
+import { useState as useState13 } from "react";
+import { jsx as jsx32 } from "react/jsx-runtime";
 var PARTIAL_NUMBER_REGEX = /^-?\d*\.?\d*$/;
 var NumInput = Comp(
   (_a, ref) => {
@@ -2985,7 +3229,7 @@ var NumInput = Comp(
       "value",
       "valueDisplay"
     ]);
-    const [draft, setDraft] = useState12(null);
+    const [draft, setDraft] = useState13(null);
     const currentValue = value != null ? value : null;
     const error = setValueDisplay || currentValue === null ? null : maxValue != null && currentValue > maxValue ? `Max: ${maxValue}` : minValue != null && currentValue < minValue ? `Min: ${minValue}` : null;
     const text = valueDisplay != null ? valueDisplay : (draft == null ? void 0 : draft.value) === currentValue ? draft.text : currentValue !== null && !isNaN(+currentValue) ? String(currentValue) : "";
@@ -3003,7 +3247,7 @@ var NumInput = Comp(
         setDraft({ text: val, value: currentValue });
       }
     };
-    return /* @__PURE__ */ jsx29(
+    return /* @__PURE__ */ jsx32(
       Input,
       __spreadValues({
         ref,
@@ -3018,7 +3262,7 @@ var NumInput = Comp(
 );
 
 // trabecula/components/inputs/num-range.tsx
-import { jsx as jsx30 } from "react/jsx-runtime";
+import { jsx as jsx33 } from "react/jsx-runtime";
 var NumRange = Comp(
   ({
     hasHelper = false,
@@ -3030,12 +3274,12 @@ var NumRange = Comp(
     setMax,
     setMin
   }) => {
-    return /* @__PURE__ */ jsx30(
+    return /* @__PURE__ */ jsx33(
       RangeWrapper,
       {
         header,
         headerProps,
-        startInput: /* @__PURE__ */ jsx30(
+        startInput: /* @__PURE__ */ jsx33(
           NumInput,
           __spreadProps(__spreadValues({}, numInputProps), {
             hasHelper,
@@ -3046,7 +3290,7 @@ var NumRange = Comp(
             borderRadiuses: { top: 0, right: 0 }
           })
         ),
-        endInput: /* @__PURE__ */ jsx30(
+        endInput: /* @__PURE__ */ jsx33(
           NumInput,
           __spreadProps(__spreadValues({}, numInputProps), {
             hasHelper,
@@ -3064,7 +3308,7 @@ var NumRange = Comp(
 
 // trabecula/components/inputs/picker-field.tsx
 import { PickersTextField } from "@mui/x-date-pickers/PickersTextField";
-import { jsx as jsx31 } from "react/jsx-runtime";
+import { jsx as jsx34 } from "react/jsx-runtime";
 var PickerField = (_a) => {
   var _b = _a, {
     borderRadiuses,
@@ -3081,19 +3325,19 @@ var PickerField = (_a) => {
     "onKeyDown",
     "width"
   ]);
-  const { css, cx } = useClasses18({ borderRadiuses, hasHeader: !!header });
+  const { css, cx } = useClasses19({ borderRadiuses, hasHeader: !!header });
   const handleKeyDown = (event) => {
     event.stopPropagation();
     onKeyDown == null ? void 0 : onKeyDown(event);
   };
-  return /* @__PURE__ */ jsx31(
+  return /* @__PURE__ */ jsx34(
     HeaderWrapper,
     {
       header,
       headerProps: deepMerge(DEFAULT_INPUT_HEADER_PROPS, headerProps),
       overflow: "initial",
       width,
-      children: /* @__PURE__ */ jsx31(
+      children: /* @__PURE__ */ jsx34(
         PickersTextField,
         __spreadProps(__spreadValues({}, props), {
           onKeyDown: handleKeyDown,
@@ -3104,7 +3348,7 @@ var PickerField = (_a) => {
     }
   );
 };
-var useClasses18 = makeClasses((props) => {
+var useClasses19 = makeClasses((props) => {
   var _a;
   return {
     field: {
@@ -3140,11 +3384,11 @@ var useClasses18 = makeClasses((props) => {
 });
 
 // trabecula/components/inputs/range-wrapper.tsx
-import { jsx as jsx32, jsxs as jsxs18 } from "react/jsx-runtime";
+import { jsx as jsx35, jsxs as jsxs20 } from "react/jsx-runtime";
 var RangeWrapper = Comp((props) => {
-  return /* @__PURE__ */ jsxs18(HeaderWrapper, { row: true, header: props.header, headerProps: props.headerProps, children: [
+  return /* @__PURE__ */ jsxs20(HeaderWrapper, { row: true, header: props.header, headerProps: props.headerProps, children: [
     props.startInput,
-    /* @__PURE__ */ jsx32(
+    /* @__PURE__ */ jsx35(
       View,
       {
         column: true,
@@ -3155,7 +3399,7 @@ var RangeWrapper = Comp((props) => {
           top: `1px dotted ${colors.custom.grey}`,
           bottom: `1px dotted ${colors.custom.grey}`
         },
-        children: /* @__PURE__ */ jsx32(Text, { flexShrink: 0, fontSize: "0.8em", fontWeight: 600, children: "\u2014" })
+        children: /* @__PURE__ */ jsx35(Text, { flexShrink: 0, fontSize: "0.8em", fontWeight: 600, children: "\u2014" })
       }
     ),
     props.endInput
@@ -3164,7 +3408,7 @@ var RangeWrapper = Comp((props) => {
 
 // trabecula/components/inputs/slider.tsx
 import { Slider as MuiSlider } from "@mui/material";
-import { jsx as jsx33 } from "react/jsx-runtime";
+import { jsx as jsx36 } from "react/jsx-runtime";
 var Slider = Comp(
   (_a, ref) => {
     var _b = _a, {
@@ -3192,10 +3436,10 @@ var Slider = Comp(
       "value",
       "width"
     ]);
-    const { css, cx } = useClasses19({ color, flex, height, margins, orientation, padding, width });
+    const { css, cx } = useClasses20({ color, flex, height, margins, orientation, padding, width });
     const handleChange = (_, value2) => setValue == null ? void 0 : setValue(value2);
     const handleCommit = (_, value2) => onCommit == null ? void 0 : onCommit(value2);
-    return /* @__PURE__ */ jsx33(
+    return /* @__PURE__ */ jsx36(
       MuiSlider,
       __spreadProps(__spreadValues({}, props), {
         ref,
@@ -3208,7 +3452,7 @@ var Slider = Comp(
     );
   }
 );
-var useClasses19 = makeClasses((props) => ({
+var useClasses20 = makeClasses((props) => ({
   slider: __spreadProps(__spreadValues(__spreadValues({
     color: props.color,
     "& .MuiSlider-markLabel": {
@@ -3229,11 +3473,11 @@ var useClasses19 = makeClasses((props) => ({
 }));
 
 // trabecula/components/inputs/time-input.tsx
-import { useEffect as useEffect8, useState as useState13 } from "react";
+import { useEffect as useEffect8, useState as useState14 } from "react";
 import { LocalizationProvider as LocalizationProvider2 } from "@mui/x-date-pickers";
 import { AdapterDayjs as AdapterDayjs2 } from "@mui/x-date-pickers/AdapterDayjs";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
-import { jsx as jsx34 } from "react/jsx-runtime";
+import { jsx as jsx37 } from "react/jsx-runtime";
 var TimeInput = (_a) => {
   var _b = _a, {
     inputProps = {},
@@ -3254,7 +3498,7 @@ var TimeInput = (_a) => {
     "viewProps",
     "width"
   ]);
-  const [timeValue, setTimeValue] = useState13(
+  const [timeValue, setTimeValue] = useState14(
     (value == null ? void 0 : value.length) ? dayjs(value, TIME_FORMAT) : null
   );
   useEffect8(() => {
@@ -3271,7 +3515,7 @@ var TimeInput = (_a) => {
     headerProps: labelProps,
     width
   });
-  return /* @__PURE__ */ jsx34(LocalizationProvider2, { dateAdapter: AdapterDayjs2, children: /* @__PURE__ */ jsx34(View, __spreadProps(__spreadValues({}, viewProps), { width, children: /* @__PURE__ */ jsx34(
+  return /* @__PURE__ */ jsx37(LocalizationProvider2, { dateAdapter: AdapterDayjs2, children: /* @__PURE__ */ jsx37(View, __spreadProps(__spreadValues({}, viewProps), { width, children: /* @__PURE__ */ jsx37(
     TimePicker,
     __spreadProps(__spreadValues({}, timePickerProps), {
       value: timeValue,
@@ -3285,16 +3529,300 @@ var TimeInput = (_a) => {
 };
 var TIME_FORMAT = "HH:mm:ss";
 
+// trabecula/components/kanban/kanban.tsx
+import { jsx as jsx38 } from "react/jsx-runtime";
+var COLUMN_DRAG_TYPE = "trabecula/kanban-column";
+var Kanban = Comp(
+  ({
+    columns,
+    labels,
+    onAddCard,
+    onMoveCard,
+    onMoveColumn,
+    onOpenCard,
+    onRemoveColumn,
+    onRenameColumn
+  }) => {
+    const labelsById = new Map(labels.map((label) => [label.id, label]));
+    return /* @__PURE__ */ jsx38(
+      SortableList,
+      {
+        row: true,
+        hasHandles: true,
+        dragType: COLUMN_DRAG_TYPE,
+        items: columns.map((column) => ({
+          id: column.id,
+          node: /* @__PURE__ */ jsx38(
+            KanbanColumn,
+            {
+              column,
+              labelsById,
+              onAddCard,
+              onMoveCard,
+              onOpenCard,
+              onRemove: onRemoveColumn,
+              onRename: onRenameColumn
+            }
+          )
+        })),
+        noItemsText: "No columns",
+        onMove: onMoveColumn,
+        flex: 1,
+        minHeight: 0,
+        overflow: "auto hidden",
+        padding: { all: "0.5rem" },
+        spacing: "0.5rem"
+      }
+    );
+  }
+);
+
+// trabecula/components/kanban/kanban-card.tsx
+import { jsx as jsx39, jsxs as jsxs21 } from "react/jsx-runtime";
+var KanbanCard = Comp(({ card, labelsById, onOpen }) => {
+  const { css } = useClasses21(null);
+  const labels = card.labelIds.map((id) => labelsById.get(id)).filter(Boolean);
+  const handleClick = () => onOpen(card.id);
+  const handleExtraClick = (event) => event.stopPropagation();
+  return /* @__PURE__ */ jsxs21(
+    Card,
+    {
+      onClick: handleClick,
+      cursor: "pointer",
+      padding: { all: "0.4rem" },
+      spacing: "0.3rem",
+      bgColor: colors.foregroundCard,
+      children: [
+        labels.length > 0 && /* @__PURE__ */ jsx39(View, { row: true, wrap: "wrap", className: css.labels, children: labels.map((label) => {
+          var _a;
+          return /* @__PURE__ */ jsx39(Chip2, { label: label.label, bgColor: (_a = label.color) != null ? _a : void 0 }, label.id);
+        }) }),
+        /* @__PURE__ */ jsx39(Text, { overflowWrap: "anywhere", whiteSpace: "normal", children: card.title }),
+        card.notes && /* @__PURE__ */ jsx39(Text, { preset: "sub-text", whiteSpace: "pre-wrap", className: css.notes, children: card.notes }),
+        card.extra && /* @__PURE__ */ jsx39(View, { onClick: handleExtraClick, children: card.extra })
+      ]
+    }
+  );
+});
+var useClasses21 = makeClasses({
+  labels: {
+    gap: "0.2rem"
+  },
+  // Long notes show their first lines, and the card's editor shows the rest.
+  notes: {
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 3,
+    overflow: "hidden"
+  }
+});
+
+// trabecula/components/kanban/kanban-card-editor.tsx
+import { useState as useState15 } from "react";
+import { jsx as jsx40, jsxs as jsxs22 } from "react/jsx-runtime";
+var KanbanCardEditor = Comp(
+  ({
+    children,
+    isLoading,
+    labelIds,
+    labels,
+    notes,
+    onAddLabel,
+    onCancel,
+    onChangeLabel,
+    onDelete,
+    onRemoveLabel,
+    onSave,
+    setLabelIds,
+    setNotes,
+    setTitle,
+    title
+  }) => {
+    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState15(false);
+    const handleDelete = () => setIsConfirmDeleteOpen(true);
+    const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
+    return /* @__PURE__ */ jsxs22(Modal.Container, { isLoading, onClose: onCancel, height: "80%", width: "40rem", children: [
+      /* @__PURE__ */ jsx40(Modal.Header, { children: /* @__PURE__ */ jsx40(Text, { preset: "title", children: "Kanban Card" }) }),
+      /* @__PURE__ */ jsxs22(Modal.Content, { children: [
+        /* @__PURE__ */ jsx40(Input, { header: "Title", value: title, setValue: setTitle, autoFocus: true }),
+        /* @__PURE__ */ jsx40(Input, { header: "Notes", value: notes, setValue: setNotes, multiline: true, minRows: 4 }),
+        /* @__PURE__ */ jsxs22(
+          HeaderWrapper,
+          {
+            header: "Labels",
+            column: true,
+            flex: "none",
+            spacing: "0.3rem",
+            padding: { all: "0.3rem" },
+            children: [
+              labels.map((label) => /* @__PURE__ */ jsxs22(View, { row: true, align: "center", spacing: "0.5rem", children: [
+                /* @__PURE__ */ jsx40(
+                  Checkbox,
+                  {
+                    checked: labelIds.includes(label.id),
+                    setChecked: (isChecked) => toggleLabel(label.id, isChecked),
+                    flex: "none",
+                    width: "auto"
+                  }
+                ),
+                /* @__PURE__ */ jsx40(
+                  Input,
+                  {
+                    value: label.label,
+                    setValue: (value) => onChangeLabel(label.id, { label: value }),
+                    dense: true
+                  }
+                ),
+                /* @__PURE__ */ jsx40(
+                  ColorPicker,
+                  {
+                    value: label.color,
+                    setValue: (color) => onChangeLabel(label.id, { color }),
+                    swatches: colors.swatches,
+                    dense: true
+                  }
+                ),
+                /* @__PURE__ */ jsx40(
+                  IconButton,
+                  {
+                    name: "Delete",
+                    tooltip: "Remove Label",
+                    onClick: () => onRemoveLabel(label.id)
+                  }
+                )
+              ] }, label.id)),
+              /* @__PURE__ */ jsx40(Button, { text: "Add Label", icon: "Add", onClick: onAddLabel })
+            ]
+          }
+        ),
+        children
+      ] }),
+      /* @__PURE__ */ jsxs22(Modal.Footer, { children: [
+        /* @__PURE__ */ jsx40(Button, { text: "Delete", icon: "Delete", onClick: handleDelete, color: colors.custom.red }),
+        /* @__PURE__ */ jsx40(Button, { text: "Cancel", icon: "Close", onClick: onCancel }),
+        /* @__PURE__ */ jsx40(Button, { text: "Save", icon: "Save", onClick: onSave, disabled: !title.trim() })
+      ] }),
+      isConfirmDeleteOpen && /* @__PURE__ */ jsx40(
+        ConfirmModal,
+        {
+          headerText: "Delete Card",
+          subText: "Delete this card?",
+          onConfirm: onDelete,
+          setVisible: setIsConfirmDeleteOpen
+        }
+      )
+    ] });
+  }
+);
+
+// trabecula/components/kanban/kanban-column.tsx
+import { useState as useState16 } from "react";
+import { jsx as jsx41, jsxs as jsxs23 } from "react/jsx-runtime";
+var CARD_DRAG_TYPE = "trabecula/kanban-card";
+var KanbanColumn = Comp(
+  ({
+    column,
+    labelsById,
+    onAddCard,
+    onMoveCard,
+    onOpenCard,
+    onRemove,
+    onRename
+  }) => {
+    const [draftTitle, setDraftTitle] = useState16(null);
+    const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState16(false);
+    const cardCount = column.cards.length;
+    const confirmRemove = () => __async(null, null, function* () {
+      onRemove(column.id);
+      return true;
+    });
+    const handleAddCard = () => onAddCard(column.id);
+    const handleRemove = () => {
+      if (cardCount > 0) setIsConfirmRemoveOpen(true);
+      else onRemove(column.id);
+    };
+    const handleRenameBlur = (event) => {
+      const title = event.target.value.trim();
+      if (title && title !== column.title) onRename(column.id, title);
+      setDraftTitle(null);
+    };
+    const handleRenameKeyDown = (event) => {
+      if (event.key === "Enter") event.target.blur();
+    };
+    const handleStartRename = () => setDraftTitle(column.title);
+    return /* @__PURE__ */ jsxs23(
+      Card,
+      {
+        flex: 1,
+        minHeight: 0,
+        width: "18rem",
+        overflow: "hidden",
+        padding: { all: 0 },
+        headerProps: { flex: "none", minHeight: 40, padding: { all: "0 0.3rem" } },
+        header: draftTitle !== null ? /* @__PURE__ */ jsx41(
+          Input,
+          {
+            value: draftTitle,
+            setValue: setDraftTitle,
+            onBlur: handleRenameBlur,
+            onKeyDown: handleRenameKeyDown,
+            autoFocus: true,
+            dense: true
+          }
+        ) : /* @__PURE__ */ jsxs23(View, { row: true, flex: 1, align: "center", minWidth: 0, children: [
+          /* @__PURE__ */ jsxs23(SortableHandle, { row: true, flex: 1, align: "center", minWidth: 0, spacing: "0.3rem", children: [
+            /* @__PURE__ */ jsx41(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }),
+            /* @__PURE__ */ jsx41(Text, { flex: 1, minWidth: 0, children: column.title }),
+            /* @__PURE__ */ jsx41(Chip2, { label: Fmt.commas(cardCount), width: "3rem" })
+          ] }),
+          /* @__PURE__ */ jsx41(IconButton, { name: "Add", tooltip: "Add Card", onClick: handleAddCard }),
+          /* @__PURE__ */ jsx41(IconButton, { name: "Edit", tooltip: "Rename", onClick: handleStartRename }),
+          /* @__PURE__ */ jsx41(IconButton, { name: "Delete", tooltip: "Remove", onClick: handleRemove })
+        ] }),
+        children: [
+          /* @__PURE__ */ jsx41(
+            SortableList,
+            {
+              dragType: CARD_DRAG_TYPE,
+              listId: column.id,
+              items: column.cards.map((card) => ({
+                id: card.id,
+                node: /* @__PURE__ */ jsx41(KanbanCard, { card, labelsById, onOpen: onOpenCard })
+              })),
+              onMove: onMoveCard,
+              flex: 1,
+              minHeight: 0,
+              overflow: "hidden auto",
+              padding: { all: "0.3rem" },
+              spacing: "0.3rem"
+            }
+          ),
+          isConfirmRemoveOpen && /* @__PURE__ */ jsx41(
+            ConfirmModal,
+            {
+              headerText: "Remove Column",
+              subText: `Remove ${column.title} and its ${getCountLabel(cardCount, "card")}?`,
+              confirmText: "Remove",
+              onConfirm: confirmRemove,
+              setVisible: setIsConfirmRemoveOpen
+            }
+          )
+        ]
+      }
+    );
+  }
+);
+
 // trabecula/components/list/detail-rows.tsx
-import { jsx as jsx35, jsxs as jsxs19 } from "react/jsx-runtime";
+import { jsx as jsx42, jsxs as jsxs24 } from "react/jsx-runtime";
 var DetailRows = ({ labelWidth = "8rem", rows }) => {
-  const { css } = useClasses20({ labelWidth });
-  return /* @__PURE__ */ jsx35(View, { className: css.table, children: rows.map(({ label, value }, i) => /* @__PURE__ */ jsxs19(View, { className: css.row, children: [
-    typeof label === "string" ? /* @__PURE__ */ jsx35(Text, { className: css.label, children: label }) : label,
-    typeof value === "string" ? /* @__PURE__ */ jsx35(Text, { noWrap: true, tooltip: value, children: value }) : value
+  const { css } = useClasses22({ labelWidth });
+  return /* @__PURE__ */ jsx42(View, { className: css.table, children: rows.map(({ label, value }, i) => /* @__PURE__ */ jsxs24(View, { className: css.row, children: [
+    typeof label === "string" ? /* @__PURE__ */ jsx42(Text, { className: css.label, children: label }) : label,
+    typeof value === "string" ? /* @__PURE__ */ jsx42(Text, { noWrap: true, tooltip: value, children: value }) : value
   ] }, `${i}-${label}`)) });
 };
-var useClasses20 = makeClasses((props) => ({
+var useClasses22 = makeClasses((props) => ({
   label: {
     flexShrink: 0,
     marginRight: "1rem",
@@ -3316,7 +3844,7 @@ var useClasses20 = makeClasses((props) => ({
 
 // trabecula/components/list/list.tsx
 import { List as MuiList } from "@mui/material";
-import { jsx as jsx36 } from "react/jsx-runtime";
+import { jsx as jsx43 } from "react/jsx-runtime";
 var List2 = (_a) => {
   var _b = _a, {
     children,
@@ -3329,10 +3857,10 @@ var List2 = (_a) => {
     "dividerColor",
     "noDividers"
   ]);
-  const { css, cx } = useClasses21({ dividerColor, noDividers });
-  return /* @__PURE__ */ jsx36(MuiList, __spreadProps(__spreadValues({ className: cx(css.list, className) }, props), { children }));
+  const { css, cx } = useClasses23({ dividerColor, noDividers });
+  return /* @__PURE__ */ jsx43(MuiList, __spreadProps(__spreadValues({ className: cx(css.list, className) }, props), { children }));
 };
-var useClasses21 = makeClasses((props) => ({
+var useClasses23 = makeClasses((props) => ({
   list: {
     padding: 0,
     "& > *:not(:last-child)": {
@@ -3348,7 +3876,7 @@ import {
   ListItemIcon,
   ListItemText
 } from "@mui/material";
-import { Fragment as Fragment5, jsx as jsx37, jsxs as jsxs20 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx44, jsxs as jsxs25 } from "react/jsx-runtime";
 var DEFAULT_ICON_END_MARGINS = { left: "1em" };
 var DEFAULT_ICON_MARGINS = { right: "1em" };
 var ListItem = (_a) => {
@@ -3377,13 +3905,13 @@ var ListItem = (_a) => {
   ]);
   iconMargins = __spreadValues(__spreadValues({}, DEFAULT_ICON_MARGINS), iconMargins);
   iconEndMargins = __spreadValues(__spreadValues({}, DEFAULT_ICON_END_MARGINS), iconEndMargins);
-  const { css, cx } = useClasses22({ color });
-  const content = /* @__PURE__ */ jsxs20(Fragment5, { children: [
-    icon && /* @__PURE__ */ jsx37(ListItemIcon, { className: css.icon, children: /* @__PURE__ */ jsx37(Icon, __spreadProps(__spreadValues({}, iconProps), { name: icon, margins: iconMargins })) }),
-    /* @__PURE__ */ jsx37(ListItemText, { className: css.text, children: text }),
-    iconEnd && /* @__PURE__ */ jsx37(ListItemIcon, { className: css.icon, children: /* @__PURE__ */ jsx37(Icon, { name: iconEnd, margins: iconEndMargins }) })
+  const { css, cx } = useClasses24({ color });
+  const content = /* @__PURE__ */ jsxs25(Fragment5, { children: [
+    icon && /* @__PURE__ */ jsx44(ListItemIcon, { className: css.icon, children: /* @__PURE__ */ jsx44(Icon, __spreadProps(__spreadValues({}, iconProps), { name: icon, margins: iconMargins })) }),
+    /* @__PURE__ */ jsx44(ListItemText, { className: css.text, children: text }),
+    iconEnd && /* @__PURE__ */ jsx44(ListItemIcon, { className: css.icon, children: /* @__PURE__ */ jsx44(Icon, { name: iconEnd, margins: iconEndMargins }) })
   ] });
-  return /* @__PURE__ */ jsx37(
+  return /* @__PURE__ */ jsx44(
     TooltipWrapper,
     {
       tooltip: children,
@@ -3396,7 +3924,7 @@ var ListItem = (_a) => {
         placement: "right-start",
         slotProps: { popper: { className: css.tooltipPopper } }
       },
-      children: onClick ? /* @__PURE__ */ jsx37(
+      children: onClick ? /* @__PURE__ */ jsx44(
         ListItemButton,
         __spreadProps(__spreadValues({
           component: "li",
@@ -3405,11 +3933,11 @@ var ListItem = (_a) => {
           className: cx(css.root, className),
           children: content
         })
-      ) : /* @__PURE__ */ jsx37(MuiListItem, __spreadProps(__spreadValues({}, props), { className: cx(css.root, className), children: content }))
+      ) : /* @__PURE__ */ jsx44(MuiListItem, __spreadProps(__spreadValues({}, props), { className: cx(css.root, className), children: content }))
     }
   );
 };
-var useClasses22 = makeClasses((props) => ({
+var useClasses24 = makeClasses((props) => ({
   icon: {
     minWidth: 0
   },
@@ -3427,9 +3955,164 @@ var useClasses22 = makeClasses((props) => ({
   }
 }));
 
+// trabecula/components/list/sortable-list.tsx
+import { useRef as useRef5, useState as useState17 } from "react";
+import { jsx as jsx45 } from "react/jsx-runtime";
+var HANDLE_SELECTOR = "[data-sortable-handle]";
+var SortableList = Comp(
+  (_a) => {
+    var _b = _a, {
+      className,
+      dragType,
+      hasHandles = false,
+      isDisabled = false,
+      items,
+      listId = "",
+      noItemsText,
+      onMove,
+      row = false
+    } = _b, viewProps = __objRest(_b, [
+      "className",
+      "dragType",
+      "hasHandles",
+      "isDisabled",
+      "items",
+      "listId",
+      "noItemsText",
+      "onMove",
+      "row"
+    ]);
+    const { css, cx } = useClasses25({ row });
+    const [dropIndex, setDropIndex] = useState17(null);
+    const listRef = useRef5(null);
+    const isEmptyTarget = dropIndex !== null && items.length === 0;
+    const getDropIndex = (event) => {
+      const elements = [...listRef.current.querySelectorAll(":scope > [data-sortable-id]")];
+      const index = elements.findIndex((element) => {
+        const rect = element.getBoundingClientRect();
+        return row ? event.clientX < rect.left + rect.width / 2 : event.clientY < rect.top + rect.height / 2;
+      });
+      return index < 0 ? elements.length : index;
+    };
+    const getIsListDrag = (event) => !isDisabled && event.dataTransfer.types.includes(dragType);
+    const handleDragLeave = (event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setDropIndex(null);
+    };
+    const handleDragOver = (event) => {
+      if (!getIsListDrag(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.dataTransfer.dropEffect = "move";
+      setDropIndex(getDropIndex(event));
+    };
+    const handleDragStart = (event, id) => {
+      if (hasHandles && !event.target.closest(HANDLE_SELECTOR)) return;
+      event.stopPropagation();
+      if (isDisabled) event.preventDefault();
+      else {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const data = { id, listId };
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData(dragType, JSON.stringify(data));
+        event.dataTransfer.setDragImage(
+          event.currentTarget,
+          event.clientX - rect.left,
+          event.clientY - rect.top
+        );
+      }
+    };
+    const handleDrop = (event) => {
+      if (!getIsListDrag(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const { id, listId: fromListId } = JSON.parse(event.dataTransfer.getData(dragType));
+      const index = getDropIndex(event);
+      const fromIndex = fromListId === listId ? items.findIndex((item) => item.id === id) : -1;
+      const toIndex = fromIndex >= 0 && fromIndex < index ? index - 1 : index;
+      setDropIndex(null);
+      if (toIndex !== fromIndex) onMove({ fromListId, id, toIndex, toListId: listId });
+    };
+    return /* @__PURE__ */ jsx45(
+      View,
+      __spreadProps(__spreadValues({}, viewProps), {
+        ref: listRef,
+        row,
+        column: !row,
+        onDragLeave: handleDragLeave,
+        onDragOver: handleDragOver,
+        onDrop: handleDrop,
+        className: cx(isEmptyTarget && css.emptyTarget, className),
+        children: items.length === 0 && noItemsText ? /* @__PURE__ */ jsx45(CenteredText, { text: noItemsText }) : items.map((item, index) => /* @__PURE__ */ jsx45(
+          View,
+          {
+            draggable: !hasHandles && !isDisabled,
+            onDragStart: (event) => handleDragStart(event, item.id),
+            className: cx(
+              css.item,
+              dropIndex === index && css.dropBefore,
+              dropIndex === items.length && index === items.length - 1 && css.dropAfter
+            ),
+            "data-sortable-id": item.id,
+            children: item.node
+          },
+          item.id
+        ))
+      })
+    );
+  }
+);
+var SortableHandle = Comp((_a, ref) => {
+  var _b = _a, { className } = _b, props = __objRest(_b, ["className"]);
+  const { css, cx } = useHandleClasses(null);
+  return /* @__PURE__ */ jsx45(
+    View,
+    __spreadProps(__spreadValues({}, props), {
+      ref,
+      draggable: true,
+      className: cx(css.handle, className),
+      "data-sortable-handle": true
+    })
+  );
+});
+var useClasses25 = makeClasses((props) => {
+  const line = __spreadProps(__spreadValues({
+    content: '""',
+    position: "absolute"
+  }, props.row ? { bottom: 0, top: 0, width: 2 } : { height: 2, left: 0, right: 0 }), {
+    backgroundColor: colors.custom.blue,
+    borderRadius: 1,
+    pointerEvents: "none"
+  });
+  return {
+    // The line sits in the gap after the last item, or before an item, so the items never shift while dragging.
+    dropAfter: {
+      "&::after": __spreadProps(__spreadValues({}, line), { [props.row ? "right" : "bottom"]: -3 })
+    },
+    dropBefore: {
+      "&::before": __spreadProps(__spreadValues({}, line), { [props.row ? "left" : "top"]: -3 })
+    },
+    emptyTarget: {
+      outline: `2px dashed ${colors.custom.blue}`,
+      outlineOffset: -2
+    },
+    // Items fill the list's cross axis, so a row's items, such as a board's columns, take its full height.
+    item: {
+      position: "relative",
+      display: "flex",
+      flexDirection: "column",
+      flex: "none"
+    }
+  };
+});
+var useHandleClasses = makeClasses({
+  handle: {
+    cursor: "grab"
+  }
+});
+
 // trabecula/components/media/icon.tsx
 import { Icon as MuiIcon } from "@mui/material";
-import { jsx as jsx38 } from "react/jsx-runtime";
+import { jsx as jsx46 } from "react/jsx-runtime";
 import { createElement as createElement4 } from "react";
 var Icon = (_a) => {
   var _b = _a, {
@@ -3454,7 +4137,7 @@ var Icon = (_a) => {
     "viewProps"
   ]);
   var _a2;
-  const { css, cx } = useClasses23({
+  const { css, cx } = useClasses26({
     color,
     hasLayers: !!(layers == null ? void 0 : layers.length),
     layers,
@@ -3462,7 +4145,7 @@ var Icon = (_a) => {
     rotation,
     size
   });
-  return /* @__PURE__ */ jsx38(View, __spreadProps(__spreadValues({ column: true, margins, className: cx(css.root, className) }, viewProps), { children: (layers == null ? void 0 : layers.length) ? layers.map((layer, i) => /* @__PURE__ */ createElement4(
+  return /* @__PURE__ */ jsx46(View, __spreadProps(__spreadValues({ column: true, margins, className: cx(css.root, className) }, viewProps), { children: (layers == null ? void 0 : layers.length) ? layers.map((layer, i) => /* @__PURE__ */ createElement4(
     MuiIcon,
     __spreadProps(__spreadValues({}, props), {
       baseClassName: getIconClassName(layer.name),
@@ -3471,7 +4154,7 @@ var Icon = (_a) => {
       "data-icon-layer": i
     }),
     ICON_LIGATURES[layer.name]
-  )) : name ? /* @__PURE__ */ jsx38(
+  )) : name ? /* @__PURE__ */ jsx46(
     MuiIcon,
     __spreadProps(__spreadValues({}, props), {
       baseClassName: getIconClassName(name),
@@ -3489,7 +4172,7 @@ var makeLayerTransform = ({ rotation, x, y }) => {
   const rotate = rotation !== void 0 ? ` rotate(${rotation}deg)` : "";
   return `translate(-50%, -50%) translate(${offsetX}, ${offsetY})${rotate}`;
 };
-var useClasses23 = makeClasses((props) => {
+var useClasses26 = makeClasses((props) => {
   var _a;
   const rootSize = !props.hasLayers ? void 0 : defaultCssValue(props.layerSize);
   return {
@@ -3529,8 +4212,8 @@ var useClasses23 = makeClasses((props) => {
 });
 
 // trabecula/components/modals/confirm-modal.tsx
-import { useState as useState14 } from "react";
-import { jsx as jsx39, jsxs as jsxs21 } from "react/jsx-runtime";
+import { useState as useState18 } from "react";
+import { jsx as jsx47, jsxs as jsxs26 } from "react/jsx-runtime";
 var ConfirmModal = ({
   cancelColor,
   cancelIcon = "Close",
@@ -3547,7 +4230,7 @@ var ConfirmModal = ({
   subText,
   width = "25rem"
 }) => {
-  const [isLoading, setIsLoading] = useState14(false);
+  const [isLoading, setIsLoading] = useState18(false);
   const handleClose = () => setVisible(false);
   const handleCancel = () => {
     if (!isLoading) {
@@ -3569,15 +4252,15 @@ var ConfirmModal = ({
       }
     }
   });
-  return /* @__PURE__ */ jsxs21(Modal.Container, { isLoading, onClose: handleCancel, height, width, children: [
-    /* @__PURE__ */ jsx39(Modal.Header, { children: /* @__PURE__ */ jsx39(Text, { preset: "title", children: headerText }) }),
-    /* @__PURE__ */ jsxs21(Modal.Content, { align: "center", justify: "center", children: [
-      /* @__PURE__ */ jsx39(Icon, { name: confirmIcon, color: confirmColor, size: "5rem" }),
-      (subText == null ? void 0 : subText.length) > 0 ? /* @__PURE__ */ jsx39(Text, { fontSize: "1.3em", textAlign: "center", whiteSpace: "normal", children: subText }) : null,
+  return /* @__PURE__ */ jsxs26(Modal.Container, { isLoading, onClose: handleCancel, height, width, children: [
+    /* @__PURE__ */ jsx47(Modal.Header, { children: /* @__PURE__ */ jsx47(Text, { preset: "title", children: headerText }) }),
+    /* @__PURE__ */ jsxs26(Modal.Content, { align: "center", justify: "center", children: [
+      /* @__PURE__ */ jsx47(Icon, { name: confirmIcon, color: confirmColor, size: "5rem" }),
+      (subText == null ? void 0 : subText.length) > 0 ? /* @__PURE__ */ jsx47(Text, { fontSize: "1.3em", textAlign: "center", whiteSpace: "normal", children: subText }) : null,
       children
     ] }),
-    /* @__PURE__ */ jsxs21(Modal.Footer, { children: [
-      /* @__PURE__ */ jsx39(
+    /* @__PURE__ */ jsxs26(Modal.Footer, { children: [
+      /* @__PURE__ */ jsx47(
         Button,
         {
           text: cancelText,
@@ -3587,7 +4270,7 @@ var ConfirmModal = ({
           disabled: isLoading
         }
       ),
-      /* @__PURE__ */ jsx39(
+      /* @__PURE__ */ jsx47(
         Button,
         {
           text: confirmText,
@@ -3602,11 +4285,11 @@ var ConfirmModal = ({
 };
 
 // trabecula/components/modals/modal/container.tsx
-import { createContext as createContext2, useContext as useContext2, useRef as useRef5, useState as useState15 } from "react";
+import { createContext as createContext3, useContext as useContext3, useRef as useRef6, useState as useState19 } from "react";
 import Draggable from "react-draggable";
 import { Dialog, Paper } from "@mui/material";
-import { jsx as jsx40, jsxs as jsxs22 } from "react/jsx-runtime";
-var ModalGroupContext = createContext2(void 0);
+import { jsx as jsx48, jsxs as jsxs27 } from "react/jsx-runtime";
+var ModalGroupContext = createContext3(void 0);
 var Container = (_a) => {
   var _b = _a, {
     children,
@@ -3639,15 +4322,15 @@ var Container = (_a) => {
     "visible",
     "width"
   ]);
-  const group = useContext2(ModalGroupContext);
-  const { css, cx } = useClasses24({ height, margin, maxHeight, maxWidth, width });
-  const [ownerGroup, setOwnerGroup] = useState15(group);
+  const group = useContext3(ModalGroupContext);
+  const { css, cx } = useClasses27({ height, margin, maxHeight, maxWidth, width });
+  const [ownerGroup, setOwnerGroup] = useState19(group);
   if (!visible && ownerGroup !== group) setOwnerGroup(group);
   const isGroupActive = ownerGroup === group;
   const handleClose = (_, reason) => {
     if (reason !== "backdropClick" || closeOnBackdrop) onClose == null ? void 0 : onClose();
   };
-  return /* @__PURE__ */ jsxs22(
+  return /* @__PURE__ */ jsxs27(
     Dialog,
     __spreadProps(__spreadValues({}, props), {
       keepMounted: keepMounted || !isGroupActive,
@@ -3657,7 +4340,7 @@ var Container = (_a) => {
       onClose: handleClose,
       className: cx(css.modal, className),
       children: [
-        /* @__PURE__ */ jsx40(LoadingOverlay, { isLoading }),
+        /* @__PURE__ */ jsx48(LoadingOverlay, { isLoading }),
         children
       ]
     })
@@ -3665,10 +4348,10 @@ var Container = (_a) => {
 };
 var DraggablePaper = (props) => {
   const { css, cx } = useDraggableClasses(null);
-  const ref = useRef5(null);
-  return /* @__PURE__ */ jsx40(Draggable, { nodeRef: ref, cancel: '[class*="MuiDialogContent-root"]', children: /* @__PURE__ */ jsx40(Paper, __spreadProps(__spreadValues({}, props), { ref, className: cx(props.className, css.draggable) })) });
+  const ref = useRef6(null);
+  return /* @__PURE__ */ jsx48(Draggable, { nodeRef: ref, cancel: '[class*="MuiDialogContent-root"]', children: /* @__PURE__ */ jsx48(Paper, __spreadProps(__spreadValues({}, props), { ref, className: cx(props.className, css.draggable) })) });
 };
-var useClasses24 = makeClasses((props) => {
+var useClasses27 = makeClasses((props) => {
   var _a, _b;
   return {
     modal: {
@@ -3697,7 +4380,7 @@ var useDraggableClasses = makeClasses({
 
 // trabecula/components/modals/modal/content.tsx
 import { DialogContent } from "@mui/material";
-import { jsx as jsx41 } from "react/jsx-runtime";
+import { jsx as jsx49 } from "react/jsx-runtime";
 var Content = (_a) => {
   var _b = _a, {
     children,
@@ -3714,9 +4397,9 @@ var Content = (_a) => {
     "padding",
     "position"
   ]);
-  const { css } = useClasses25(null);
+  const { css } = useClasses28(null);
   padding = __spreadValues({ all: `${dividers ? "0.5rem" : "0.2rem"} 1rem` }, padding);
-  return /* @__PURE__ */ jsx41(DialogContent, { dividers, className: css.content, children: /* @__PURE__ */ jsx41(
+  return /* @__PURE__ */ jsx49(DialogContent, { dividers, className: css.content, children: /* @__PURE__ */ jsx49(
     View,
     __spreadProps(__spreadValues({
       column: true,
@@ -3733,7 +4416,7 @@ var Content = (_a) => {
     })
   ) });
 };
-var useClasses25 = makeClasses({
+var useClasses28 = makeClasses({
   content: {
     display: "flex",
     padding: 0
@@ -3742,10 +4425,10 @@ var useClasses25 = makeClasses({
 
 // trabecula/components/modals/modal/footer.tsx
 import { DialogActions } from "@mui/material";
-import { jsx as jsx42 } from "react/jsx-runtime";
+import { jsx as jsx50 } from "react/jsx-runtime";
 var Footer = (_a) => {
   var _b = _a, { children, uniformWidth = "10rem" } = _b, props = __objRest(_b, ["children", "uniformWidth"]);
-  return /* @__PURE__ */ jsx42(DialogActions, { children: /* @__PURE__ */ jsx42(
+  return /* @__PURE__ */ jsx50(DialogActions, { children: /* @__PURE__ */ jsx50(
     UniformList,
     __spreadProps(__spreadValues({
       row: true,
@@ -3761,7 +4444,7 @@ var Footer = (_a) => {
 
 // trabecula/components/modals/modal/header.tsx
 import { DialogTitle } from "@mui/material";
-import { jsx as jsx43 } from "react/jsx-runtime";
+import { jsx as jsx51 } from "react/jsx-runtime";
 var Header = ({
   children,
   className,
@@ -3769,10 +4452,10 @@ var Header = ({
   leftNode,
   rightNode
 }) => {
-  const { css, cx } = useClasses26({ justify });
-  return /* @__PURE__ */ jsx43(DialogTitle, { className: cx(css.root, className), children: /* @__PURE__ */ jsx43(HeaderContent, { leftNode, rightNode, children }) });
+  const { css, cx } = useClasses29({ justify });
+  return /* @__PURE__ */ jsx51(DialogTitle, { className: cx(css.root, className), children: /* @__PURE__ */ jsx51(HeaderContent, { leftNode, rightNode, children }) });
 };
-var useClasses26 = makeClasses((props) => ({
+var useClasses29 = makeClasses((props) => ({
   root: {
     display: "flex",
     flexDirection: "row",
@@ -3793,20 +4476,20 @@ var Modal = {
 
 // trabecula/components/progress/bar.tsx
 import { LinearProgress as LinearProgress2 } from "@mui/material";
-import { jsx as jsx44, jsxs as jsxs23 } from "react/jsx-runtime";
+import { jsx as jsx52, jsxs as jsxs28 } from "react/jsx-runtime";
 var ProgressBar = Comp((props) => {
   var _a, _b, _c, _d, _e;
   const minWidth = (props == null ? void 0 : props.minWidth) || "2em";
-  const { css } = useClasses27(null);
-  return /* @__PURE__ */ jsxs23(View, __spreadProps(__spreadValues({ row: true, flex: 1, align: "center", spacing: "1rem" }, props.viewProps), { children: [
-    props.withText ? /* @__PURE__ */ jsx44(
+  const { css } = useClasses30(null);
+  return /* @__PURE__ */ jsxs28(View, __spreadProps(__spreadValues({ row: true, flex: 1, align: "center", spacing: "1rem" }, props.viewProps), { children: [
+    props.withText ? /* @__PURE__ */ jsx52(
       Chip2,
       {
-        label: /* @__PURE__ */ jsx44(Text, { minWidth, textAlign: "center", children: props.numerator > -1 ? (_b = (_a = props.numeratorFormatter) == null ? void 0 : _a.call(props, props.numerator)) != null ? _b : props.numerator : "--" }),
-        denominator: /* @__PURE__ */ jsx44(Text, { minWidth, textAlign: "center", children: props.denominator > -1 ? (_d = (_c = props.denominatorFormatter) == null ? void 0 : _c.call(props, props.denominator)) != null ? _d : props.denominator : "--" })
+        label: /* @__PURE__ */ jsx52(Text, { minWidth, textAlign: "center", children: props.numerator > -1 ? (_b = (_a = props.numeratorFormatter) == null ? void 0 : _a.call(props, props.numerator)) != null ? _b : props.numerator : "--" }),
+        denominator: /* @__PURE__ */ jsx52(Text, { minWidth, textAlign: "center", children: props.denominator > -1 ? (_d = (_c = props.denominatorFormatter) == null ? void 0 : _c.call(props, props.denominator)) != null ? _d : props.denominator : "--" })
       }
     ) : null,
-    /* @__PURE__ */ jsx44(
+    /* @__PURE__ */ jsx52(
       LinearProgress2,
       {
         "aria-label": props["aria-label"],
@@ -3821,7 +4504,7 @@ var ProgressBar = Comp((props) => {
     )
   ] }));
 });
-var useClasses27 = makeClasses({
+var useClasses30 = makeClasses({
   progressBar: {
     flex: 1,
     backgroundColor: colors.control,
@@ -3834,17 +4517,17 @@ var useClasses27 = makeClasses({
 // trabecula/components/progress/circle.tsx
 import { CircularProgress } from "@mui/material";
 import Color5 from "color";
-import { jsx as jsx45, jsxs as jsxs24 } from "react/jsx-runtime";
+import { jsx as jsx53, jsxs as jsxs29 } from "react/jsx-runtime";
 var ProgressCircle = Comp((props) => {
   var _a;
   const color = props.color || colors.custom.white;
-  const { css } = useClasses28({
+  const { css } = useClasses31({
     bgColor: props.variant === "indeterminate" ? void 0 : props.bgColor || Color5(color).fade(0.5).string(),
     color
   });
-  return /* @__PURE__ */ jsxs24(View, { column: true, position: "relative", justify: "center", align: "center", children: [
-    /* @__PURE__ */ jsx45(View, { column: true, position: "absolute", children: props.children }),
-    /* @__PURE__ */ jsx45(
+  return /* @__PURE__ */ jsxs29(View, { column: true, position: "relative", justify: "center", align: "center", children: [
+    /* @__PURE__ */ jsx53(View, { column: true, position: "absolute", children: props.children }),
+    /* @__PURE__ */ jsx53(
       CircularProgress,
       {
         color: "inherit",
@@ -3854,7 +4537,7 @@ var ProgressCircle = Comp((props) => {
         className: css.circle
       }
     ),
-    props.variant !== "indeterminate" && /* @__PURE__ */ jsx45(View, { column: true, position: "absolute", children: /* @__PURE__ */ jsx45(
+    props.variant !== "indeterminate" && /* @__PURE__ */ jsx53(View, { column: true, position: "absolute", children: /* @__PURE__ */ jsx53(
       CircularProgress,
       {
         color: "inherit",
@@ -3866,7 +4549,7 @@ var ProgressCircle = Comp((props) => {
     ) })
   ] });
 });
-var useClasses28 = makeClasses((props) => ({
+var useClasses31 = makeClasses((props) => ({
   bgCircle: {
     zIndex: 1,
     "& circle": { color: props.bgColor }
@@ -3878,8 +4561,8 @@ var useClasses28 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/data-grid.tsx
-import { useEffect as useEffect9, useMemo as useMemo2, useState as useState16 } from "react";
-import { jsx as jsx46, jsxs as jsxs25 } from "react/jsx-runtime";
+import { useEffect as useEffect9, useMemo as useMemo2, useState as useState20 } from "react";
+import { jsx as jsx54, jsxs as jsxs30 } from "react/jsx-runtime";
 var DataGrid = ({
   alternatingBgColor = colors.foregroundCard,
   alternatingColors = true,
@@ -3911,14 +4594,14 @@ var DataGrid = ({
   spacing = "0.3rem",
   textPreset = "default"
 }) => {
-  const [columnResize, setColumnResize] = useState16(null);
-  const [columnWidths, setColumnWidths] = useState16(
+  const [columnResize, setColumnResize] = useState20(null);
+  const [columnWidths, setColumnWidths] = useState20(
     {}
   );
-  const [expandedRows, setExpandedRows] = useState16(/* @__PURE__ */ new Set());
-  const [page, setPage] = useState16(1);
-  const [search, setSearch] = useState16("");
-  const [sort, setSort] = useState16(initialSort != null ? initialSort : null);
+  const [expandedRows, setExpandedRows] = useState20(/* @__PURE__ */ new Set());
+  const [page, setPage] = useState20(1);
+  const [search, setSearch] = useState20("");
+  const [sort, setSort] = useState20(initialSort != null ? initialSort : null);
   useEffect9(() => {
     if (isExpanded === false) setExpandedRows(/* @__PURE__ */ new Set());
   }, [isExpanded]);
@@ -4000,13 +4683,13 @@ var DataGrid = ({
       startWidth
     });
   };
-  const renderEmptyState = () => /* @__PURE__ */ jsx46(View, { display: "flex", justify: emptyJustify, children: /* @__PURE__ */ jsx46(Text, { preset: textPreset, color: emptyColor, children: emptyMessage }) });
-  return !data.length ? renderEmptyState() : /* @__PURE__ */ jsxs25(View, { column: true, spacing, width: "100%", children: [
-    !hasSearch ? null : /* @__PURE__ */ jsxs25(View, { row: true, justify: "flex-end", align: "center", spacing: "0.5rem", width: "100%", children: [
-      /* @__PURE__ */ jsx46(Text, { preset: textPreset, whiteSpace: "nowrap", children: "Search all columns:" }),
-      /* @__PURE__ */ jsx46(Input, { dense: true, value: search, setValue: setSearch, height: "1.5rem", width: "16rem" })
+  const renderEmptyState = () => /* @__PURE__ */ jsx54(View, { display: "flex", justify: emptyJustify, children: /* @__PURE__ */ jsx54(Text, { preset: textPreset, color: emptyColor, children: emptyMessage }) });
+  return !data.length ? renderEmptyState() : /* @__PURE__ */ jsxs30(View, { column: true, spacing, width: "100%", children: [
+    !hasSearch ? null : /* @__PURE__ */ jsxs30(View, { row: true, justify: "flex-end", align: "center", spacing: "0.5rem", width: "100%", children: [
+      /* @__PURE__ */ jsx54(Text, { preset: textPreset, whiteSpace: "nowrap", children: "Search all columns:" }),
+      /* @__PURE__ */ jsx54(Input, { dense: true, value: search, setValue: setSearch, height: "1.5rem", width: "16rem" })
     ] }),
-    /* @__PURE__ */ jsx46(
+    /* @__PURE__ */ jsx54(
       DataGridHeader,
       {
         columns: resizedColumns,
@@ -4022,7 +4705,7 @@ var DataGrid = ({
         textPreset
       }
     ),
-    !displayedData.length ? renderEmptyState() : /* @__PURE__ */ jsx46(View, { column: true, width: "100%", children: displayedData.map(({ index, row }, pageIndex) => /* @__PURE__ */ jsx46(
+    !displayedData.length ? renderEmptyState() : /* @__PURE__ */ jsx54(View, { column: true, width: "100%", children: displayedData.map(({ index, row }, pageIndex) => /* @__PURE__ */ jsx54(
       DataGridRow,
       {
         alternatingBgColor,
@@ -4049,7 +4732,7 @@ var DataGrid = ({
       },
       index
     )) }),
-    !hasPagination ? null : /* @__PURE__ */ jsx46(Pagination, { inline: true, count: pageCount, onChange: setPage, page: currentPage })
+    !hasPagination ? null : /* @__PURE__ */ jsx54(Pagination, { inline: true, count: pageCount, onChange: setPage, page: currentPage })
   ] });
 };
 
@@ -4131,10 +4814,10 @@ var getDataGridPixelValue = (value) => {
 
 // trabecula/components/table/data-grid-header.tsx
 import {
-  useRef as useRef6,
-  useState as useState17
+  useRef as useRef7,
+  useState as useState21
 } from "react";
-import { jsx as jsx47, jsxs as jsxs26 } from "react/jsx-runtime";
+import { jsx as jsx55, jsxs as jsxs31 } from "react/jsx-runtime";
 var DataGridHeader = ({
   columns,
   expandableContent,
@@ -4148,10 +4831,10 @@ var DataGridHeader = ({
   sort,
   textPreset
 }) => {
-  const { css, cx } = useClasses29(null);
-  const [hoveredColumnKey, setHoveredColumnKey] = useState17(null);
-  const suppressSortClickRef = useRef6(false);
-  return /* @__PURE__ */ jsxs26(
+  const { css, cx } = useClasses32(null);
+  const [hoveredColumnKey, setHoveredColumnKey] = useState21(null);
+  const suppressSortClickRef = useRef7(false);
+  return /* @__PURE__ */ jsxs31(
     View,
     {
       row: true,
@@ -4194,7 +4877,7 @@ var DataGridHeader = ({
               event.clientX
             );
           };
-          return /* @__PURE__ */ jsxs26(
+          return /* @__PURE__ */ jsxs31(
             View,
             __spreadProps(__spreadValues({
               row: true,
@@ -4211,7 +4894,7 @@ var DataGridHeader = ({
               onMouseLeave: handleHeaderMouseLeave
             }, getDataGridCellLayout(column.width, column.minWidth, column.maxWidth)), {
               children: [
-                /* @__PURE__ */ jsx47(
+                /* @__PURE__ */ jsx55(
                   Text,
                   {
                     preset: (_a = column.textPreset) != null ? _a : textPreset,
@@ -4220,7 +4903,7 @@ var DataGridHeader = ({
                     children: column.header
                   }
                 ),
-                !isSortable ? null : /* @__PURE__ */ jsx47(
+                !isSortable ? null : /* @__PURE__ */ jsx55(
                   Icon,
                   {
                     name: isSorted && (sort == null ? void 0 : sort.direction) === "asc" ? "ArrowDropUp" : "ArrowDropDown",
@@ -4229,7 +4912,7 @@ var DataGridHeader = ({
                     viewProps: { opacity: isSorted ? 1 : isHovered ? 0.35 : 0 }
                   }
                 ),
-                !isResizable ? null : /* @__PURE__ */ jsx47(
+                !isResizable ? null : /* @__PURE__ */ jsx55(
                   View,
                   {
                     className: css.resizeHandle,
@@ -4245,12 +4928,12 @@ var DataGridHeader = ({
             `${column.key}-${columnIndex}`
           );
         }),
-        expandableContent ? /* @__PURE__ */ jsx47(View, __spreadProps(__spreadValues({ minWidth: 0, overflow: "hidden" }, getDataGridCellLayout(expandColumnWidth)), { children: /* @__PURE__ */ jsx47(Text, { preset: textPreset }) })) : null
+        expandableContent ? /* @__PURE__ */ jsx55(View, __spreadProps(__spreadValues({ minWidth: 0, overflow: "hidden" }, getDataGridCellLayout(expandColumnWidth)), { children: /* @__PURE__ */ jsx55(Text, { preset: textPreset }) })) : null
       ]
     }
   );
 };
-var useClasses29 = makeClasses({
+var useClasses32 = makeClasses({
   cell: dataGridCellClasses.cell,
   resizeHandle: {
     bottom: 0,
@@ -4267,7 +4950,7 @@ var useClasses29 = makeClasses({
 // trabecula/components/table/data-grid-row.tsx
 import React from "react";
 import { Collapse } from "@mui/material";
-import { jsx as jsx48, jsxs as jsxs27 } from "react/jsx-runtime";
+import { jsx as jsx56, jsxs as jsxs32 } from "react/jsx-runtime";
 var DataGridRow = ({
   alternatingBgColor,
   alternatingColors,
@@ -4292,7 +4975,7 @@ var DataGridRow = ({
   textPreset
 }) => {
   var _a;
-  const { css, cx } = useClasses30(null);
+  const { css, cx } = useClasses33(null);
   const isExpanded = expandedRows.has(index);
   const isSelected = (_a = isRowSelected == null ? void 0 : isRowSelected(row, index)) != null ? _a : false;
   const getBackgroundColor = () => {
@@ -4306,8 +4989,8 @@ var DataGridRow = ({
     else newExpandedRows.add(index);
     setExpandedRows(newExpandedRows);
   };
-  return /* @__PURE__ */ jsxs27(React.Fragment, { children: [
-    /* @__PURE__ */ jsxs27(
+  return /* @__PURE__ */ jsxs32(React.Fragment, { children: [
+    /* @__PURE__ */ jsxs32(
       View,
       {
         row: true,
@@ -4326,7 +5009,7 @@ var DataGridRow = ({
             var _a2;
             const title = column.searchable === false ? void 0 : getDataGridValueText(getDataGridColumnValue(row, column, "search")).trim() || void 0;
             const value = column.render ? column.render({ index, isExpanded, isSelected, row, value: row[column.key] }) : getDataGridValueText(getDataGridColumnValue(row, column, "search")) || "--";
-            return /* @__PURE__ */ jsx48(
+            return /* @__PURE__ */ jsx56(
               View,
               __spreadProps(__spreadValues({
                 className: cx(css.cell, column.wrapText === false && css.noWrapCell),
@@ -4335,7 +5018,7 @@ var DataGridRow = ({
                 overflow: "hidden",
                 title
               }, getDataGridCellLayout(column.width, column.minWidth, column.maxWidth)), {
-                children: typeof value !== "string" ? value : /* @__PURE__ */ jsx48(
+                children: typeof value !== "string" ? value : /* @__PURE__ */ jsx56(
                   Text,
                   {
                     preset: (_a2 = column.textPreset) != null ? _a2 : defaultTextPreset,
@@ -4353,7 +5036,7 @@ var DataGridRow = ({
               `${column.key}-${columnIndex}`
             );
           }),
-          expandableContent ? /* @__PURE__ */ jsx48(
+          expandableContent ? /* @__PURE__ */ jsx56(
             View,
             __spreadProps(__spreadValues({
               display: "flex",
@@ -4361,11 +5044,11 @@ var DataGridRow = ({
               align: "flex-start",
               height: "100%"
             }, getDataGridCellLayout(expandColumnWidth)), {
-              children: /* @__PURE__ */ jsx48(
+              children: /* @__PURE__ */ jsx56(
                 Button,
                 {
                   type: "link",
-                  text: /* @__PURE__ */ jsx48(Text, { preset: textPreset, color: isSelected ? selectedTextColor : void 0, children: isExpanded ? "Close" : "Open" }),
+                  text: /* @__PURE__ */ jsx56(Text, { preset: textPreset, color: isSelected ? selectedTextColor : void 0, children: isExpanded ? "Close" : "Open" }),
                   iconRight: isExpanded ? "ArrowDropUp" : "ArrowDropDown",
                   onClick: handleRowExpand,
                   textColor: colors.custom.lightBlue,
@@ -4377,7 +5060,7 @@ var DataGridRow = ({
         ]
       }
     ),
-    expandableContent ? /* @__PURE__ */ jsx48(Collapse, { in: isExpanded, className: css.expansion, timeout: 300, children: /* @__PURE__ */ jsx48(
+    expandableContent ? /* @__PURE__ */ jsx56(Collapse, { in: isExpanded, className: css.expansion, timeout: 300, children: /* @__PURE__ */ jsx56(
       View,
       {
         padding: { all: 0 },
@@ -4388,7 +5071,7 @@ var DataGridRow = ({
     ) }) : null
   ] });
 };
-var useClasses30 = makeClasses({
+var useClasses33 = makeClasses({
   cell: dataGridCellClasses.cell,
   expansion: {
     margin: 0,
@@ -4408,12 +5091,12 @@ var useClasses30 = makeClasses({
 });
 
 // trabecula/components/table/pagination.tsx
-import { useState as useState18 } from "react";
+import { useState as useState22 } from "react";
 import {
   Pagination as PaginationBase,
   PaginationItem
 } from "@mui/material";
-import { jsx as jsx49, jsxs as jsxs28 } from "react/jsx-runtime";
+import { jsx as jsx57, jsxs as jsxs33 } from "react/jsx-runtime";
 var Pagination = Comp(
   (_a) => {
     var _b = _a, {
@@ -4433,9 +5116,9 @@ var Pagination = Comp(
       "onFullLoad",
       "viewProps"
     ]);
-    const { css, cx } = useClasses31({ inline });
-    const [isJumpModalOpen, setIsJumpModalOpen] = useState18(false);
-    const [jumpPage, setJumpPage] = useState18(null);
+    const { css, cx } = useClasses34({ inline });
+    const [isJumpModalOpen, setIsJumpModalOpen] = useState22(false);
+    const [jumpPage, setJumpPage] = useState22(null);
     const hasError = !Number.isInteger(jumpPage) || jumpPage < 1 || jumpPage > count;
     const handleChange = (_, page) => onChange(page);
     const handleJump = () => {
@@ -4456,16 +5139,16 @@ var Pagination = Comp(
         onFullLoad();
       } else (_a2 = item.onClick) == null ? void 0 : _a2.call(item, event);
     };
-    return /* @__PURE__ */ jsxs28(
+    return /* @__PURE__ */ jsxs33(
       View,
       __spreadProps(__spreadValues({}, viewProps), {
         className: cx(css.root, viewProps == null ? void 0 : viewProps.className),
         flex: inline ? "0 0 auto" : viewProps.flex,
         position: inline ? "relative" : viewProps.position,
         children: [
-          /* @__PURE__ */ jsxs28(View, { position: "relative", overflow: "hidden", children: [
-            /* @__PURE__ */ jsx49(LoadingOverlay, { isLoading }),
-            /* @__PURE__ */ jsx49(
+          /* @__PURE__ */ jsxs33(View, { position: "relative", overflow: "hidden", children: [
+            /* @__PURE__ */ jsx57(LoadingOverlay, { isLoading }),
+            /* @__PURE__ */ jsx57(
               PaginationBase,
               __spreadValues({
                 onChange: handleChange,
@@ -4477,7 +5160,7 @@ var Pagination = Comp(
                 className: cx(css.pagination, className),
                 renderItem: (item) => {
                   const isEllipsis = ["end-ellipsis", "start-ellipsis"].includes(item.type);
-                  return /* @__PURE__ */ jsx49(
+                  return /* @__PURE__ */ jsx57(
                     PaginationItem,
                     __spreadProps(__spreadValues({}, item), {
                       page: isEllipsis ? "..." : item.page,
@@ -4490,9 +5173,9 @@ var Pagination = Comp(
               }, props)
             )
           ] }),
-          isJumpModalOpen && /* @__PURE__ */ jsxs28(Modal.Container, { onClose: () => setIsJumpModalOpen(false), width: "24rem", children: [
-            /* @__PURE__ */ jsx49(Modal.Header, { children: /* @__PURE__ */ jsx49(Text, { preset: "title", children: "Jump to Page" }) }),
-            /* @__PURE__ */ jsx49(Modal.Content, { row: true, dividers: false, justify: "center", children: /* @__PURE__ */ jsx49(
+          isJumpModalOpen && /* @__PURE__ */ jsxs33(Modal.Container, { onClose: () => setIsJumpModalOpen(false), width: "24rem", children: [
+            /* @__PURE__ */ jsx57(Modal.Header, { children: /* @__PURE__ */ jsx57(Text, { preset: "title", children: "Jump to Page" }) }),
+            /* @__PURE__ */ jsx57(Modal.Content, { row: true, dividers: false, justify: "center", children: /* @__PURE__ */ jsx57(
               NumInput,
               {
                 placeholder: "Page",
@@ -4508,9 +5191,9 @@ var Pagination = Comp(
                 dense: true
               }
             ) }),
-            /* @__PURE__ */ jsxs28(Modal.Footer, { uniformWidth: "7rem", children: [
-              /* @__PURE__ */ jsx49(Button, { text: "Cancel", icon: "Close", onClick: () => setIsJumpModalOpen(false) }),
-              /* @__PURE__ */ jsx49(
+            /* @__PURE__ */ jsxs33(Modal.Footer, { uniformWidth: "7rem", children: [
+              /* @__PURE__ */ jsx57(Button, { text: "Cancel", icon: "Close", onClick: () => setIsJumpModalOpen(false) }),
+              /* @__PURE__ */ jsx57(
                 Button,
                 {
                   text: "Jump",
@@ -4527,7 +5210,7 @@ var Pagination = Comp(
     );
   }
 );
-var useClasses31 = makeClasses((props) => ({
+var useClasses34 = makeClasses((props) => ({
   pagination: {
     borderRadius: 0,
     borderTop: `1px solid ${colors.border}`,
@@ -4551,7 +5234,7 @@ var useClasses31 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/table.tsx
-import { useMemo as useMemo3, useState as useState19 } from "react";
+import { useMemo as useMemo3, useState as useState23 } from "react";
 import {
   Paper as Paper2,
   Table as MuiTable,
@@ -4562,7 +5245,7 @@ import {
   TablePagination,
   TableRow
 } from "@mui/material";
-import { Fragment as Fragment6, jsx as jsx50, jsxs as jsxs29 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx58, jsxs as jsxs34 } from "react/jsx-runtime";
 var MUI_TABLE_ROW_HEIGHT = 33;
 var Table = ({
   className,
@@ -4573,23 +5256,23 @@ var Table = ({
   rowCountOptions = [10, 25, 50],
   rows
 }) => {
-  const [page, setPage] = useState19(0);
-  const [rowsPerPage, setRowsPerPage] = useState19(rowCountOptions[0]);
+  const [page, setPage] = useState23(0);
+  const [rowsPerPage, setRowsPerPage] = useState23(rowCountOptions[0]);
   const displayedRows = useMemo3(
     () => rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
     [page, rowsPerPage, rows]
   );
   const emptyRows = rowsPerPage - displayedRows.length;
-  const { css, cx } = useClasses32({ emptyRows });
+  const { css, cx } = useClasses35({ emptyRows });
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setPage(0);
   };
-  return /* @__PURE__ */ jsxs29(Fragment6, { children: [
-    /* @__PURE__ */ jsx50(TableContainer, { component: Paper2, className, children: /* @__PURE__ */ jsxs29(MuiTable, { size: "small", children: [
-      /* @__PURE__ */ jsx50(TableHead, { children: /* @__PURE__ */ jsx50(TableRow, { className: css.tableHeader, children: columns.map((column, i) => /* @__PURE__ */ jsx50(TableCell, { className: css.tableHeaderCell, children: column.header }, `${i}-${column.header}`)) }) }),
-      /* @__PURE__ */ jsxs29(TableBody, { children: [
-        displayedRows.map((row, rowKey) => /* @__PURE__ */ jsx50(TableRow, { className: css.tableRowAlt, children: columns.map((column, cellKey) => /* @__PURE__ */ jsx50(
+  return /* @__PURE__ */ jsxs34(Fragment6, { children: [
+    /* @__PURE__ */ jsx58(TableContainer, { component: Paper2, className, children: /* @__PURE__ */ jsxs34(MuiTable, { size: "small", children: [
+      /* @__PURE__ */ jsx58(TableHead, { children: /* @__PURE__ */ jsx58(TableRow, { className: css.tableHeader, children: columns.map((column, i) => /* @__PURE__ */ jsx58(TableCell, { className: css.tableHeaderCell, children: column.header }, `${i}-${column.header}`)) }) }),
+      /* @__PURE__ */ jsxs34(TableBody, { children: [
+        displayedRows.map((row, rowKey) => /* @__PURE__ */ jsx58(TableRow, { className: css.tableRowAlt, children: columns.map((column, cellKey) => /* @__PURE__ */ jsx58(
           TableCellTrunc,
           {
             value: column.valueFunc(row),
@@ -4598,10 +5281,10 @@ var Table = ({
           },
           `${rowKey}-${cellKey}`
         )) }, `displayed-${rowKey}`)),
-        hasEmptyRows && emptyRows > 0 && /* @__PURE__ */ jsx50(TableRow, { className: cx(css.emptyRow, css.tableRowAlt), children: /* @__PURE__ */ jsx50(TableCell, { colSpan: columns.length }) })
+        hasEmptyRows && emptyRows > 0 && /* @__PURE__ */ jsx58(TableRow, { className: cx(css.emptyRow, css.tableRowAlt), children: /* @__PURE__ */ jsx58(TableCell, { colSpan: columns.length }) })
       ] })
     ] }) }),
-    hasPagination && /* @__PURE__ */ jsx50(
+    hasPagination && /* @__PURE__ */ jsx58(
       TablePagination,
       {
         count: rows.length,
@@ -4617,8 +5300,8 @@ var Table = ({
   ] });
 };
 var TableCellTrunc = ({ className, value, wrap = false }) => {
-  const { css, cx } = useClasses32(null);
-  return /* @__PURE__ */ jsx50(TableCell, { className: cx(css.tableCell, className), title: String(value), children: wrap ? /* @__PURE__ */ jsx50(
+  const { css, cx } = useClasses35(null);
+  return /* @__PURE__ */ jsx58(TableCell, { className: cx(css.tableCell, className), title: String(value), children: wrap ? /* @__PURE__ */ jsx58(
     Text,
     {
       className: css.wrapped,
@@ -4632,7 +5315,7 @@ var TableCellTrunc = ({ className, value, wrap = false }) => {
     }
   ) : value });
 };
-var useClasses32 = makeClasses((props) => {
+var useClasses35 = makeClasses((props) => {
   var _a;
   return {
     emptyRow: { height: MUI_TABLE_ROW_HEIGHT * ((_a = props == null ? void 0 : props.emptyRows) != null ? _a : 0) },
@@ -4672,7 +5355,7 @@ var useClasses32 = makeClasses((props) => {
 });
 
 // trabecula/components/text/centered-text.tsx
-import { jsx as jsx51 } from "react/jsx-runtime";
+import { jsx as jsx59 } from "react/jsx-runtime";
 var CenteredText = (_a) => {
   var _b = _a, {
     color = colors.custom.lightGrey,
@@ -4683,14 +5366,14 @@ var CenteredText = (_a) => {
     "text",
     "viewProps"
   ]);
-  return /* @__PURE__ */ jsx51(View, __spreadProps(__spreadValues({ row: true, justify: "center", align: "center", flex: 1 }, viewProps), { children: /* @__PURE__ */ jsx51(Text, __spreadProps(__spreadValues({}, props), { color, children: text })) }));
+  return /* @__PURE__ */ jsx59(View, __spreadProps(__spreadValues({ row: true, justify: "center", align: "center", flex: 1 }, viewProps), { children: /* @__PURE__ */ jsx59(Text, __spreadProps(__spreadValues({}, props), { color, children: text })) }));
 };
 
 // trabecula/components/text/date-detail.tsx
-import { jsx as jsx52 } from "react/jsx-runtime";
+import { jsx as jsx60 } from "react/jsx-runtime";
 var DateDetail = (props) => {
   var _a;
-  return /* @__PURE__ */ jsx52(
+  return /* @__PURE__ */ jsx60(
     Detail,
     __spreadProps(__spreadValues({}, props), {
       value: ((_a = props.value) == null ? void 0 : _a.length) ? dayjs(props.value).format("MMM D, YYYY [@] hh:mm:ss A") : null
@@ -4699,7 +5382,7 @@ var DateDetail = (props) => {
 };
 
 // trabecula/components/text/detail.tsx
-import { jsx as jsx53, jsxs as jsxs30 } from "react/jsx-runtime";
+import { jsx as jsx61, jsxs as jsxs35 } from "react/jsx-runtime";
 var Detail = (_a) => {
   var _b = _a, {
     emptyValueText = "--",
@@ -4725,9 +5408,9 @@ var Detail = (_a) => {
     "withTooltip"
   ]);
   const isEmpty = !value && value !== 0;
-  return /* @__PURE__ */ jsxs30(View, __spreadProps(__spreadValues({ column: !row, row, spacing: row ? "0.5rem" : null }, props), { children: [
-    ["number", "string"].includes(typeof label) ? /* @__PURE__ */ jsx53(Text, __spreadProps(__spreadValues({ preset: "detail-label", fontSize: "0.9em", fontWeight: 600 }, labelProps), { children: label })) : label,
-    isEmpty || ["number", "string"].includes(typeof value) ? /* @__PURE__ */ jsx53(
+  return /* @__PURE__ */ jsxs35(View, __spreadProps(__spreadValues({ column: !row, row, spacing: row ? "0.5rem" : null }, props), { children: [
+    ["number", "string"].includes(typeof label) ? /* @__PURE__ */ jsx61(Text, __spreadProps(__spreadValues({ preset: "detail-label", fontSize: "0.9em", fontWeight: 600 }, labelProps), { children: label })) : label,
+    isEmpty || ["number", "string"].includes(typeof value) ? /* @__PURE__ */ jsx61(
       Text,
       __spreadProps(__spreadValues({
         tooltip: tooltip != null ? tooltip : withTooltip ? value : void 0,
@@ -4742,7 +5425,7 @@ var Detail = (_a) => {
 
 // trabecula/components/text/link.tsx
 import { Link as MuiLink } from "@mui/material";
-import { jsx as jsx54 } from "react/jsx-runtime";
+import { jsx as jsx62 } from "react/jsx-runtime";
 var Link = (_a) => {
   var _b = _a, {
     bold = false,
@@ -4761,8 +5444,8 @@ var Link = (_a) => {
     "target",
     "underline"
   ]);
-  const { css, cx } = useClasses33({ bold, color });
-  return /* @__PURE__ */ jsx54(
+  const { css, cx } = useClasses36({ bold, color });
+  return /* @__PURE__ */ jsx62(
     MuiLink,
     __spreadProps(__spreadValues({
       rel,
@@ -4774,7 +5457,7 @@ var Link = (_a) => {
     })
   );
 };
-var useClasses33 = makeClasses((props) => ({
+var useClasses36 = makeClasses((props) => ({
   link: {
     color: props.color,
     fontSize: "1em",
@@ -4784,7 +5467,7 @@ var useClasses33 = makeClasses((props) => ({
 
 // trabecula/components/text/text.tsx
 import { Typography } from "@mui/material";
-import { jsx as jsx55 } from "react/jsx-runtime";
+import { jsx as jsx63 } from "react/jsx-runtime";
 var SUB_TEXT = {
   fontWeight: 400,
   fontSize: "0.7em",
@@ -4894,7 +5577,7 @@ var Text = (_a) => {
     "width",
     "wordBreak"
   ]);
-  const { css, cx } = useClasses34({
+  const { css, cx } = useClasses37({
     alignSelf,
     bold,
     color,
@@ -4921,10 +5604,10 @@ var Text = (_a) => {
     width,
     wordBreak
   });
-  return /* @__PURE__ */ jsx55(TooltipWrapper, { tooltip, tooltipProps, children: /* @__PURE__ */ jsx55(Typography, __spreadProps(__spreadValues({}, props), { component, className: cx(css.root, className), children })) });
+  return /* @__PURE__ */ jsx63(TooltipWrapper, { tooltip, tooltipProps, children: /* @__PURE__ */ jsx63(Typography, __spreadProps(__spreadValues({}, props), { component, className: cx(css.root, className), children })) });
 };
-Text.Inline = (props) => /* @__PURE__ */ jsx55(Text, __spreadValues({ display: "inline" }, props));
-var useClasses34 = makeClasses((props) => {
+Text.Inline = (props) => /* @__PURE__ */ jsx63(Text, __spreadValues({ display: "inline" }, props));
+var useClasses37 = makeClasses((props) => {
   var _a, _b, _c, _d, _e, _f, _g, _h;
   const preset = PRESETS[props.preset];
   return {
@@ -4957,7 +5640,7 @@ var useClasses34 = makeClasses((props) => {
 });
 
 // trabecula/components/text/truncated-text.tsx
-import { jsx as jsx56, jsxs as jsxs31 } from "react/jsx-runtime";
+import { jsx as jsx64, jsxs as jsxs36 } from "react/jsx-runtime";
 var getTextTruncation = (text, maxLength, wordBoundaryRatio = 0.8) => {
   if (text.length <= maxLength) {
     return {
@@ -5008,10 +5691,10 @@ var TruncatedText = (_a) => {
     "wordBoundaryRatio",
     "wordBreak"
   ]);
-  const { css, cx } = useClasses35({ lineClamp });
+  const { css, cx } = useClasses38({ lineClamp });
   const { isTruncated, preview } = getTextTruncation(text, maxLength, wordBoundaryRatio);
   const shouldClamp = lineClamp > 0;
-  return /* @__PURE__ */ jsxs31(
+  return /* @__PURE__ */ jsxs36(
     Text,
     __spreadProps(__spreadValues({
       className: cx(!sx && css.text, className),
@@ -5041,9 +5724,9 @@ TruncatedText.Remainder = (_a) => {
   ]);
   const { isTruncated, remainder } = getTextTruncation(text, maxLength, wordBoundaryRatio);
   if (!isTruncated) return null;
-  else return /* @__PURE__ */ jsx56(Text, __spreadProps(__spreadValues({}, textProps), { children: remainder }));
+  else return /* @__PURE__ */ jsx64(Text, __spreadProps(__spreadValues({}, textProps), { children: remainder }));
 };
-var useClasses35 = makeClasses((props) => ({
+var useClasses38 = makeClasses((props) => ({
   text: {
     WebkitBoxOrient: props.lineClamp > 0 ? "vertical" : void 0,
     WebkitLineClamp: props.lineClamp > 0 ? props.lineClamp : void 0
@@ -5051,11 +5734,11 @@ var useClasses35 = makeClasses((props) => ({
 }));
 
 // trabecula/components/toggles/accordion.tsx
-import { useState as useState20 } from "react";
+import { useState as useState24 } from "react";
 import {
   Accordion as MuiAccordion
 } from "@mui/material";
-import { jsx as jsx57, jsxs as jsxs32 } from "react/jsx-runtime";
+import { jsx as jsx65, jsxs as jsxs37 } from "react/jsx-runtime";
 var Accordion = (rawProps) => {
   var _b, _c;
   const _a = rawProps, {
@@ -5111,11 +5794,11 @@ var Accordion = (rawProps) => {
     "toggleButtonProps",
     "width"
   ]);
-  const [internalExpanded, setInternalExpanded] = useState20(expanded != null ? expanded : false);
+  const [internalExpanded, setInternalExpanded] = useState24(expanded != null ? expanded : false);
   const effectiveExpanded = isExpanded != null ? isExpanded : internalExpanded;
   const contentExpanded = showExpandToggle ? effectiveExpanded : true;
   const hasHeaderWrapper = title !== void 0 || headerBgColor !== void 0 || headerBorderColor !== void 0 || headerPadding !== void 0;
-  const { css, cx } = useClasses36({
+  const { css, cx } = useClasses39({
     borderColor,
     contentExpanded,
     contentPadding,
@@ -5135,11 +5818,11 @@ var Accordion = (rawProps) => {
     setInternalExpanded(!effectiveExpanded);
     setExpanded == null ? void 0 : setExpanded(!effectiveExpanded);
   };
-  const headerContent = title !== void 0 ? /* @__PURE__ */ jsxs32(View, { row: true, align: "center", justify: "space-between", width: "100%", children: [
-    typeof title === "string" ? /* @__PURE__ */ jsx57(Text, __spreadProps(__spreadValues({}, titleProps), { children: title })) : title,
-    /* @__PURE__ */ jsxs32(View, { row: true, align: "center", spacing: "0.6rem", children: [
+  const headerContent = title !== void 0 ? /* @__PURE__ */ jsxs37(View, { row: true, align: "center", justify: "space-between", width: "100%", children: [
+    typeof title === "string" ? /* @__PURE__ */ jsx65(Text, __spreadProps(__spreadValues({}, titleProps), { children: title })) : title,
+    /* @__PURE__ */ jsxs37(View, { row: true, align: "center", spacing: "0.6rem", children: [
       headerButton,
-      showExpandToggle ? /* @__PURE__ */ jsx57(
+      showExpandToggle ? /* @__PURE__ */ jsx65(
         Button,
         __spreadValues({
           type: "link",
@@ -5150,11 +5833,11 @@ var Accordion = (rawProps) => {
         }, toggleButtonProps)
       ) : null
     ] })
-  ] }) : /* @__PURE__ */ jsx57(
+  ] }) : /* @__PURE__ */ jsx65(
     Button,
     __spreadValues({
       text: header,
-      endNode: showExpandToggle ? /* @__PURE__ */ jsx57(
+      endNode: showExpandToggle ? /* @__PURE__ */ jsx65(
         Icon,
         {
           name: "ExpandMore",
@@ -5170,7 +5853,7 @@ var Accordion = (rawProps) => {
       className: css.button
     }, buttonProps)
   );
-  return /* @__PURE__ */ jsxs32(
+  return /* @__PURE__ */ jsxs37(
     MuiAccordion,
     __spreadProps(__spreadValues({}, props), {
       expanded: contentExpanded,
@@ -5178,9 +5861,9 @@ var Accordion = (rawProps) => {
       disableGutters: true,
       className: cx(css.accordion, className),
       children: [
-        hasHeaderWrapper ? /* @__PURE__ */ jsx57(View, { className: css.header, children: headerContent }) : headerContent,
-        /* @__PURE__ */ jsxs32(View, { column: true, className: css.content, children: [
-          /* @__PURE__ */ jsx57(LoadingOverlay, { isLoading }),
+        hasHeaderWrapper ? /* @__PURE__ */ jsx65(View, { className: css.header, children: headerContent }) : headerContent,
+        /* @__PURE__ */ jsxs37(View, { column: true, className: css.content, children: [
+          /* @__PURE__ */ jsx65(LoadingOverlay, { isLoading }),
           children
         ] })
       ]
@@ -5193,7 +5876,7 @@ var shouldShowHeaderBorder = (props) => {
   else if (props.headerBorderMode === "expanded") return props.contentExpanded;
   else return props.showExpandToggle ? props.showBorder : true;
 };
-var useClasses36 = makeClasses((props) => {
+var useClasses39 = makeClasses((props) => {
   var _a;
   return {
     accordion: {
@@ -5233,15 +5916,15 @@ var useClasses36 = makeClasses((props) => {
 });
 
 // trabecula/components/toggles/accordion-group.tsx
-import { createContext as createContext3, useContext as useContext3, useEffect as useEffect10, useMemo as useMemo4, useState as useState21 } from "react";
-import { jsx as jsx58 } from "react/jsx-runtime";
-var AccordionGroupContext = createContext3(null);
+import { createContext as createContext4, useContext as useContext4, useEffect as useEffect10, useMemo as useMemo4, useState as useState25 } from "react";
+import { jsx as jsx66 } from "react/jsx-runtime";
+var AccordionGroupContext = createContext4(null);
 var AccordionGroup = ({
   children,
   defaultExpanded = true,
   sectionIds
 }) => {
-  const [expandedSections, setExpandedSections] = useState21(
+  const [expandedSections, setExpandedSections] = useState25(
     () => getInitialExpandedSections(sectionIds, defaultExpanded)
   );
   useEffect10(() => {
@@ -5278,7 +5961,7 @@ var AccordionGroup = ({
     }),
     [allExpanded, expandedSections, sectionIds]
   );
-  return /* @__PURE__ */ jsx58(AccordionGroupContext.Provider, { value, children });
+  return /* @__PURE__ */ jsx66(AccordionGroupContext.Provider, { value, children });
 };
 var useAccordionGroup = () => {
   const { allExpanded, setAllExpanded } = useAccordionGroupContext();
@@ -5298,7 +5981,7 @@ var useAccordionGroupSection = (sectionId) => {
   };
 };
 var useAccordionGroupContext = () => {
-  const context = useContext3(AccordionGroupContext);
+  const context = useContext4(AccordionGroupContext);
   if (!context) throw new Error("AccordionGroup hooks must be used within an AccordionGroup");
   return context;
 };
@@ -5312,7 +5995,7 @@ var getInitialExpandedSections = (sectionIds, defaultExpanded) => {
 // trabecula/components/toggles/checkbox.tsx
 import { Checkbox as MuiCheckbox, FormControlLabel as FormControlLabel2 } from "@mui/material";
 import Color6 from "color";
-import { jsx as jsx59 } from "react/jsx-runtime";
+import { jsx as jsx67 } from "react/jsx-runtime";
 var UNCHECKED_TOGGLE_COLOR = Color6(colors.custom.lightGrey).fade(0.5).string();
 var Checkbox = ({
   center,
@@ -5339,7 +6022,7 @@ var Checkbox = ({
   width = "100%"
 }) => {
   var _a, _b, _c;
-  const { css, cx } = useClasses37({
+  const { css, cx } = useClasses40({
     center,
     color: (ternary != null ? ternary : indeterminate) ? ternaryColor || indeterminateColor || color : color,
     disabled,
@@ -5357,13 +6040,13 @@ var Checkbox = ({
     else if (checked) setChecked(false, false, event);
     else setChecked(false, true, event);
   };
-  const labelNode = typeof label === "string" && labelProps ? /* @__PURE__ */ jsx59(Text, __spreadProps(__spreadValues({}, labelProps), { children: label })) : label;
-  return /* @__PURE__ */ jsx59(
+  const labelNode = typeof label === "string" && labelProps ? /* @__PURE__ */ jsx67(Text, __spreadProps(__spreadValues({}, labelProps), { children: label })) : label;
+  return /* @__PURE__ */ jsx67(
     FormControlLabel2,
     {
       disabled,
       label: labelNode,
-      control: /* @__PURE__ */ jsx59(
+      control: /* @__PURE__ */ jsx67(
         MuiCheckbox,
         {
           checked,
@@ -5380,7 +6063,7 @@ var Checkbox = ({
     }
   );
 };
-var useClasses37 = makeClasses((props) => ({
+var useClasses40 = makeClasses((props) => ({
   checkbox: __spreadProps(__spreadValues({}, makePadding(props.padding)), {
     color: `${UNCHECKED_TOGGLE_COLOR} !important`,
     opacity: props.disabled ? 0.5 : 1,
@@ -5409,7 +6092,7 @@ var useClasses37 = makeClasses((props) => ({
 // trabecula/components/toggles/radio.tsx
 import { FormControlLabel as FormControlLabel3, Radio as MuiRadio } from "@mui/material";
 import Color7 from "color";
-import { jsx as jsx60 } from "react/jsx-runtime";
+import { jsx as jsx68 } from "react/jsx-runtime";
 var Radio2 = (rawProps) => {
   const {
     boldWhenChecked = false,
@@ -5432,7 +6115,7 @@ var Radio2 = (rawProps) => {
     whiteSpace = "nowrap",
     width = "100%"
   } = rawProps;
-  const { css, cx } = useClasses38({
+  const { css, cx } = useClasses41({
     center,
     color,
     disabled,
@@ -5446,14 +6129,14 @@ var Radio2 = (rawProps) => {
   const selectRadio = () => {
     if (!disabled) setChecked(true);
   };
-  const renderedLabel = typeof label === "string" ? /* @__PURE__ */ jsx60(Text, { bold: boldWhenChecked && checked, fontFamily, children: label }) : label;
-  return /* @__PURE__ */ jsx60(
+  const renderedLabel = typeof label === "string" ? /* @__PURE__ */ jsx68(Text, { bold: boldWhenChecked && checked, fontFamily, children: label }) : label;
+  return /* @__PURE__ */ jsx68(
     FormControlLabel3,
     {
       label: renderedLabel,
       disabled,
       className: cx(css.label, className),
-      control: /* @__PURE__ */ jsx60(
+      control: /* @__PURE__ */ jsx68(
         MuiRadio,
         {
           checked,
@@ -5469,7 +6152,7 @@ var Radio2 = (rawProps) => {
     }
   );
 };
-var useClasses38 = makeClasses((props) => ({
+var useClasses41 = makeClasses((props) => ({
   label: __spreadProps(__spreadValues({
     display: "flex",
     flex: props.flex,
@@ -5497,13 +6180,13 @@ var useClasses38 = makeClasses((props) => ({
 }));
 
 // trabecula/components/tooltip/info-tooltip.tsx
-import { jsx as jsx61 } from "react/jsx-runtime";
-var InfoTooltip = ({ text }) => /* @__PURE__ */ jsx61(TooltipWrapper, { tooltip: text, children: /* @__PURE__ */ jsx61(Icon, { name: "InfoOutline", size: "1em", color: colors.custom.lightGrey }) });
+import { jsx as jsx69 } from "react/jsx-runtime";
+var InfoTooltip = ({ text }) => /* @__PURE__ */ jsx69(TooltipWrapper, { tooltip: text, children: /* @__PURE__ */ jsx69(Icon, { name: "InfoOutline", size: "1em", color: colors.custom.lightGrey }) });
 
 // trabecula/components/tooltip/tooltip.tsx
 import { Tooltip as MuiTooltip } from "@mui/material";
 import Color8 from "color";
-import { jsx as jsx62 } from "react/jsx-runtime";
+import { jsx as jsx70 } from "react/jsx-runtime";
 var Tooltip = (_a) => {
   var _b = _a, {
     arrow = true,
@@ -5534,7 +6217,7 @@ var Tooltip = (_a) => {
     "title",
     "viewProps"
   ]);
-  const { css } = useClasses39({
+  const { css } = useClasses42({
     bgColor,
     borderColor,
     color,
@@ -5544,18 +6227,18 @@ var Tooltip = (_a) => {
     minWidth,
     padding
   });
-  return /* @__PURE__ */ jsx62(
+  return /* @__PURE__ */ jsx70(
     MuiTooltip,
     __spreadProps(__spreadValues({}, props), {
       arrow,
       placement,
       title,
       classes: { arrow: css.arrow, popper: css.popper, tooltip: css.tooltip },
-      children: /* @__PURE__ */ jsx62(View, __spreadProps(__spreadValues({}, viewProps), { className: css.container, children }))
+      children: /* @__PURE__ */ jsx70(View, __spreadProps(__spreadValues({}, viewProps), { className: css.container, children }))
     })
   );
 };
-var useClasses39 = makeClasses((props) => {
+var useClasses42 = makeClasses((props) => {
   const bgColor = Color8(props.bgColor).fade(0.03).string();
   return {
     // The arrow continues the tooltip, outlined in its border.
@@ -5597,10 +6280,10 @@ var useClasses39 = makeClasses((props) => {
 });
 
 // trabecula/components/tooltip/tooltip-wrapper.tsx
-import { jsx as jsx63 } from "react/jsx-runtime";
+import { jsx as jsx71 } from "react/jsx-runtime";
 var TooltipWrapper = ({ children, tooltip, tooltipProps = {} }) => {
-  const wrap = (c) => /* @__PURE__ */ jsx63(Tooltip, __spreadProps(__spreadValues({ title: tooltip }, tooltipProps), { children: c }));
-  return /* @__PURE__ */ jsx63(
+  const wrap = (c) => /* @__PURE__ */ jsx71(Tooltip, __spreadProps(__spreadValues({ title: tooltip }, tooltipProps), { children: c }));
+  return /* @__PURE__ */ jsx71(
     ConditionalWrap,
     {
       wrap,
@@ -5611,7 +6294,7 @@ var TooltipWrapper = ({ children, tooltip, tooltipProps = {} }) => {
 };
 
 // trabecula/components/wrappers/card.tsx
-import { jsx as jsx64 } from "react/jsx-runtime";
+import { jsx as jsx72 } from "react/jsx-runtime";
 var Card = Comp(
   (_a, ref) => {
     var _b = _a, {
@@ -5685,8 +6368,8 @@ var Card = Comp(
       headerProps != null ? headerProps : {}
     );
     padding = deepMerge({ all: "0.5rem" }, padding);
-    const { css } = useClasses40({ boxShadow, elevated, hasHeader });
-    return /* @__PURE__ */ jsx64(
+    const { css } = useClasses43({ boxShadow, elevated, hasHeader });
+    return /* @__PURE__ */ jsx72(
       HeaderWrapper,
       __spreadProps(__spreadValues(__spreadValues({}, sizeProps), viewProps), {
         borderRadiuses,
@@ -5701,7 +6384,7 @@ var Card = Comp(
         opacity,
         overflow,
         width,
-        children: /* @__PURE__ */ jsx64(
+        children: /* @__PURE__ */ jsx72(
           View,
           __spreadProps(__spreadValues({}, sizeProps), {
             borders,
@@ -5730,7 +6413,7 @@ var Card = Comp(
     );
   }
 );
-var useClasses40 = makeClasses((props) => {
+var useClasses43 = makeClasses((props) => {
   var _a;
   return {
     root: {
@@ -5742,7 +6425,7 @@ var useClasses40 = makeClasses((props) => {
 });
 
 // trabecula/components/wrappers/card-base/chip.tsx
-import { jsx as jsx65 } from "react/jsx-runtime";
+import { jsx as jsx73 } from "react/jsx-runtime";
 var Chip3 = (_a) => {
   var _b = _a, {
     className,
@@ -5757,10 +6440,10 @@ var Chip3 = (_a) => {
     "opacity",
     "position"
   ]);
-  const { css, cx } = useClasses41({ flush, hasFooter, opacity, position });
-  return /* @__PURE__ */ jsx65(Chip2, __spreadProps(__spreadValues({ overMedia: true }, props), { className: cx(css.chip, className) }));
+  const { css, cx } = useClasses44({ flush, hasFooter, opacity, position });
+  return /* @__PURE__ */ jsx73(Chip2, __spreadProps(__spreadValues({ overMedia: true }, props), { className: cx(css.chip, className) }));
 };
-var useClasses41 = makeClasses((props) => ({
+var useClasses44 = makeClasses((props) => ({
   chip: {
     position: "absolute",
     top: props.position.includes("top") ? props.flush ? 0 : "0.3rem" : void 0,
@@ -5775,7 +6458,7 @@ var useClasses41 = makeClasses((props) => ({
 
 // trabecula/components/wrappers/card-base/container.tsx
 import { Paper as Paper3 } from "@mui/material";
-import { jsx as jsx66 } from "react/jsx-runtime";
+import { jsx as jsx74 } from "react/jsx-runtime";
 var Container2 = (_a) => {
   var _b = _a, {
     children,
@@ -5800,8 +6483,8 @@ var Container2 = (_a) => {
     "selectedColor",
     "width"
   ]);
-  const { css, cx } = useClasses42({ disabled, display, height, selected, selectedColor, width });
-  return /* @__PURE__ */ jsx66(View, __spreadProps(__spreadValues({}, viewProps), { className: cx(css.container, className), children: /* @__PURE__ */ jsx66(
+  const { css, cx } = useClasses45({ disabled, display, height, selected, selectedColor, width });
+  return /* @__PURE__ */ jsx74(View, __spreadProps(__spreadValues({}, viewProps), { className: cx(css.container, className), children: /* @__PURE__ */ jsx74(
     Paper3,
     {
       onClick: !disabled ? onClick : void 0,
@@ -5812,7 +6495,7 @@ var Container2 = (_a) => {
     }
   ) }));
 };
-var useClasses42 = makeClasses((props, theme) => {
+var useClasses45 = makeClasses((props, theme) => {
   var _a;
   return {
     container: __spreadProps(__spreadValues({
@@ -5850,12 +6533,12 @@ var useClasses42 = makeClasses((props, theme) => {
 });
 
 // trabecula/components/wrappers/card-base/footer.tsx
-import { jsx as jsx67 } from "react/jsx-runtime";
+import { jsx as jsx75 } from "react/jsx-runtime";
 var Footer2 = ({ children }) => {
-  const { css } = useClasses43(null);
-  return /* @__PURE__ */ jsx67(View, { className: css.footer, children });
+  const { css } = useClasses46(null);
+  return /* @__PURE__ */ jsx75(View, { className: css.footer, children });
 };
-var useClasses43 = makeClasses({
+var useClasses46 = makeClasses({
   footer: {
     position: "absolute",
     bottom: 0,
@@ -5874,15 +6557,15 @@ var useClasses43 = makeClasses({
 });
 
 // trabecula/components/wrappers/card-base/footer-text.tsx
-import { jsx as jsx68 } from "react/jsx-runtime";
+import { jsx as jsx76 } from "react/jsx-runtime";
 var FooterText = (props) => {
   var _a;
-  return ((_a = props.text) == null ? void 0 : _a.length) > 0 && /* @__PURE__ */ jsx68(Text, { fontSize: "0.9em", width: "100%", textAlign: "center", padding: { all: "0 0.4rem 0.2rem" }, children: props.text });
+  return ((_a = props.text) == null ? void 0 : _a.length) > 0 && /* @__PURE__ */ jsx76(Text, { fontSize: "0.9em", width: "100%", textAlign: "center", padding: { all: "0 0.4rem 0.2rem" }, children: props.text });
 };
 
 // trabecula/components/wrappers/card-base/image.tsx
-import { useEffect as useEffect11, useState as useState22 } from "react";
-import { jsx as jsx69, jsxs as jsxs33 } from "react/jsx-runtime";
+import { useEffect as useEffect11, useState as useState26 } from "react";
+import { jsx as jsx77, jsxs as jsxs38 } from "react/jsx-runtime";
 var Image = ({
   autoAnimate = false,
   children,
@@ -5899,11 +6582,11 @@ var Image = ({
   title
 }) => {
   var _a;
-  const [hasError, setHasError] = useState22(false);
-  const [imagePos, setImagePos] = useState22(null);
-  const [isHovered, setIsHovered] = useState22(false);
-  const [thumbIndex, setThumbIndex] = useState22(0);
-  const { css, cx } = useClasses44({ fit, height, imagePos, rounded });
+  const [hasError, setHasError] = useState26(false);
+  const [imagePos, setImagePos] = useState26(null);
+  const [isHovered, setIsHovered] = useState26(false);
+  const [thumbIndex, setThumbIndex] = useState26(0);
+  const { css, cx } = useClasses47({ fit, height, imagePos, rounded });
   const thumbPath = (_a = thumbPaths == null ? void 0 : thumbPaths[thumbIndex]) != null ? _a : thumbPaths == null ? void 0 : thumbPaths[0];
   useEffect11(() => {
     const interval = !disabled && (autoAnimate || isHovered) && (thumbPaths == null ? void 0 : thumbPaths.length) > 1 ? setInterval(() => setThumbIndex((index) => (index + 1) % thumbPaths.length), 300) : null;
@@ -5930,14 +6613,14 @@ var Image = ({
     const pos = `${Math.max(0, offsetX) / width * 100}% ${Math.max(0, offsetY) / height2 * 100}%`;
     setImagePos(pos);
   };
-  return /* @__PURE__ */ jsxs33(
+  return /* @__PURE__ */ jsxs38(
     View,
     {
       className: cx(css.imageContainer, className),
       onMouseEnter: !disabled ? handleMouseEnter : void 0,
       onMouseLeave: handleMouseLeave,
       children: [
-        hasError ? /* @__PURE__ */ jsx69(View, { className: css.image, children: /* @__PURE__ */ jsx69(
+        hasError ? /* @__PURE__ */ jsx77(View, { className: css.image, children: /* @__PURE__ */ jsx77(
           Icon,
           {
             color: colors.custom.grey,
@@ -5945,7 +6628,7 @@ var Image = ({
             size: "4rem",
             viewProps: { align: "center", height: "100%" }
           }
-        ) }) : thumbPath ? /* @__PURE__ */ jsx69(
+        ) }) : thumbPath ? /* @__PURE__ */ jsx77(
           View,
           {
             component: "img",
@@ -5959,13 +6642,13 @@ var Image = ({
             onMouseMove: fit === "cover" ? handleMouseMove : void 0,
             src: thumbPath
           }
-        ) : /* @__PURE__ */ jsx69(View, { className: css.image }),
+        ) : /* @__PURE__ */ jsx77(View, { className: css.image }),
         children
       ]
     }
   );
 };
-var useClasses44 = makeClasses((props) => {
+var useClasses47 = makeClasses((props) => {
   var _a;
   const radii = __spreadValues(__spreadValues({}, ["all", "top"].includes(props.rounded) && {
     borderTopLeftRadius: "inherit",
@@ -5997,16 +6680,16 @@ var useClasses44 = makeClasses((props) => {
 });
 
 // trabecula/components/wrappers/card-base/tooltip.tsx
-import { jsx as jsx70 } from "react/jsx-runtime";
+import { jsx as jsx78 } from "react/jsx-runtime";
 var Tooltip2 = ({ children, tooltip }) => {
-  return /* @__PURE__ */ jsx70(
+  return /* @__PURE__ */ jsx78(
     Tooltip,
     {
       enterDelay: 700,
       enterNextDelay: 300,
       minWidth: "15rem",
-      title: /* @__PURE__ */ jsx70(View, { column: true, padding: { all: "0.3rem" }, spacing: "0.5rem", children: tooltip }),
-      children: /* @__PURE__ */ jsx70(View, { column: true, width: "100%", children })
+      title: /* @__PURE__ */ jsx78(View, { column: true, padding: { all: "0.3rem" }, spacing: "0.5rem", children: tooltip }),
+      children: /* @__PURE__ */ jsx78(View, { column: true, width: "100%", children })
     }
   );
 };
@@ -6022,7 +6705,7 @@ var CardBase = {
 };
 
 // trabecula/components/wrappers/card-grid.tsx
-import { jsx as jsx71, jsxs as jsxs34 } from "react/jsx-runtime";
+import { jsx as jsx79, jsxs as jsxs39 } from "react/jsx-runtime";
 var CardGrid = Comp(
   (_a, ref) => {
     var _b = _a, {
@@ -6046,9 +6729,9 @@ var CardGrid = Comp(
       "padding",
       "position"
     ]);
-    const { css, cx } = useClasses45({ flexFlow, hasCards: cards.length > 0, maxCards, position });
-    return /* @__PURE__ */ jsxs34(View, __spreadProps(__spreadValues({}, props), { className: cx(css.root, className), children: [
-      cards.length ? /* @__PURE__ */ jsx71(
+    const { css, cx } = useClasses48({ flexFlow, hasCards: cards.length > 0, maxCards, position });
+    return /* @__PURE__ */ jsxs39(View, __spreadProps(__spreadValues({}, props), { className: cx(css.root, className), children: [
+      cards.length ? /* @__PURE__ */ jsx79(
         View,
         __spreadProps(__spreadValues({}, cardsProps), {
           padding,
@@ -6056,12 +6739,12 @@ var CardGrid = Comp(
           className: cx(css.cards, cardsProps == null ? void 0 : cardsProps.className),
           children: cards
         })
-      ) : /* @__PURE__ */ jsx71(View, { column: true, flex: 1, children: /* @__PURE__ */ jsx71(CenteredText, { text: noResultsText }) }),
+      ) : /* @__PURE__ */ jsx79(View, { column: true, flex: 1, children: /* @__PURE__ */ jsx79(CenteredText, { text: noResultsText }) }),
       children
     ] }));
   }
 );
-var useClasses45 = makeClasses((props, theme) => ({
+var useClasses48 = makeClasses((props, theme) => ({
   cards: __spreadProps(__spreadValues({
     display: "flex",
     flexFlow: props.flexFlow,
@@ -6097,7 +6780,7 @@ var useClasses45 = makeClasses((props, theme) => ({
 // trabecula/components/wrappers/chip.tsx
 import { Chip as MuiChip } from "@mui/material";
 import Color9 from "color";
-import { Fragment as Fragment7, jsx as jsx72, jsxs as jsxs35 } from "react/jsx-runtime";
+import { Fragment as Fragment7, jsx as jsx80, jsxs as jsxs40 } from "react/jsx-runtime";
 var FRACTION_SLANT = "0.4em";
 var MEDIA_FILL = Color9(colors.custom.black).fade(0.25).string();
 var Chip2 = Comp(
@@ -6138,7 +6821,7 @@ var Chip2 = Comp(
       "width"
     ]);
     const isFraction = denominator != null;
-    const { css, cx } = useClasses46({
+    const { css, cx } = useClasses49({
       bgColor,
       color,
       fontSize,
@@ -6149,15 +6832,15 @@ var Chip2 = Comp(
       radiuses,
       width
     });
-    return /* @__PURE__ */ jsx72(
+    return /* @__PURE__ */ jsx80(
       MuiChip,
       __spreadProps(__spreadValues({}, props), {
         size,
-        label: isFraction ? /* @__PURE__ */ jsxs35(Fragment7, { children: [
-          /* @__PURE__ */ jsx72(View, { row: true, align: "center", justify: "center", className: css.numerator, children: label }),
-          /* @__PURE__ */ jsx72(View, { row: true, align: "center", justify: "center", className: css.denominator, children: denominator })
+        label: isFraction ? /* @__PURE__ */ jsxs40(Fragment7, { children: [
+          /* @__PURE__ */ jsx80(View, { row: true, align: "center", justify: "center", className: css.numerator, children: label }),
+          /* @__PURE__ */ jsx80(View, { row: true, align: "center", justify: "center", className: css.denominator, children: denominator })
         ] }) : label,
-        icon: icon ? /* @__PURE__ */ jsx72(
+        icon: icon ? /* @__PURE__ */ jsx80(
           Icon,
           __spreadValues({
             name: icon,
@@ -6171,7 +6854,7 @@ var Chip2 = Comp(
     );
   }
 );
-var useClasses46 = makeClasses((props) => {
+var useClasses49 = makeClasses((props) => {
   var _a;
   const chipColors = getChipColors(props.bgColor);
   const getFill = (tint) => props.overMedia ? `linear-gradient(${tint}, ${tint}), ${MEDIA_FILL}` : tint;
@@ -6222,22 +6905,22 @@ var useClasses46 = makeClasses((props) => {
 });
 
 // trabecula/components/wrappers/conditional.tsx
-import { Fragment as Fragment8, jsx as jsx73 } from "react/jsx-runtime";
+import { Fragment as Fragment8, jsx as jsx81 } from "react/jsx-runtime";
 var ConditionalWrap = ({
   children,
   condition,
   wrap
-}) => condition ? wrap(children) : /* @__PURE__ */ jsx73(Fragment8, { children });
+}) => condition ? wrap(children) : /* @__PURE__ */ jsx81(Fragment8, { children });
 
 // trabecula/components/wrappers/context-menu.tsx
-import { useState as useState23 } from "react";
+import { useState as useState27 } from "react";
 import { Menu as Menu2 } from "@mui/material";
-import { jsx as jsx74, jsxs as jsxs36 } from "react/jsx-runtime";
+import { jsx as jsx82, jsxs as jsxs41 } from "react/jsx-runtime";
 var ContextMenu = (_a) => {
   var _b = _a, { children, disabled, id, menuItems } = _b, props = __objRest(_b, ["children", "disabled", "id", "menuItems"]);
-  const { css } = useClasses47(null);
-  const [mouseX, setMouseX] = useState23(null);
-  const [mouseY, setMouseY] = useState23(null);
+  const { css } = useClasses50(null);
+  const [mouseX, setMouseX] = useState27(null);
+  const [mouseY, setMouseY] = useState27(null);
   const handleContext = (event) => {
     event.preventDefault();
     if (disabled) return;
@@ -6248,9 +6931,9 @@ var ContextMenu = (_a) => {
     setMouseX(null);
     setMouseY(null);
   };
-  return /* @__PURE__ */ jsxs36(View, __spreadProps(__spreadValues({}, props), { id, onContextMenu: handleContext, children: [
+  return /* @__PURE__ */ jsxs41(View, __spreadProps(__spreadValues({}, props), { id, onContextMenu: handleContext, children: [
     children,
-    /* @__PURE__ */ jsx74(
+    /* @__PURE__ */ jsx82(
       Menu2,
       {
         open: mouseY !== null,
@@ -6260,9 +6943,9 @@ var ContextMenu = (_a) => {
         PopoverClasses: { paper: css.contextMenu },
         slotProps: { list: { className: css.contextMenuInner } },
         children: menuItems.filter(Boolean).map((item) => [
-          item.divider === "top" ? /* @__PURE__ */ jsx74(Divider, {}) : null,
-          /* @__PURE__ */ jsx74(Item, { item, onClose: handleClose }),
-          item.divider === "bottom" ? /* @__PURE__ */ jsx74(Divider, {}) : null
+          item.divider === "top" ? /* @__PURE__ */ jsx82(Divider, {}) : null,
+          /* @__PURE__ */ jsx82(Item, { item, onClose: handleClose }),
+          item.divider === "bottom" ? /* @__PURE__ */ jsx82(Divider, {}) : null
         ])
       }
     )
@@ -6273,13 +6956,13 @@ var Item = ({
   onClose
 }) => {
   var _a, _b, _c;
-  const { css } = useClasses47(null);
+  const { css } = useClasses50(null);
   const color = item.color || colors.custom.lightGrey;
   const handleClick = item.onClick ? () => {
     item.onClick();
     onClose();
   } : void 0;
-  return /* @__PURE__ */ jsx74(
+  return /* @__PURE__ */ jsx82(
     ListItem,
     {
       text: item.label,
@@ -6289,7 +6972,7 @@ var Item = ({
       iconEnd: ((_b = item.subItems) == null ? void 0 : _b.length) ? "ChevronRight" : null,
       onClick: handleClick,
       className: css.item,
-      children: ((_c = item.subItems) == null ? void 0 : _c.length) ? /* @__PURE__ */ jsx74(View, { column: true, children: item.subItems.map((subItem) => /* @__PURE__ */ jsx74(SubItem, { subItem, onClose }, subItem.label)) }) : null
+      children: ((_c = item.subItems) == null ? void 0 : _c.length) ? /* @__PURE__ */ jsx82(View, { column: true, children: item.subItems.map((subItem) => /* @__PURE__ */ jsx82(SubItem, { subItem, onClose }, subItem.label)) }) : null
     }
   );
 };
@@ -6303,7 +6986,7 @@ var SubItem = ({
     subItem.onClick();
     onClose();
   };
-  return /* @__PURE__ */ jsx74(
+  return /* @__PURE__ */ jsx82(
     ListItem,
     {
       text: subItem.label,
@@ -6314,7 +6997,7 @@ var SubItem = ({
     }
   );
 };
-var useClasses47 = makeClasses({
+var useClasses50 = makeClasses({
   contextMenu: {
     background: colors.overlay
   },
@@ -6327,19 +7010,19 @@ var useClasses47 = makeClasses({
 });
 
 // trabecula/components/wrappers/disabled-overlay.tsx
-import { Fragment as Fragment9, jsx as jsx75, jsxs as jsxs37 } from "react/jsx-runtime";
+import { Fragment as Fragment9, jsx as jsx83, jsxs as jsxs42 } from "react/jsx-runtime";
 var DisabledOverlay = ({
   children,
   isDisabled = false,
   zIndex = 2
 }) => {
-  const { css } = useClasses48({ isDisabled, zIndex });
-  return /* @__PURE__ */ jsxs37(Fragment9, { children: [
+  const { css } = useClasses51({ isDisabled, zIndex });
+  return /* @__PURE__ */ jsxs42(Fragment9, { children: [
     children,
-    isDisabled && /* @__PURE__ */ jsx75(View, { className: css.disabledOverlay })
+    isDisabled && /* @__PURE__ */ jsx83(View, { className: css.disabledOverlay })
   ] });
 };
-var useClasses48 = makeClasses((props) => ({
+var useClasses51 = makeClasses((props) => ({
   disabledOverlay: {
     position: "absolute",
     top: 0,
@@ -6360,7 +7043,7 @@ var useClasses48 = makeClasses((props) => ({
 
 // trabecula/components/wrappers/divider.tsx
 import { Divider as MuiDivider } from "@mui/material";
-import { jsx as jsx76 } from "react/jsx-runtime";
+import { jsx as jsx84 } from "react/jsx-runtime";
 var Divider = Comp(
   (_a, ref) => {
     var _b = _a, {
@@ -6382,8 +7065,8 @@ var Divider = Comp(
       "margins",
       "orientation"
     ]);
-    const { css, cx } = useClasses49({ alignSelf, borderWidth, color, height, margins, orientation });
-    return /* @__PURE__ */ jsx76(
+    const { css, cx } = useClasses52({ alignSelf, borderWidth, color, height, margins, orientation });
+    return /* @__PURE__ */ jsx84(
       MuiDivider,
       __spreadProps(__spreadValues({}, props), {
         ref,
@@ -6394,7 +7077,7 @@ var Divider = Comp(
     );
   }
 );
-var useClasses49 = makeClasses((props) => ({
+var useClasses52 = makeClasses((props) => ({
   divider: __spreadValues({
     alignSelf: props.alignSelf,
     borderColor: props.color,
@@ -6406,12 +7089,12 @@ var useClasses49 = makeClasses((props) => ({
 
 // trabecula/components/wrappers/drop-overlay.tsx
 import Color10 from "color";
-import { jsx as jsx77 } from "react/jsx-runtime";
+import { jsx as jsx85 } from "react/jsx-runtime";
 var DropOverlay = ({ onDragLeave, onDrop }) => {
-  const { css } = useClasses50(null);
-  return /* @__PURE__ */ jsx77(View, { onDragLeave, onDrop, className: css.overlay });
+  const { css } = useClasses53(null);
+  return /* @__PURE__ */ jsx85(View, { onDragLeave, onDrop, className: css.overlay });
 };
-var useClasses50 = makeClasses({
+var useClasses53 = makeClasses({
   overlay: {
     backgroundColor: Color10(colors.custom.blue).fade(0.5).string(),
     border: `15px dashed ${colors.custom.blue}`,
@@ -6427,7 +7110,7 @@ var useClasses50 = makeClasses({
 });
 
 // trabecula/components/wrappers/header.tsx
-import { jsx as jsx78, jsxs as jsxs38 } from "react/jsx-runtime";
+import { jsx as jsx86, jsxs as jsxs43 } from "react/jsx-runtime";
 var DEFAULT_HEADER_PROPS = {
   bgColor: colors.foregroundCard,
   borderRadiuses: { top: 6 },
@@ -6514,7 +7197,7 @@ var HeaderWrapper = Comp((rawProps, ref) => {
     wrap
   };
   const mergedHeaderProps = deepMerge(DEFAULT_HEADER_PROPS, headerProps);
-  const wrapHeader = (content) => /* @__PURE__ */ jsxs38(
+  const wrapHeader = (content) => /* @__PURE__ */ jsxs43(
     View,
     __spreadProps(__spreadValues(__spreadProps(__spreadValues(__spreadValues({}, boxProps), layoutProps), {
       "aria-label": "header-wrapper"
@@ -6527,12 +7210,12 @@ var HeaderWrapper = Comp((rawProps, ref) => {
       overflow,
       width,
       children: [
-        /* @__PURE__ */ jsx78(View, __spreadProps(__spreadValues({}, mergedHeaderProps), { "aria-label": "header", children: typeof header === "string" ? /* @__PURE__ */ jsx78(Text, __spreadProps(__spreadValues({ flex: 1, fontSize: mergedHeaderProps.fontSize, textAlign: "center" }, textProps), { children: header })) : header })),
+        /* @__PURE__ */ jsx86(View, __spreadProps(__spreadValues({}, mergedHeaderProps), { "aria-label": "header", children: typeof header === "string" ? /* @__PURE__ */ jsx86(Text, __spreadProps(__spreadValues({ flex: 1, fontSize: mergedHeaderProps.fontSize, textAlign: "center" }, textProps), { children: header })) : header })),
         content
       ]
     })
   );
-  return /* @__PURE__ */ jsx78(ConditionalWrap, { condition: !!header, wrap: wrapHeader, children: /* @__PURE__ */ jsx78(
+  return /* @__PURE__ */ jsx86(ConditionalWrap, { condition: !!header, wrap: wrapHeader, children: /* @__PURE__ */ jsx86(
     View,
     __spreadProps(__spreadValues(__spreadProps(__spreadValues(__spreadValues({}, layoutProps), header ? {} : boxProps), {
       "aria-label": "header-wrapper-content"
@@ -6553,15 +7236,15 @@ var HeaderWrapper = Comp((rawProps, ref) => {
 });
 
 // trabecula/components/wrappers/header-content.tsx
-import { jsx as jsx79, jsxs as jsxs39 } from "react/jsx-runtime";
-var HeaderContent = ({ children, leftNode, rightNode }) => /* @__PURE__ */ jsx79(
+import { jsx as jsx87, jsxs as jsxs44 } from "react/jsx-runtime";
+var HeaderContent = ({ children, leftNode, rightNode }) => /* @__PURE__ */ jsx87(
   ConditionalWrap,
   {
     condition: leftNode !== void 0 || rightNode !== void 0,
-    wrap: (wrappedChildren) => /* @__PURE__ */ jsxs39(View, { row: true, flex: 1, minWidth: 0, align: "center", children: [
-      /* @__PURE__ */ jsx79(View, { row: true, flex: "1 1 0", minWidth: 0, align: "center", justify: "flex-start", children: leftNode }),
+    wrap: (wrappedChildren) => /* @__PURE__ */ jsxs44(View, { row: true, flex: 1, minWidth: 0, align: "center", children: [
+      /* @__PURE__ */ jsx87(View, { row: true, flex: "1 1 0", minWidth: 0, align: "center", justify: "flex-start", children: leftNode }),
       wrappedChildren,
-      /* @__PURE__ */ jsx79(View, { row: true, flex: "1 1 0", minWidth: 0, align: "center", justify: "flex-end", children: rightNode })
+      /* @__PURE__ */ jsx87(View, { row: true, flex: "1 1 0", minWidth: 0, align: "center", justify: "flex-end", children: rightNode })
     ] }),
     children
   }
@@ -6569,12 +7252,12 @@ var HeaderContent = ({ children, leftNode, rightNode }) => /* @__PURE__ */ jsx79
 
 // trabecula/components/wrappers/loading-overlay.tsx
 import { CircularProgress as CircularProgress2 } from "@mui/material";
-import { Fragment as Fragment10, jsx as jsx80, jsxs as jsxs40 } from "react/jsx-runtime";
+import { Fragment as Fragment10, jsx as jsx88, jsxs as jsxs45 } from "react/jsx-runtime";
 var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
-  const { css } = useClasses51({ isLoading });
-  return /* @__PURE__ */ jsxs40(Fragment10, { children: [
+  const { css } = useClasses54({ isLoading });
+  return /* @__PURE__ */ jsxs45(Fragment10, { children: [
     children,
-    /* @__PURE__ */ jsxs40(
+    /* @__PURE__ */ jsxs45(
       View,
       {
         column: true,
@@ -6586,14 +7269,14 @@ var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
         opacity: isLoading ? 1 : 0,
         className: css.loadingOverlay,
         children: [
-          /* @__PURE__ */ jsx80(CircularProgress2, { color: "inherit", size: spinnerSize }),
-          typeof sub === "string" ? /* @__PURE__ */ jsx80(Text, { preset: "title", fontSize: "0.9em", children: sub }) : sub
+          /* @__PURE__ */ jsx88(CircularProgress2, { color: "inherit", size: spinnerSize }),
+          typeof sub === "string" ? /* @__PURE__ */ jsx88(Text, { preset: "title", fontSize: "0.9em", children: sub }) : sub
         ]
       }
     )
   ] });
 };
-var useClasses51 = makeClasses((props) => ({
+var useClasses54 = makeClasses((props) => ({
   loadingOverlay: {
     position: "absolute",
     top: 0,
@@ -6606,11 +7289,11 @@ var useClasses51 = makeClasses((props) => ({
 }));
 
 // trabecula/components/wrappers/pill.tsx
-import { jsx as jsx81 } from "react/jsx-runtime";
+import { jsx as jsx89 } from "react/jsx-runtime";
 var Pill = Comp(
   (_a, ref) => {
     var _b = _a, { children, fontFamily, fontSize, fontWeight } = _b, viewProps = __objRest(_b, ["children", "fontFamily", "fontSize", "fontWeight"]);
-    return /* @__PURE__ */ jsx81(
+    return /* @__PURE__ */ jsx89(
       View,
       __spreadProps(__spreadValues({
         row: true,
@@ -6621,15 +7304,15 @@ var Pill = Comp(
         padding: { all: "0 0.4rem" }
       }, viewProps), {
         ref,
-        children: typeof children === "object" ? children : /* @__PURE__ */ jsx81(Text, { fontFamily, fontSize, fontWeight, children })
+        children: typeof children === "object" ? children : /* @__PURE__ */ jsx89(Text, { fontFamily, fontSize, fontWeight, children })
       })
     );
   }
 );
 
 // trabecula/components/wrappers/server-status-sync.tsx
-import { useEffect as useEffect12, useRef as useRef7, useState as useState24 } from "react";
-import { Fragment as Fragment11, jsx as jsx82, jsxs as jsxs41 } from "react/jsx-runtime";
+import { useEffect as useEffect12, useRef as useRef8, useState as useState28 } from "react";
+import { Fragment as Fragment11, jsx as jsx90, jsxs as jsxs46 } from "react/jsx-runtime";
 var joinStatusLabels = (statuses) => statuses.map(({ label }) => label).join(" / ");
 var ServerStatusSync = ({
   appName,
@@ -6639,13 +7322,13 @@ var ServerStatusSync = ({
   onStatusMessage,
   restartInstruction
 }) => {
-  const [hasStarted, setHasStarted] = useState24(false);
-  const [serverToaster] = useState24(() => new Toaster());
-  const [startupMessage, setStartupMessage] = useState24(`Starting ${appName} services...`);
-  const pollInterval = useRef7(null);
-  const previousStatusMessage = useRef7(null);
-  const wasApplyingConfig = useRef7(false);
-  const wasDisconnected = useRef7(false);
+  const [hasStarted, setHasStarted] = useState28(false);
+  const [serverToaster] = useState28(() => new Toaster());
+  const [startupMessage, setStartupMessage] = useState28(`Starting ${appName} services...`);
+  const pollInterval = useRef8(null);
+  const previousStatusMessage = useRef8(null);
+  const wasApplyingConfig = useRef8(false);
+  const wasDisconnected = useRef8(false);
   useEffect12(() => {
     let disposed = false;
     let ready = false;
@@ -6738,29 +7421,29 @@ var ServerStatusSync = ({
       ipcRenderer.off(SERVER_STATUS_IPC.changed, handleServerStatusChanged);
     };
   }, []);
-  return hasStarted ? /* @__PURE__ */ jsx82(Fragment11, { children }) : /* @__PURE__ */ jsxs41(View, { column: true, height: "100vh", children: [
+  return hasStarted ? /* @__PURE__ */ jsx90(Fragment11, { children }) : /* @__PURE__ */ jsxs46(View, { column: true, height: "100vh", children: [
     header,
-    /* @__PURE__ */ jsx82(View, { flex: 1, position: "relative", children: /* @__PURE__ */ jsx82(
+    /* @__PURE__ */ jsx90(View, { flex: 1, position: "relative", children: /* @__PURE__ */ jsx90(
       LoadingOverlay,
       {
         isLoading: true,
-        sub: /* @__PURE__ */ jsx82(Text, { preset: "title", fontSize: "0.9em", padding: { all: "1rem" }, whiteSpace: "pre-wrap", children: startupMessage })
+        sub: /* @__PURE__ */ jsx90(Text, { preset: "title", fontSize: "0.9em", padding: { all: "1rem" }, whiteSpace: "pre-wrap", children: startupMessage })
       }
     ) })
   ] });
 };
 
 // trabecula/components/wrappers/side-scroller.tsx
-import { useEffect as useEffect13, useRef as useRef8, useState as useState25 } from "react";
-import { jsx as jsx83, jsxs as jsxs42 } from "react/jsx-runtime";
+import { useEffect as useEffect13, useRef as useRef9, useState as useState29 } from "react";
+import { jsx as jsx91, jsxs as jsxs47 } from "react/jsx-runtime";
 var SideScroller = ({ children, className, innerClassName }) => {
-  const ref = useRef8(null);
+  const ref = useRef9(null);
   const { width } = useElementResize(ref);
-  const [buttonVisibility, setButtonVisibility] = useState25({
+  const [buttonVisibility, setButtonVisibility] = useState29({
     isLeftButtonVisible: false,
     isRightButtonVisible: false
   });
-  const { css, cx } = useClasses52(buttonVisibility);
+  const { css, cx } = useClasses55(buttonVisibility);
   const handleScroll = (direction) => {
     if (!ref.current) return;
     const scrollAmount = (direction === "left" ? -1 : 1) * width / 2;
@@ -6787,8 +7470,8 @@ var SideScroller = ({ children, className, innerClassName }) => {
   useEffect13(() => {
     updateButtonVisibility();
   }, [children, width]);
-  return /* @__PURE__ */ jsxs42(View, { className: cx(css.root, className), children: [
-    /* @__PURE__ */ jsx83(
+  return /* @__PURE__ */ jsxs47(View, { className: cx(css.root, className), children: [
+    /* @__PURE__ */ jsx91(
       IconButton,
       {
         name: "ChevronLeft",
@@ -6797,8 +7480,8 @@ var SideScroller = ({ children, className, innerClassName }) => {
         size: "large"
       }
     ),
-    /* @__PURE__ */ jsx83(View, { ref, className: cx(css.items, innerClassName), children }),
-    /* @__PURE__ */ jsx83(
+    /* @__PURE__ */ jsx91(View, { ref, className: cx(css.items, innerClassName), children }),
+    /* @__PURE__ */ jsx91(
       IconButton,
       {
         name: "ChevronRight",
@@ -6809,7 +7492,7 @@ var SideScroller = ({ children, className, innerClassName }) => {
     )
   ] });
 };
-var useClasses52 = makeClasses((props) => ({
+var useClasses55 = makeClasses((props) => ({
   items: {
     display: "flex",
     flexFlow: "row nowrap",
@@ -6856,10 +7539,10 @@ var useClasses52 = makeClasses((props) => ({
 }));
 
 // trabecula/components/wrappers/tab-container.tsx
-import { useState as useState26 } from "react";
+import { useState as useState30 } from "react";
 import { Tab, Tabs } from "@mui/material";
 import Color11 from "color";
-import { jsx as jsx84, jsxs as jsxs43 } from "react/jsx-runtime";
+import { jsx as jsx92, jsxs as jsxs48 } from "react/jsx-runtime";
 var TabContainer = ({
   activeTab,
   borderRadius = "0.5rem",
@@ -6875,7 +7558,7 @@ var TabContainer = ({
   viewProps = {},
   withBorder = false
 }) => {
-  const { css, cx } = useClasses53({
+  const { css, cx } = useClasses56({
     borderRadius,
     color,
     maxWidth,
@@ -6883,16 +7566,16 @@ var TabContainer = ({
     tabHeight,
     withBorder
   });
-  const [selectedTab, setSelectedTab] = useState26("0");
+  const [selectedTab, setSelectedTab] = useState30("0");
   const currentTab = activeTab != null ? activeTab : selectedTab;
   const pillBgColor = Color11(color).isDark() ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.25)";
   const handleChange = (_event, tabIndex) => {
     if (activeTab === void 0) setSelectedTab(tabIndex);
     onTabChange == null ? void 0 : onTabChange(tabIndex);
   };
-  return /* @__PURE__ */ jsxs43(View, __spreadProps(__spreadValues({ column: true, height: "100%", minHeight: 0 }, viewProps), { children: [
-    /* @__PURE__ */ jsxs43(View, { row: true, height: tabHeight, className: css.header, children: [
-      /* @__PURE__ */ jsx84(
+  return /* @__PURE__ */ jsxs48(View, __spreadProps(__spreadValues({ column: true, height: "100%", minHeight: 0 }, viewProps), { children: [
+    /* @__PURE__ */ jsxs48(View, { row: true, height: tabHeight, className: css.header, children: [
+      /* @__PURE__ */ jsx92(
         Tabs,
         {
           "aria-label": "tabs",
@@ -6900,18 +7583,18 @@ var TabContainer = ({
           onChange: handleChange,
           value: currentTab,
           variant: "scrollable",
-          children: tabs.map((tab, index) => /* @__PURE__ */ jsx84(
+          children: tabs.map((tab, index) => /* @__PURE__ */ jsx92(
             Tab,
             {
               className: css.tab,
-              label: tab.pill !== void 0 ? /* @__PURE__ */ jsx84(
+              label: tab.pill !== void 0 ? /* @__PURE__ */ jsx92(
                 PillLabel,
                 {
                   pill: tab.pill,
                   pillPosition,
                   pillProps: { bgColor: pillBgColor },
                   spacing: "0.4rem",
-                  children: /* @__PURE__ */ jsx84(Text, { children: tab.label })
+                  children: /* @__PURE__ */ jsx92(Text, { children: tab.label })
                 }
               ) : tab.label,
               value: index.toString(),
@@ -6921,11 +7604,11 @@ var TabContainer = ({
           ))
         }
       ),
-      headerRightNode && /* @__PURE__ */ jsx84(View, { flex: "none", height: "100%", children: headerRightNode })
+      headerRightNode && /* @__PURE__ */ jsx92(View, { flex: "none", height: "100%", children: headerRightNode })
     ] }),
-    /* @__PURE__ */ jsx84(View, { className: cx(css.content, contentClassName), "aria-label": "tab-content", children: tabs.map((tab, index) => {
+    /* @__PURE__ */ jsx92(View, { className: cx(css.content, contentClassName), "aria-label": "tab-content", children: tabs.map((tab, index) => {
       const isActive = currentTab === index.toString();
-      return tab.keepMounted || isActive ? /* @__PURE__ */ jsx84(
+      return tab.keepMounted || isActive ? /* @__PURE__ */ jsx92(
         View,
         {
           "aria-label": tab.label,
@@ -6938,7 +7621,7 @@ var TabContainer = ({
     }) })
   ] }));
 };
-var useClasses53 = makeClasses((props) => {
+var useClasses56 = makeClasses((props) => {
   var _a;
   return {
     content: {
@@ -7002,13 +7685,13 @@ var useClasses53 = makeClasses((props) => {
 });
 
 // trabecula/components/wrappers/uniform-list.tsx
-import { jsx as jsx85 } from "react/jsx-runtime";
+import { jsx as jsx93 } from "react/jsx-runtime";
 var UniformList = (_a) => {
   var _b = _a, { children, uniformWidth } = _b, props = __objRest(_b, ["children", "uniformWidth"]);
-  const { css, cx } = useClasses54({ uniformWidth });
-  return /* @__PURE__ */ jsx85(View, __spreadProps(__spreadValues({}, props), { className: cx(css.uniform, props == null ? void 0 : props.className), children }));
+  const { css, cx } = useClasses57({ uniformWidth });
+  return /* @__PURE__ */ jsx93(View, __spreadProps(__spreadValues({}, props), { className: cx(css.uniform, props == null ? void 0 : props.className), children }));
 };
-var useClasses54 = makeClasses((props) => ({
+var useClasses57 = makeClasses((props) => ({
   uniform: {
     "& > *": {
       flexBasis: "100%",
@@ -7077,7 +7760,7 @@ var View = Comp(
       "wrap"
     ]);
     if (row) column = false;
-    const { css, cx } = useClasses55({
+    const { css, cx } = useClasses58({
       align,
       bgColor,
       borderRadiuses,
@@ -7109,7 +7792,7 @@ var View = Comp(
     );
   }
 );
-var useClasses55 = makeClasses((props) => {
+var useClasses58 = makeClasses((props) => {
   var _a;
   return {
     view: __spreadValues(__spreadProps(__spreadValues(__spreadValues(__spreadValues(__spreadValues({
@@ -7140,14 +7823,14 @@ var useClasses55 = makeClasses((props) => {
 });
 
 // trabecula/views/mui-provider.tsx
-import { createContext as createContext4, StrictMode, useContext as useContext4, useState as useState27 } from "react";
+import { createContext as createContext5, StrictMode, useContext as useContext5, useState as useState31 } from "react";
 import createCache from "@emotion/cache";
 import { CacheProvider } from "@emotion/react";
 import { createTheme, ThemeProvider } from "@mui/material";
 import { TssCacheProvider } from "tss-react";
-import { jsx as jsx86 } from "react/jsx-runtime";
-var PortalContainerContext = createContext4(void 0);
-var usePortalContainer = () => useContext4(PortalContainerContext);
+import { jsx as jsx94 } from "react/jsx-runtime";
+var PortalContainerContext = createContext5(void 0);
+var usePortalContainer = () => useContext5(PortalContainerContext);
 var makeTheme = ({ portalContainer, titleBarHeight } = {}) => createTheme({
   components: {
     MuiDialog: { styleOverrides: { root: { top: titleBarHeight } } },
@@ -7165,18 +7848,18 @@ var MuiProvider = ({
   styleContainer,
   titleBarHeight
 }) => {
-  const [theme] = useState27(() => makeTheme({ portalContainer, titleBarHeight }));
-  const [muiCache] = useState27(
+  const [theme] = useState31(() => makeTheme({ portalContainer, titleBarHeight }));
+  const [muiCache] = useState31(
     () => createCache({ container: styleContainer, key: "mui", prepend: true, stylisPlugins: [] })
   );
-  const [tssCache] = useState27(
+  const [tssCache] = useState31(
     () => createCache({ container: styleContainer, key: "tss", stylisPlugins: [] })
   );
-  return /* @__PURE__ */ jsx86(StrictMode, { children: /* @__PURE__ */ jsx86(CacheProvider, { value: muiCache, children: /* @__PURE__ */ jsx86(TssCacheProvider, { value: tssCache, children: /* @__PURE__ */ jsx86(ThemeProvider, { theme, children: /* @__PURE__ */ jsx86(PortalContainerContext.Provider, { value: portalContainer, children }) }) }) }) });
+  return /* @__PURE__ */ jsx94(StrictMode, { children: /* @__PURE__ */ jsx94(CacheProvider, { value: muiCache, children: /* @__PURE__ */ jsx94(TssCacheProvider, { value: tssCache, children: /* @__PURE__ */ jsx94(ThemeProvider, { theme, children: /* @__PURE__ */ jsx94(PortalContainerContext.Provider, { value: portalContainer, children }) }) }) }) });
 };
 
 // trabecula/utils/client/toast.tsx
-import { jsx as jsx87 } from "react/jsx-runtime";
+import { jsx as jsx95 } from "react/jsx-runtime";
 var toast = {
   error: _toast.error,
   info: _toast.info,
@@ -7198,8 +7881,8 @@ var Toaster = class {
   }
 };
 var ToastContainer = (props) => {
-  const { css } = useClasses56(null);
-  return /* @__PURE__ */ jsx87(
+  const { css } = useClasses59(null);
+  return /* @__PURE__ */ jsx95(
     ToastContainerBase,
     __spreadValues({
       autoClose: 2e3,
@@ -7209,7 +7892,7 @@ var ToastContainer = (props) => {
       hideProgressBar: true,
       icon: ({ type }) => {
         var _a, _b;
-        return /* @__PURE__ */ jsx87(Icon, { color: colors.custom.white, name: (_b = (_a = STATUSES[type]) == null ? void 0 : _a.icon) != null ? _b : "Error" });
+        return /* @__PURE__ */ jsx95(Icon, { color: colors.custom.white, name: (_b = (_a = STATUSES[type]) == null ? void 0 : _a.icon) != null ? _b : "Error" });
       },
       limit: 3,
       pauseOnFocusLoss: false,
@@ -7240,7 +7923,7 @@ var STATUSES = {
     icon: "NewReleases"
   }
 };
-var useClasses56 = makeClasses({
+var useClasses59 = makeClasses({
   toast: {
     "& .Toastify__toast": {
       border: "none",
@@ -7319,6 +8002,11 @@ export {
   SortMenu,
   SortRow,
   AreaChart,
+  DashboardCard,
+  DASHBOARD_DRAG_HANDLE_CLASS,
+  DashboardEditingContext,
+  DashboardGrid,
+  TaskQueue,
   createAutoCompleteOptions,
   AutoComplete,
   ChipInput,
@@ -7344,9 +8032,15 @@ export {
   RangeWrapper,
   Slider,
   TimeInput,
+  Kanban,
+  KanbanCard,
+  KanbanCardEditor,
+  KanbanColumn,
   DetailRows,
   List2 as List,
   ListItem,
+  SortableList,
+  SortableHandle,
   Icon,
   ConfirmModal,
   ModalGroupContext,
@@ -7404,4 +8098,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-4XSG3NQQ.mjs.map
+//# sourceMappingURL=chunk-ZQY3S2W4.mjs.map
