@@ -7423,12 +7423,15 @@ var DateRange = Comp(
     endDate,
     header,
     headerProps,
+    lastDays,
     setEndDate,
+    setLastDays,
     setStartDate,
     startDate
   }) => {
+    const hasLastDays = !!setLastDays;
     const viewProps = __spreadValues({ flex: 1, minWidth: 0 }, dateInputProps.viewProps);
-    return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+    const range = /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
       RangeWrapper,
       {
         header,
@@ -7438,7 +7441,10 @@ var DateRange = Comp(
           __spreadProps(__spreadValues({}, dateInputProps), {
             value: startDate,
             setValue: setStartDate,
-            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), { borderRadiuses: { top: 0, right: 0 } }),
+            disabled: dateInputProps.disabled || lastDays > 0,
+            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
+              borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, right: 0 }
+            }),
             viewProps
           })
         ),
@@ -7447,12 +7453,30 @@ var DateRange = Comp(
           __spreadProps(__spreadValues({}, dateInputProps), {
             value: endDate,
             setValue: setEndDate,
-            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), { borderRadiuses: { top: 0, left: 0 } }),
+            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
+              borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, left: 0 }
+            }),
             viewProps
           })
         )
       }
     );
+    return !hasLastDays ? range : /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(View, { column: true, children: [
+      range,
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+        NumInput,
+        {
+          value: lastDays,
+          setValue: setLastDays,
+          placeholder: "Last",
+          adornment: "days",
+          minValue: 1,
+          textAlign: "center",
+          borderRadiuses: { top: 0 },
+          borders: { top: 0 }
+        }
+      )
+    ] });
   }
 );
 

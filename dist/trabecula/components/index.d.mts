@@ -338,7 +338,11 @@ interface DateRangeProps {
     endDate: string;
     header?: HeaderWrapperProps["header"];
     headerProps?: HeaderWrapperProps["headerProps"];
+    /** A rolling window of this many days back from now, which replaces the start date while set. */
+    lastDays?: number;
     setEndDate: (val: string) => void;
+    /** Shows the rolling window's field under the dates. */
+    setLastDays?: (val: number) => void;
     setStartDate: (val: string) => void;
     startDate: string;
 }
