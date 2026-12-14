@@ -4,7 +4,6 @@ import { Server } from "http";
 import { ownProcessTree } from "trabecula/utils/process/process-job";
 import { fileLog, getInstanceKey, setLogsPath } from "trabecula/utils/server";
 
-/** Work a server process asks the main process to do, such as anything needing Electron. */
 export interface MainRequest {
   args: unknown;
   result: unknown;
@@ -56,21 +55,18 @@ export const closeHttpServer = async (server?: Server) => {
 
   await new Promise<void>((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
-    // The shutdown signal interrupts active work while HTTP connections close.
     server.closeAllConnections();
   });
 };
 
 export const isServerStopping = () => stopping;
 
-/** Listens on the loopback interface, rejecting if the port cannot be bound. */
 export const listenHttpServer = (server: Server, port: number) =>
   new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(port, "127.0.0.1", resolve);
   });
 
-/** Makes the typed function a server process uses to ask the main process for work. */
 export const makeMainRequester =
   <Requests extends Record<keyof Requests, MainRequest>>() =>
   <Action extends keyof Requests & string>(action: Action, args: Requests[Action]["args"]) =>
@@ -101,7 +97,6 @@ export const reportStartupProgress = (message: string) => {
     });
 };
 
-/** Runs a server process on its manager's messages, interrupting work before closing resources. */
 export const registerProcessLifecycle = ({
   reload,
   start,
@@ -111,7 +106,6 @@ export const registerProcessLifecycle = ({
   start: (message: ServerProcessMessage) => Promise<Pick<ServerProcessMessage, "uri"> | void>;
   stop: () => Promise<void>;
 }) => {
-  // Read before the process starts any program, which then can't inherit the key.
   getInstanceKey();
 
   ownProcessTree();
@@ -203,14 +197,12 @@ export const registerProcessLifecycle = ({
     shutdownProcess().catch(() => {});
   });
 
-  // A stray rejection is logged instead of ending the process along with its active work.
   process.on("unhandledRejection", (error: Error) =>
     fileLog(["Unhandled rejection", error?.stack ?? String(error)], { type: "error" }),
   );
 
   for (const signal of ["SIGINT", "SIGTERM"] as const)
     process.on(signal, () => {
-      // The connected parent coordinates client shutdown before storage shutdown.
       if (!process.connected) shutdownProcess().catch(() => {});
       else fileLog(`Waiting for parent shutdown after ${signal}.`);
     });

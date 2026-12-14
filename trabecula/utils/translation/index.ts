@@ -2,22 +2,18 @@ export type TranslationQuantization = "fp16" | "fp32" | "q4" | "q4f16";
 
 export interface TranslationConfig {
   modelCachePath: string;
-  /** Downloads the model from Hugging Face when it isn't in the model cache. */
   modelDownloads: boolean;
   quantization: TranslationQuantization;
 }
 
 export interface TranslationLanguage {
-  /** The language's name in the model's Chinese prompt. */
   chineseName: string;
   label: string;
   value: string;
 }
 
-/** Tencent's HY-MT1.5-1.8B, exported to ONNX for Transformers.js. */
 export const TRANSLATION_MODEL = "onnx-community/HY-MT1.5-1.8B-ONNX";
 
-/** The languages HY-MT1.5 translates between, as its model card names them. */
 export const TRANSLATION_LANGUAGES: TranslationLanguage[] = [
   { chineseName: "阿拉伯语", label: "Arabic", value: "ar" },
   { chineseName: "孟加拉语", label: "Bengali", value: "bn" },
@@ -59,7 +55,6 @@ export const TRANSLATION_LANGUAGES: TranslationLanguage[] = [
   { chineseName: "越南语", label: "Vietnamese", value: "vi" },
 ];
 
-/** The precisions the ONNX export ships. */
 export const TRANSLATION_QUANTIZATION_OPTIONS: Array<{
   label: string;
   value: TranslationQuantization;
@@ -72,14 +67,12 @@ export const TRANSLATION_QUANTIZATION_OPTIONS: Array<{
 
 const CHINESE_LANGUAGES = new Set(["yue", "zh", "zh-Hant"]);
 
-/** CJK Unified Ideographs, Extension A, and Compatibility Ideographs. */
 const HAN_RANGES = [
   [0x3400, 0x4dbf],
   [0x4e00, 0x9fff],
   [0xf900, 0xfaff],
 ];
 
-/** The Hangul, Hiragana, Katakana, and Halfwidth Katakana blocks. */
 const KANA_AND_HANGUL_RANGES = [
   [0x1100, 0x11ff],
   [0x3040, 0x30ff],
@@ -95,7 +88,6 @@ const hasCharacterIn = (text: string, ranges: number[][]) =>
     return ranges.some(([start, end]) => codePoint >= start && codePoint <= end);
   });
 
-/** Han characters without the kana or hangul that Japanese and Korean text would have. */
 const isChineseText = (text: string) =>
   hasCharacterIn(text, HAN_RANGES) && !hasCharacterIn(text, KANA_AND_HANGUL_RANGES);
 
@@ -105,7 +97,6 @@ export const getTranslationLanguage = (language: string) => {
   return translationLanguage;
 };
 
-/** The model card's prompts: its Chinese one for translations to or from Chinese. */
 export const makeTranslationPrompt = (text: string, language: string) => {
   const { chineseName, label } = getTranslationLanguage(language);
 

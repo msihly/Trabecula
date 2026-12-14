@@ -76,7 +76,6 @@ const useClasses = makeClasses((props: ClassesProps) => {
   const bgColor = Color(props.bgColor).fade(0.03).string();
 
   return {
-    // The arrow continues the tooltip, outlined in its border.
     arrow: {
       color: bgColor,
       "&::before": {
@@ -90,7 +89,6 @@ const useClasses = makeClasses((props: ClassesProps) => {
       overflow: "hidden",
       textOverflow: "ellipsis",
       userSelect: "auto",
-      // The wrapped element fills the space its parent gives the tooltip, as it would unwrapped.
       "& > *": {
         flexGrow: 1,
       },

@@ -107,7 +107,6 @@ export const sortArray = <T>(arr: T[], key: string, isDesc = true, isNumber = fa
   return [...arr].sort(sortFn);
 };
 
-/** @return [truthy values, falsy values] */
 export const splitArray = <T>(arr: T[], filterFn: (element: T) => boolean): T[][] =>
   arr.reduce(
     (acc, cur) => {

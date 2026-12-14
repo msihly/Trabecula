@@ -67,7 +67,6 @@ export const ListItem = ({
       tooltip={children}
       tooltipProps={{
         arrow: false,
-        // Submenus match the menu: its background, without the tooltip's border.
         bgColor: colors.overlay,
         borderColor: colors.overlay,
         padding: 0,

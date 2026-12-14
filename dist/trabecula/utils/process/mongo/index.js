@@ -854,13 +854,11 @@ var registerMongoProcess = (getOptions) => {
         instance: {
           args,
           dbPath,
-          // Recovery must not be killed by the library's short test-server deadline.
           launchTimeout: 2147483647,
           port,
           replSet: replicaSet,
           storageEngine: "wiredTiger"
         },
-        // The worker owns mongod through its Windows job; terminal Ctrl+C must stop clients first.
         spawn: { detached: true, windowsHide: true }
       });
       mongoStart = mongoServer.start(true);

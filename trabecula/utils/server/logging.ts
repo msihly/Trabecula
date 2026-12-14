@@ -39,7 +39,6 @@ export const fileLog = async (
   options?: { type: "debug" | "error" | "warn" },
 ) => {
   try {
-    // fallback to console if logsPath is missing
     if (!logsPath) return console[options?.type ?? "debug"]("[LOG]", args);
 
     const timestamp = dayjs().format("YYYY-MM-DD HH:mm:ss");

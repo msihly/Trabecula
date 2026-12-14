@@ -12,14 +12,12 @@ export interface LabelColumnsContextValue {
   setLabel: (id: string, label: LabelBox) => void;
 }
 
-/** Widens each field label to the widest label in its column, so the controls beside them line up. */
 export const LabelColumnsContext = createContext<LabelColumnsContextValue>(null);
 
 export interface LabelColumnsProps {
   children: ReactNode | ReactNode[];
 }
 
-/** Lines up the labels of the fields inside it, each column of them as wide as its widest label. */
 export const LabelColumns = ({ children }: LabelColumnsProps) => {
   const [labels, setLabels] = useState<Record<string, LabelBox>>({});
 

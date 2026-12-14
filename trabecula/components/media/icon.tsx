@@ -83,9 +83,6 @@ export const Icon = ({
 const getIconClassName = (name: IconName) =>
   name in COUNTRY_FLAG_LIGATURES ? "country-flags" : "material-icons";
 
-/* -------------------------------------------------------------------------- */
-/*                                   CLASSES                                  */
-/* -------------------------------------------------------------------------- */
 const defaultCssValue = (value?: number | string) =>
   value === undefined ? "0" : typeof value === "number" ? `${value}px` : value;
 

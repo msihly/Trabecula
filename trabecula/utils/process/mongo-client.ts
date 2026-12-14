@@ -1,7 +1,6 @@
 import Mongoose from "mongoose";
 import { checkServerShutdown, reportStartupProgress } from "trabecula/utils/process";
 
-/** Connects this process to the replica set, failing unless it is already the writable primary. */
 export const connectMongoPrimary = async (uri: string, replicaSet: string) => {
   Mongoose.set("strictQuery", true);
 

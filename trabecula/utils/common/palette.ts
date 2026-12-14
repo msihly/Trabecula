@@ -1,6 +1,5 @@
 import Color from "color";
 
-/** Tailwind hues from shade 300 to 900, in hue order. */
 export const PALETTE = {
   red: {
     300: "#fca5a5",
@@ -190,7 +189,6 @@ export type PaletteHue = keyof typeof PALETTE;
 
 export type PaletteShade = keyof (typeof PALETTE)[PaletteHue];
 
-/** One row per hue. */
 export const PALETTE_SWATCHES: PaletteColor[][] = Object.values(PALETTE).map((shades) =>
   Object.values(shades),
 );
@@ -210,10 +208,6 @@ const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
 const toDegrees = (radians: number) => ((((radians * 180) / Math.PI) % 360) + 360) % 360;
 
-/**
- * CIEDE2000 color difference.
- * Plain Lab distance bends hues in the blue-violet range, so purples measure closer to indigo and blue than to other purples; this corrects hue, chroma, and lightness so the nearest color is the one that looks most alike.
- */
 const getColorDifference = ([l1, a1, b1]: number[], [l2, a2, b2]: number[]) => {
   const meanChroma = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2;
   const g = 0.5 * (1 - Math.sqrt(meanChroma ** 7 / (meanChroma ** 7 + 25 ** 7)));
@@ -271,7 +265,6 @@ const getColorDifference = ([l1, a1, b1]: number[], [l2, a2, b2]: number[]) => {
   );
 };
 
-/** Finds the palette color that looks most like a color, by CIEDE2000 difference. */
 export const getClosestPaletteColor = (color: string) => {
   const target = Color(color).lab().array();
   let closest: PaletteColor = null;

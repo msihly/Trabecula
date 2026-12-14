@@ -15,19 +15,15 @@ import {
   Padding,
 } from "trabecula/utils/client";
 
-/** How far the diagonal between a fraction's sides leans. */
 const FRACTION_SLANT = "0.4em";
 
-/** The dark fill under chips over images, where the tint alone takes on the image's colors. */
 const MEDIA_FILL = Color(colors.custom.black).fade(0.25).string();
 
 export interface ChipProps extends Omit<MuiChipProps, "color" | "icon"> {
   /** The tag color, which tints the chip's fill and outlines it. */
   bgColor?: CssColor;
   color?: CssColor;
-  /**
-   * Splits the chip into a fraction, with the label as the numerator and this as the denominator, on a darker side past a diagonal.
-   */
+  /** Splits the chip into a fraction, with the label as the numerator and this as the denominator, on a darker side past a diagonal. */
   denominator?: ReactNode;
   fontSize?: CSS["fontSize"];
   fontWeight?: CSS["fontWeight"];
@@ -149,7 +145,6 @@ const useClasses = makeClasses((props: ClassesProps) => {
         fontWeight: props.fontWeight,
       },
     },
-    // The diagonal crosses the columns' boundary at its middle, so both sides look equally wide.
     denominator: {
       height: "100%",
       marginLeft: `calc(${FRACTION_SLANT} / -2)`,
@@ -157,11 +152,6 @@ const useClasses = makeClasses((props: ClassesProps) => {
       backgroundColor: "rgba(0, 0, 0, 0.35)",
       clipPath: `polygon(${FRACTION_SLANT} 0, 100% 0, 100% 100%, 0 100%)`,
     },
-    /**
-     * The sides fill the chip, which clips the denominator's background to its rounded corners.
-     * Equal columns size both sides to the wider one, so a short numerator stays as wide as its denominator.
-     * The label grows to a chip given a fixed width, so the sides split that width instead of centering at their own.
-     */
     fraction: {
       overflow: "hidden",
       "& > .MuiChip-label": {

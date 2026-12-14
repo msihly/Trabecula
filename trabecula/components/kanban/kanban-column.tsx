@@ -31,7 +31,6 @@ export interface KanbanColumnProps {
   onRename: (columnId: string, title: string) => void;
 }
 
-/** A column's cards under its title, which drags the column, with its card count, Add Card, Rename, and Remove. */
 export const KanbanColumn = Comp(
   ({
     column,
@@ -59,7 +58,6 @@ export const KanbanColumn = Comp(
       else onRemove(column.id);
     };
 
-    /** Renaming ends when the title loses focus, which Enter also does, keeping the trimmed title unless it's blank. */
     const handleRenameBlur = (event: FocusEvent<HTMLInputElement>) => {
       const title = event.target.value.trim();
 
@@ -68,7 +66,6 @@ export const KanbanColumn = Comp(
       setDraftTitle(null);
     };
 
-    /** Key presses reach the input's wrapper, so Enter blurs the input itself. */
     const handleRenameKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key === "Enter") (event.target as HTMLInputElement).blur();
     };
@@ -125,7 +122,6 @@ export const KanbanColumn = Comp(
           flex={1}
           minHeight={0}
           overflow="hidden auto"
-          // The list pads itself, so the line marking a drop before its first card isn't clipped by its scrolling.
           padding={{ all: "0.3rem" }}
           spacing="0.3rem"
         />

@@ -106,7 +106,6 @@ export const Radio = (rawProps: RadioProps) => {
   );
 };
 
-/* -------------------------------------------------------------------------- */
 interface ClassesProps extends Pick<
   RadioProps,
   | "center"

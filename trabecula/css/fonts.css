@@ -19,7 +19,6 @@
   src: url("./fonts/avenir-heavy.woff2") format("woff2");
 }
 
-/* A variable font, so one file covers every weight, limited to its own weight axis. */
 @font-face {
   font-family: "Karla";
   font-weight: 100 900;

@@ -6,11 +6,8 @@ import { isServerStopping, registerProcessLifecycle } from "trabecula/utils/proc
 import { fileLog } from "trabecula/utils/server";
 
 export interface MongoProcessOptions {
-  /** Extra mongod arguments, such as a WiredTiger cache limit. */
   args?: string[];
-  /** A specific mongod, such as the version that wrote existing data files. */
   binary?: NonNullable<ConstructorParameters<typeof MongoMemoryServer>[0]>["binary"];
-  /** Database named in the connection string handed to the processes that use it. */
   dbName: string;
   dbPath: string;
   port: number;
@@ -24,7 +21,6 @@ const createAdminClient = (mongoServer: MongoMemoryServer) =>
     serverSelectionTimeoutMS: 30000,
   });
 
-/** Runs a persistent single-member replica set and hands its URI to later stages once writable. */
 export const registerMongoProcess = (getOptions: () => Promise<MongoProcessOptions>) => {
   let mongoServer: MongoMemoryServer;
   let mongoStart: Promise<void>;
@@ -44,13 +40,11 @@ export const registerMongoProcess = (getOptions: () => Promise<MongoProcessOptio
         instance: {
           args,
           dbPath,
-          // Recovery must not be killed by the library's short test-server deadline.
           launchTimeout: 2147483647,
           port,
           replSet: replicaSet,
           storageEngine: "wiredTiger",
         },
-        // The worker owns mongod through its Windows job; terminal Ctrl+C must stop clients first.
         spawn: { detached: true, windowsHide: true },
       });
 
@@ -109,14 +103,12 @@ export const registerMongoProcess = (getOptions: () => Promise<MongoProcessOptio
     },
 
     stop: async () => {
-      // mongod is only known once started; stopping mid-start must still shut it down cleanly.
       await mongoStart?.catch(() => {});
 
       const native = mongoServer?.instanceInfo?.instance.mongodProcess;
 
       if (!native || native.exitCode !== null || native.signalCode !== null) return;
 
-      // Windows kill() is forced termination. A direct connection also works before election.
       const client = createAdminClient(mongoServer);
 
       let resolveExit: () => void;
@@ -132,7 +124,6 @@ export const registerMongoProcess = (getOptions: () => Promise<MongoProcessOptio
         fileLog("[DB] Requesting clean shutdown...");
 
         try {
-          // MongoDB treats the first key as the command name; shutdown must precede its options.
           await client.db("admin").command({ shutdown: 1, force: true, timeoutSecs: 0 });
         } catch (error) {
           if (!["MongoNetworkError", "MongoNetworkTimeoutError"].includes(error?.name)) throw error;
@@ -145,7 +136,6 @@ export const registerMongoProcess = (getOptions: () => Promise<MongoProcessOptio
             `Database shutdown exited with code ${native.exitCode}, signal ${native.signalCode}.`,
           );
 
-        // The native process has exited; library cleanup must not open a second shutdown connection.
         mongoServer.instanceInfo.instance.mongodProcess = undefined;
         await mongoServer.stop({ doCleanup: false });
       } finally {

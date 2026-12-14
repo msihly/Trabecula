@@ -45,7 +45,7 @@ export const IconPicker = Comp(
     value,
     viewProps = {},
     width = "fit-content",
-    withStylePicker = false, // Not used with icon font
+    withStylePicker = false,
     ...buttonProps
   }: IconPickerProps) => {
     const [page, setPage] = useState(1);

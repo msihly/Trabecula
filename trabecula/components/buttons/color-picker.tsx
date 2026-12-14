@@ -105,7 +105,6 @@ export const ColorPicker = Comp(
             </HeaderWrapper>
           )}
 
-          {/* The palette scrolls within the picker's height, keeping the controls above in view. */}
           <HeaderWrapper
             header="Palette"
             column
@@ -135,7 +134,6 @@ export const ColorPicker = Comp(
 );
 
 const useClasses = makeClasses({
-  // The scrollbar's space is kept whether or not it shows, so the picker's width includes it and no column is pushed out.
   palette: {
     scrollbarGutter: "stable",
   },

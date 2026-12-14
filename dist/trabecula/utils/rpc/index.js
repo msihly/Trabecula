@@ -88,7 +88,6 @@ var createRpcClient = (send) => {
   const makeProxy = (path) => new Proxy(() => {
   }, {
     apply: (_target, _thisArg, [input, options]) => send({ input, path: path.join(".") }, options),
-    // Awaiting a client or one of its routers reads `then`, which is never a procedure.
     get: (_target, key) => typeof key === "string" && key !== "then" ? makeProxy([...path, key]) : void 0
   });
   return makeProxy([]);

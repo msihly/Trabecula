@@ -169,9 +169,6 @@ export const Accordion = (rawProps: AccordionProps) => {
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/*                                   CLASSES                                  */
-/* -------------------------------------------------------------------------- */
 interface ClassesProps extends Pick<
   AccordionProps,
   | "borderColor"

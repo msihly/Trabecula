@@ -81,7 +81,6 @@ export const useDragScroll = ({ listRef, momentum = 0.8 }: UseDragScrollProps) =
   const validateScrollLeft = (element: HTMLElement, newScrollLeft: number) =>
     newScrollLeft >= 0 && newScrollLeft <= element.scrollWidth - element.clientWidth * 0.8;
 
-  /* ---------------------------- BEGIN - MOMENTUM ---------------------------- */
   const beginMomentumTracking = () => {
     cancelMomentumTracking();
     momentumId.current = requestAnimationFrame(momentumLoop);
@@ -102,7 +101,6 @@ export const useDragScroll = ({ listRef, momentum = 0.8 }: UseDragScrollProps) =
 
     if (Math.abs(velocity.current) > 0.5) momentumId.current = requestAnimationFrame(momentumLoop);
   };
-  /* ----------------------------- END - MOMENTUM ----------------------------- */
 
   return { handleMouseDown, isDragging };
 };

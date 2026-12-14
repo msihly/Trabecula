@@ -3,14 +3,11 @@ import { io, Socket } from "socket.io-client";
 type SocketListener = (...args: any[]) => void;
 
 export interface SocketClientOptions {
-  /** The instance's key, which the relay requires when connecting. */
   getKey: () => string;
   getPort: () => number;
-  /** Records connection changes and failures, such as in the app's log file or console. */
   log: (message: string, type: "debug" | "error") => void;
 }
 
-/** Talks to a local socket.io relay, connecting on first use and keeping listeners on reconnect. */
 export class SocketClient<
   Events extends { [Event in keyof Events]: SocketListener },
   EmitEvent extends Extract<keyof Events, string> = Extract<keyof Events, string>,
@@ -28,7 +25,6 @@ export class SocketClient<
       this.port = this.options.getPort();
       this.socket = io(`ws://127.0.0.1:${this.port}`, {
         auth: { key: this.options.getKey() },
-        // In Node, polling runs through xmlhttprequest-ssl, which calls the deprecated `url.parse()`.
         transports: ["websocket"],
       });
 
@@ -73,10 +69,6 @@ export class SocketClient<
     }
   }
 
-  /**
-   * Defers sending and drops the event while disconnected, for frequent updates.
-   * Socket.io's volatile flag isn't used, as it also drops events sent while an earlier one is being written.
-   */
   emitVolatile<Event extends EmitEvent>(event: Event, ...args: Parameters<Events[Event]>) {
     if (!this.socket) this.connect();
 
@@ -123,7 +115,6 @@ export class SocketClient<
     }
   }
 
-  /** Reconnects, such as after the port changes, and re-adds every listener. */
   reconnect() {
     const listeners = this.listeners;
 

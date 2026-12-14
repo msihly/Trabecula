@@ -50,7 +50,6 @@ const useClasses = makeClasses((props: ClassesProps, theme) => ({
   container: {
     position: "relative",
     display: props.display,
-    // Spaces cards apart without framing them, keeping the selection ring inside the border.
     border: "2px solid transparent",
     borderRadius: 4,
     padding: "0.25rem",
@@ -73,7 +72,6 @@ const useClasses = makeClasses((props: ClassesProps, theme) => ({
     flex: 1,
     height: "100%",
     backgroundColor: colors.foreground,
-    // Replaces the elevation's lightening overlay, which the panel color already gives.
     backgroundImage: "none",
     border: `1px solid ${colors.border}`,
     userSelect: "none",

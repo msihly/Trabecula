@@ -18,7 +18,6 @@ export type PickerFieldProps = PickersTextFieldProps & {
   width?: CSS["width"];
 };
 
-/** The text field of the date and time pickers, styled like Input. */
 export const PickerField = ({
   borderRadiuses,
   className,
@@ -73,7 +72,6 @@ const useClasses = makeClasses((props: ClassesProps) => ({
           deepMerge(props.hasHeader ? { top: 0 } : {}, props.borderRadiuses ?? {}),
         ),
       },
-      // Picker outlines turn solid on focus, while Input's stay dotted.
       "&.Mui-focused fieldset": {
         borderStyle: "dotted",
       },
@@ -81,7 +79,6 @@ const useClasses = makeClasses((props: ClassesProps) => ({
     "& .MuiIconButton-root": {
       padding: "0.2rem",
     },
-    // The pickers pad their text taller than the field's fixed height, so the field centers it.
     "& .MuiPickersInputBase-sectionsContainer": {
       paddingBottom: 0,
       paddingTop: 0,

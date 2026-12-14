@@ -209,9 +209,7 @@ var makeSocketDefs = ({
 
     export interface SocketEvents extends SocketEmitEvents { connected: () => void; }`;
   const makeSocketEvents = () => `export const socketEvents: SocketEmitEvent[] = ["${socketEvents.join('", "')}"];`;
-  return `${makeSectionComment("Socket Definitions")}
-
-    ${makeSocketEventOptionsType()}
+  return `${makeSocketEventOptionsType()}
 
     ${makeSocketEventTypes()}
 

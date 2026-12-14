@@ -44,13 +44,11 @@ export const Card = Comp(
     }: CardProps,
     ref,
   ) => {
-    // The header wrapper takes the card's size and place, and alone takes its class, cursor, and opacity. Only the card's body lays out its children and draws its border, so alignment never stops the body from filling the wrapper.
     const sizeProps = { flex, maxHeight, maxWidth, minHeight, minWidth, position };
 
     const hasHeader = !!header;
 
     borderRadiuses = deepMerge({ bottom: "0.5rem", top: hasHeader ? 0 : "0.5rem" }, borderRadiuses);
-    // The header shares the card's color, and its own hairline divides it from the body.
     headerProps = deepMerge(
       { bgColor, borders: { all: `1px solid ${colors.border}` }, width: "100%" },
       headerProps ?? {},

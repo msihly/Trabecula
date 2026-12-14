@@ -30,7 +30,6 @@ export type BorderRadiuses = {
   bottomRight?: CSS["borderBottomRightRadius"];
   topLeft?: CSS["borderTopLeftRadius"];
   topRight?: CSS["borderTopRightRadius"];
-  /** Covers two corners */
   bottom?: CSS["borderTopRightRadius"];
   left?: CSS["borderTopRightRadius"];
   right?: CSS["borderTopRightRadius"];
@@ -261,7 +260,6 @@ export type CssNamedColor =
 
 export type CssColor = "inherit" | HexColor | RgbColor | HslColor | CssNamedColor;
 
-/** The primary blue of progress bars, badges, and every other blue accent. */
 const PRIMARY_BLUE = "#578cdd";
 
 const customColors = {
@@ -271,9 +269,7 @@ const customColors = {
   brown: "#6d4c41",
   darkGrey: "#2b2b2b",
   green: "#3d8b45",
-  /** Recedes on the app's dark surfaces, too dark for text meant to be read; use lightGrey. */
   grey: "#4b4b4b",
-  /** The primary blue too, so no paler blue resembling MUI's default ever shows. */
   lightBlue: PRIMARY_BLUE,
   lightGrey: "#bdbdbd",
   orange: "#b9772f",
@@ -285,24 +281,18 @@ const customColors = {
 
 export const colors = {
   background: "#1B1B1E",
-  /** The hairline around panels and controls, and between their parts. */
   border: "rgba(255, 255, 255, 0.07)",
-  /** The fill of neutral buttons, which lightens whatever surface they sit on. */
   control: "rgba(255, 255, 255, 0.07)",
   custom: customColors,
   foreground: "#222225",
-  /** Raised one step above foreground, such as headers nested in a panel. */
   foregroundCard: "#29292D",
-  /** Recessed below the surface around it, so fields read as places to type. */
   input: "#161618",
   mui: muiColors,
-  /** Menus and tooltips, floating above everything else. */
   overlay: "#303035",
   palette: PALETTE,
   swatches: PALETTE_SWATCHES,
 } as const;
 
-/** A translucent tint of the color, outlined in it, with text readable against the tint. */
 export const getChipColors = (color: CssColor, opacity = 0.5) => {
   const tint = Color(color).lighten(0.2);
 
@@ -313,7 +303,6 @@ export const getChipColors = (color: CssColor, opacity = 0.5) => {
   };
 };
 
-/** Picks the light or dark text color with more contrast against an opaque background. */
 export const getContrastText = (background: CssColor) => {
   const color = Color(background);
 

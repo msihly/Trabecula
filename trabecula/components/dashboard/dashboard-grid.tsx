@@ -12,10 +12,8 @@ import {
 import { Comp, View } from "trabecula/components";
 import { colors, makeClasses } from "trabecula/utils/client";
 
-/** The class of a dashboard card's header, which the grid drags the card by while editing. */
 export const DASHBOARD_DRAG_HANDLE_CLASS = "dashboard-drag-handle";
 
-/** Whether the dashboard's cards are being arranged, which shows their drag handles and Remove buttons. */
 export const DashboardEditingContext = createContext(false);
 
 export type DashboardLayouts = ResponsiveLayouts;
@@ -49,10 +47,6 @@ export interface DashboardGridProps {
   rowHeight?: number;
 }
 
-/**
- * Cards in a grid with a saved layout for each width breakpoint, where the cards below a gap move up to fill it.
- * While editing, cards drag by their headers and resize by their corners.
- */
 export const DashboardGrid = Comp(
   ({
     breakpoints = DEFAULT_BREAKPOINTS,
@@ -69,21 +63,18 @@ export const DashboardGrid = Comp(
 
     const [shownWidth, setShownWidth] = useState(0);
 
-    // A hidden dashboard measures 0 wide, which would switch it to the narrowest breakpoint's layout, so the grid keeps the width it was last shown at.
     if (mounted && width > 0 && width !== shownWidth) setShownWidth(width);
 
     const handleLayoutChange = (_: Layout, allLayouts: DashboardLayouts) =>
       onLayoutsChange(allLayouts);
 
     return (
-      // A block rather than a flex column, as the grid's height comes from its style alone, its cards being absolutely placed, which a flex column could shrink.
       <View ref={containerRef} flex={1} minHeight={0} overflow="hidden auto">
         {shownWidth > 0 && (
           <DashboardEditingContext.Provider value={isEditing}>
             <Responsive
               breakpoints={breakpoints}
               cols={cols}
-              // A header's buttons never start a drag, so a click that moves slightly still clicks.
               dragConfig={{
                 cancel: "button",
                 enabled: isEditing,
@@ -110,7 +101,6 @@ export const DashboardGrid = Comp(
   },
 );
 
-/** The saved layout without cards no longer shown, with each missing card below the rest at its default size. */
 const fillLayout = (layout: Layout, items: DashboardGridItem[], colCount: number) => {
   const itemsById = new Map(items.map((item) => [item.id, item]));
   const filled: LayoutItem[] = layout
@@ -128,7 +118,6 @@ const fillLayout = (layout: Layout, items: DashboardGridItem[], colCount: number
   return filled;
 };
 
-/** Cards placed left to right in rows of the columns, each row starting below the tallest card of the row above. */
 const flowLayout = (items: DashboardGridItem[], colCount: number) => {
   const layout: LayoutItem[] = [];
   let rowHeight = 0;
@@ -152,7 +141,6 @@ const flowLayout = (items: DashboardGridItem[], colCount: number) => {
   return layout;
 };
 
-/** A card's minimum size narrowed to the columns, or nothing for a card without one. */
 const getMinSize = (item: DashboardGridItem, colCount: number) =>
   item.minSize ? { minH: item.minSize.h, minW: Math.min(item.minSize.w, colCount) } : {};
 
@@ -170,10 +158,6 @@ const makeLayoutItem = (
   y,
 });
 
-/**
- * Every saved layout with a place for each card, and a layout for the widest breakpoint, flowing the cards in order when it has none saved.
- * The grid generates a missing breakpoint's layout only from that breakpoint or a wider one, so the widest always having one keeps cards at their sizes at any width.
- */
 const placeItems = (
   layouts: DashboardLayouts,
   items: DashboardGridItem[],
@@ -196,7 +180,6 @@ const placeItems = (
 
 interface ClassesProps extends Pick<DashboardGridProps, "isEditing"> {}
 
-// The grid library's item classes, in its stylesheet's order, with its placeholder and resize handle colored for the dark theme.
 const useClasses = makeClasses((props: ClassesProps) => ({
   grid: {
     position: "relative",

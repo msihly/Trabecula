@@ -12,16 +12,11 @@ const readJsonBody = async (req: IncomingMessage) => {
 };
 
 const sendJson = (res: ServerResponse, status: number, body: unknown) => {
-  // Serialized first, so a result JSON can't represent still gets an error response.
   const json = JSON.stringify(body);
 
   res.writeHead(status, { "Content-Type": "application/json" }).end(json);
 };
 
-/**
- * Serves a router's procedures as `POST /<path>`, with the input as the JSON body, only to clients that send the instance's key.
- * `POST /?batch=1` takes an array of requests and answers once all of them settle, in order.
- */
 export const createRpcServer = (router: RpcRouter, key: string) =>
   createServer(async (req, res) => {
     try {
@@ -51,7 +46,6 @@ export const createRpcServer = (router: RpcRouter, key: string) =>
         sendJson(res, "error" in response ? 500 : 200, response);
       }
     } catch (error) {
-      // Unreadable requests and results JSON can't represent, such as circular objects, fail here.
       if (!res.headersSent) sendJson(res, 500, { error: { message: error.message } });
     }
   });

@@ -8,7 +8,6 @@ export interface KanbanCardProps {
   onOpen: (cardId: string) => void;
 }
 
-/** A card's labels, title, and the start of its notes, opening the card when clicked. */
 export const KanbanCard = Comp(({ card, labelsById, onOpen }: KanbanCardProps) => {
   const { css } = useClasses(null);
 
@@ -16,7 +15,6 @@ export const KanbanCard = Comp(({ card, labelsById, onOpen }: KanbanCardProps) =
 
   const handleClick = () => onOpen(card.id);
 
-  /** The extra content's own controls, such as links to items, act without also opening the card. */
   const handleExtraClick = (event: MouseEvent) => event.stopPropagation();
 
   return (
@@ -54,7 +52,6 @@ const useClasses = makeClasses({
   labels: {
     gap: "0.2rem",
   },
-  // Long notes show their first lines, and the card's editor shows the rest.
   notes: {
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",

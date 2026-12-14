@@ -1,13 +1,13 @@
 import {
   isServerStopping,
   registerProcessLifecycle
-} from "../../../chunk-4T4BALTR.mjs";
+} from "../../../chunk-C6QNM6HB.mjs";
 import {
   fileLog
-} from "../../../chunk-7M54NUHV.mjs";
+} from "../../../chunk-JNP2IQXI.mjs";
 import {
   sleep
-} from "../../../chunk-ALF4USIL.mjs";
+} from "../../../chunk-2SH3RRNO.mjs";
 import {
   __async
 } from "../../../chunk-5Q6I7MMU.mjs";
@@ -35,13 +35,11 @@ var registerMongoProcess = (getOptions) => {
         instance: {
           args,
           dbPath,
-          // Recovery must not be killed by the library's short test-server deadline.
           launchTimeout: 2147483647,
           port,
           replSet: replicaSet,
           storageEngine: "wiredTiger"
         },
-        // The worker owns mongod through its Windows job; terminal Ctrl+C must stop clients first.
         spawn: { detached: true, windowsHide: true }
       });
       mongoStart = mongoServer.start(true);

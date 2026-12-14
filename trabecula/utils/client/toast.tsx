@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-// The unstyled entry leaves the stylesheet to each app; the main entry adds it to document.head, which in content scripts is the host page.
 import {
   // eslint-disable-next-line @typescript-eslint/no-restricted-imports
   toast as _toast,

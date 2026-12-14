@@ -1,14 +1,10 @@
-import { createContext, useContext, useRef, useState } from "react";
-import Draggable from "react-draggable";
+import { createContext, useContext, useState } from "react";
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
-import { Dialog, DialogProps, Paper, PaperProps } from "@mui/material";
+import { Dialog, DialogProps } from "@mui/material";
 import { LoadingOverlay } from "trabecula/components";
 import { colors, CSS, makeClasses } from "trabecula/utils/client";
+import { DraggablePaper } from "./container/draggable-paper";
 
-/**
- * The group modals open in, such as an app's active tab.
- * A modal joins the group active when it shows and is hidden, with its contents kept, while another group is active.
- */
 export const ModalGroupContext = createContext<string | undefined>(undefined);
 
 export interface ContainerProps extends Omit<
@@ -50,7 +46,6 @@ export const Container = ({
 
   const [ownerGroup, setOwnerGroup] = useState(group);
 
-  // A hidden modal shows again in whichever group is active then.
   if (!visible && ownerGroup !== group) setOwnerGroup(group);
 
   const isGroupActive = ownerGroup === group;
@@ -76,18 +71,6 @@ export const Container = ({
   );
 };
 
-const DraggablePaper = (props: PaperProps) => {
-  const { css, cx } = useDraggableClasses(null);
-
-  const ref = useRef(null);
-
-  return (
-    <Draggable nodeRef={ref} cancel={'[class*="MuiDialogContent-root"]'}>
-      <Paper {...props} ref={ref} className={cx(props.className, css.draggable)} />
-    </Draggable>
-  );
-};
-
 interface ClassesProps extends Pick<
   ContainerProps,
   "height" | "margin" | "maxHeight" | "maxWidth" | "width"
@@ -108,12 +91,3 @@ const useClasses = makeClasses((props: ClassesProps) => ({
     },
   },
 }));
-
-const useDraggableClasses = makeClasses({
-  draggable: {
-    cursor: "grab",
-    "& .MuiDialogContent-root": {
-      cursor: "initial",
-    },
-  },
-});

@@ -10,20 +10,11 @@ import {
   readInstances,
 } from "trabecula/utils/server";
 
-/** Names the instance a development run uses, as `--instance=<name>`. */
 const INSTANCE_ARG = "--instance=";
 
-/** An instance's Windows app ID, from its folder, so its windows group on the taskbar apart from other instances'. */
 export const getInstanceAppId = (appName: string, folder: string) =>
   `${appName}.${getInstanceId(folder)}`;
 
-/**
- * The instance this launch runs as, with every instance's folder and its user data folder in the instance's folder:
- * - A build runs in its own folder as the instance in the instance file beside its executable.
- * - A development run runs as the instance `--instance=<name>` names in the repository's instances file.
- *
- * A launch that can't run, such as a build without an instance file or a development run without a name, comes back with why. The user data folder is created if it's missing, as Electron only takes one that exists.
- */
 export const resolveInstance = ({
   appDir,
   isPackaged,
@@ -76,7 +67,6 @@ export const resolveInstance = ({
   }
 };
 
-/** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
 export const listOtherInstanceConfigs = async (instances: InstanceMap, ownName: string) => {
   const configs: { configPath: string; name: string }[] = [];
 

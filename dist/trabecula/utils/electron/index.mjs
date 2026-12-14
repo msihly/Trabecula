@@ -3,7 +3,7 @@ import {
   ServerManager,
   ownProcessTree,
   releaseProcessTreeForRelaunch
-} from "../../chunk-4T4BALTR.mjs";
+} from "../../chunk-C6QNM6HB.mjs";
 import {
   INSTANCE_BUILD_FILE,
   INSTANCE_TEMP_FOLDER,
@@ -15,11 +15,11 @@ import {
   readInstances,
   readOrCreateInstanceKey,
   setLogsPath
-} from "../../chunk-7M54NUHV.mjs";
+} from "../../chunk-JNP2IQXI.mjs";
 import {
   SERVER_STATUS_IPC,
   dayjs
-} from "../../chunk-ALF4USIL.mjs";
+} from "../../chunk-2SH3RRNO.mjs";
 import {
   __async
 } from "../../chunk-5Q6I7MMU.mjs";
@@ -370,27 +370,20 @@ var registerMainProcess = ({
   };
   return {
     addInstanceBadge,
-    /** The app's folder, the repository for a run from source or the executable's folder for a build, which every instance run from it shares. */
     appDir,
     baseUrl,
     configPath,
     folderPath,
     getServers: () => servers,
-    /** The instance's folder, holding its config, logs, temp files, user data, and key, and for a build, the app. */
     instanceDir,
-    /** The key the instance's servers require of their clients. */
     instanceKey,
-    /** The instance's name, or null for a launch refused before it has one. */
     instanceName,
-    /** The app's name followed by the instance's name, or the app's name alone for a launch refused before it has one. */
     instanceTitle,
     isBundled,
     isPackaged,
     isShuttingDown: () => !!shutdown,
-    /** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
     listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instance.name),
     logsPath,
-    /** Settles once file logging is set up, or has failed and falls back to the console. */
     logsReady,
     relaunch,
     setInstanceBadge,

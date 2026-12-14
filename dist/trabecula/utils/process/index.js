@@ -1050,7 +1050,6 @@ var ManagedProcess = class {
       this.setState(this.restartCount ? "restarting" : "starting");
       const { appDir, base, configPath, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
       const options = {
-        // Isolate terminal signals while keeping descendants inside the owner's Windows job.
         detached: true,
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
           APP_DIR: appDir,

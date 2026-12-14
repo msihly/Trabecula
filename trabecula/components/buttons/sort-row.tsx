@@ -1,13 +1,6 @@
-import {
-  Icon,
-  IconButton,
-  IconName,
-  IconProps,
-  SortMenuProps,
-  Text,
-  View,
-} from "trabecula/components";
-import { colors, makeClasses } from "trabecula/utils/client";
+import { Icon, IconName, IconProps, SortMenuProps, Text, View } from "trabecula/components";
+import { makeClasses } from "trabecula/utils/client";
+import { SortButton } from "./sort-row/sort-button";
 
 export interface SortRowProps {
   attribute: string;
@@ -38,30 +31,6 @@ export const SortRow = ({
 
       <SortButton attribute={attribute} setValue={setValue} value={value} />
     </View>
-  );
-};
-
-interface SortButtonProps {
-  attribute: string;
-  isDesc?: boolean;
-  setValue: SortMenuProps["setValue"];
-  value: SortMenuProps["value"];
-}
-
-const SortButton = ({ attribute, isDesc = false, setValue, value }: SortButtonProps) => {
-  const isActive = attribute === value?.key && isDesc === value?.isDesc;
-  const color = isActive ? colors.custom.blue : colors.custom.lightGrey;
-
-  const updateSort = () => setValue({ isDesc, key: attribute });
-
-  return (
-    <IconButton
-      name={isDesc ? "ArrowDownward" : "ArrowUpward"}
-      onClick={updateSort}
-      iconProps={{ color }}
-      margins={{ left: "0.5rem" }}
-      size="small"
-    />
   );
 };
 

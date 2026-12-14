@@ -1,7 +1,5 @@
-/** The header carrying the instance's key, which an instance's HTTP RPC server requires on every request. */
 export const INSTANCE_KEY_HEADER = "x-instance-key";
 
-/** Called with its input, plus the transport's context when it has one, such as the calling tab. */
 export type RpcProcedure = (input?: any, context?: any) => unknown;
 
 export interface RpcRouter {
@@ -15,7 +13,6 @@ export interface RpcRequest {
 
 export type RpcResponse = { data: unknown } | { error: { message: string } };
 
-/** Finds the procedure at a dotted path, never resolving inherited properties such as `constructor`. */
 const getRpcProcedure = (router: RpcRouter, path: string) => {
   let node: RpcProcedure | RpcRouter = router;
 
@@ -27,7 +24,6 @@ const getRpcProcedure = (router: RpcRouter, path: string) => {
   return typeof node === "function" ? node : undefined;
 };
 
-/** Runs the procedure at the request's path, answering with its result or its error's message. */
 export const callRpc = async (
   router: RpcRouter,
   { input, path }: RpcRequest,

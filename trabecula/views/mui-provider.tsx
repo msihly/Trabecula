@@ -16,7 +16,6 @@ export interface MakeThemeOptions {
   titleBarHeight?: number;
 }
 
-/** The theme every app shares, so an app with its own provider still looks the same. */
 export const makeTheme = ({ portalContainer, titleBarHeight }: MakeThemeOptions = {}) =>
   createTheme({
     components: {
@@ -25,7 +24,6 @@ export const makeTheme = ({ portalContainer, titleBarHeight }: MakeThemeOptions 
       MuiPopover: { defaultProps: { container: portalContainer } },
       MuiPopper: { defaultProps: { container: portalContainer } },
     },
-    // MUI parts that default to its primary color, such as focused fields, use the app's blue.
     palette: { divider: colors.border, mode: "dark", primary: { main: colors.custom.blue } },
     typography: { fontFamily: "Karla" },
   });

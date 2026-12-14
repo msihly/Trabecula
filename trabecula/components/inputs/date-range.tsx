@@ -35,10 +35,8 @@ export const DateRange = Comp(
     startDate,
   }: DateRangeProps) => {
     const hasLastDays = !!setLastDays;
-    // The dates split the range evenly, shrinking past the date pickers' fixed 182px field width.
     const viewProps = { flex: 1, minWidth: 0, ...dateInputProps.viewProps };
 
-    // With the days field below them, the dates square their bottom corners to join it.
     const range = (
       <RangeWrapper
         header={header}

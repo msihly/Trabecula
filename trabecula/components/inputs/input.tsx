@@ -273,7 +273,6 @@ interface ClassesProps extends Pick<
 const useClasses = makeClasses((props: ClassesProps) => ({
   input: {
     flex: props.flex,
-    // Floating helper text keeps the reserved space, since it takes none of its own.
     ...makeMargins({
       ...props.margins,
       bottom:
@@ -344,7 +343,6 @@ const useClasses = makeClasses((props: ClassesProps) => ({
       fontSize: "0.75em",
       lineHeight: 1,
       textAlign: "center",
-      // The field's root is positioned, so floating text sits just below it, over what follows.
       position: props.floatingHelper ? "absolute" : undefined,
       top: props.floatingHelper ? "100%" : undefined,
       left: props.floatingHelper ? 0 : undefined,

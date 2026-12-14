@@ -1,8 +1,6 @@
 declare const ROOT_PATH: string;
 interface CreateFilesOptions {
-    /** Replaces the default prettier pass, such as to apply lint fixes first. */
     format?: (str: string, filePath: string) => Promise<string>;
-    /** Leaves files whose generated content has not changed untouched. */
     skipUnchanged?: boolean;
 }
 declare const createFiles: (folder: string, fileDefs: FileDef[], { format, skipUnchanged }?: CreateFilesOptions) => Promise<void>;
@@ -20,7 +18,6 @@ declare const makeSocketDefs: ({ customEvents, modelNames, }: {
     }>;
     modelNames: string[];
 }) => string;
-/** Makes a store property's default, wrapping object, array, and date defaults in a factory. */
 declare const makeStoreDefaultValue: (prop: {
     defaultValue?: string;
     required?: boolean;

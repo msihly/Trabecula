@@ -9,8 +9,8 @@ import {
   TablePagination,
   TableRow,
 } from "@mui/material";
-import { Text } from "trabecula/components";
 import { colors, makeClasses } from "trabecula/utils/client";
+import { TableCellTrunc } from "./table/table-cell-trunc";
 
 const MUI_TABLE_ROW_HEIGHT = 33;
 
@@ -112,36 +112,6 @@ export const Table = <T extends object>({
   );
 };
 
-interface TableCellTruncProps {
-  className?: string;
-  value: ReactNode;
-  wrap?: boolean;
-}
-
-const TableCellTrunc = ({ className, value, wrap = false }: TableCellTruncProps) => {
-  const { css, cx } = useClasses(null);
-
-  return (
-    <TableCell className={cx(css.tableCell, className)} title={String(value)}>
-      {wrap ? (
-        <Text
-          className={css.wrapped}
-          component="span"
-          fontFamily="inherit"
-          fontSize="inherit"
-          fontWeight="inherit"
-          lineHeight="inherit"
-          whiteSpace="normal"
-        >
-          {value}
-        </Text>
-      ) : (
-        value
-      )}
-    </TableCell>
-  );
-};
-
 interface ClassesProps {
   emptyRows: number;
 }
@@ -163,21 +133,8 @@ const useClasses = makeClasses((props: ClassesProps) => ({
     overflow: "hidden",
     textOverflow: "ellipsis",
   },
-  tableCell: {
-    maxWidth: "10em",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  },
   tableRowAlt: {
     "&:nth-of-type(even) > td": { backgroundColor: colors.custom.grey },
     "&:nth-of-type(odd) > td": { backgroundColor: colors.foreground },
-  },
-  wrapped: {
-    display: "-webkit-inline-box",
-    overflow: "hidden",
-    whiteSpace: "normal",
-    WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 2,
   },
 }));

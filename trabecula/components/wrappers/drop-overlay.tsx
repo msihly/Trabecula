@@ -24,6 +24,6 @@ const useClasses = makeClasses({
     position: "fixed",
     right: 0,
     top: 0,
-    zIndex: 5000, // necessary for MUI z-index values
+    zIndex: 5000,
   },
 });

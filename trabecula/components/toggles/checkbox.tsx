@@ -16,7 +16,6 @@ import {
 
 type CheckboxState = "false" | "null" | "true";
 
-/** Unchecked toggles stay muted; only checked and indeterminate ones take the accent color. */
 export const UNCHECKED_TOGGLE_COLOR = Color(colors.custom.lightGrey).fade(0.5).string();
 
 export interface CheckboxProps {

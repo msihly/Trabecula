@@ -262,7 +262,6 @@ interface ClassesProps extends Pick<
   isLinkDisplay: boolean;
 }
 
-/** Translucent fills brighten by gaining opacity, since lightening leaves white as white. */
 const getHoverColor = (color: CssColor) => {
   const fill = Color(color);
   const alpha = fill.alpha();
@@ -340,7 +339,6 @@ const useClasses = makeClasses((props: ClassesProps) => {
         color: props.textColor,
         textDecoration,
       },
-      // MUI's disabled fill is brighter than the neutral fill, so disabled buttons dim their own.
       "&.Mui-disabled": {
         backgroundColor: bgColor,
         color: props.textColor,

@@ -247,7 +247,6 @@ export function Dropdown<T = string>({
     isChangedRef.current = false;
   };
 
-  // MUI calls onChange before closing on a pick, except when the picked option is the selected one, so a pick without a change is the selected option again.
   const handleClose = (_: unknown, reason: string) => {
     if (reason === "selectOption") {
       if (!isChangedRef.current && valueOption) onReselect?.(valueOption.value);
@@ -284,7 +283,6 @@ export function Dropdown<T = string>({
     />
   );
 
-  // MUI menu items throw outside a menu, so options render as plain list items.
   const renderOption = (itemProps: HTMLAttributes<HTMLLIElement>, option: DropdownOption<T>) => (
     <View
       {...itemProps}
@@ -441,7 +439,6 @@ const useClasses = makeClasses((props: ClassesProps) => {
       borderRadius: props.paperBorderRadius,
       maxWidth: props.paperWidth,
       minWidth: props.paperWidth,
-      // The menu color, in place of the paper's darker default and its elevation overlay.
       backgroundColor: colors.overlay,
       backgroundImage: "none",
     },

@@ -19,7 +19,6 @@ export interface DashboardCardProps extends Omit<CardProps, "header" | "headerPr
   title: string;
 }
 
-/** A dashboard card filling its place in the grid, titled in a header the grid drags it by while editing, when it also shows Remove. */
 export const DashboardCard = Comp(
   ({ children, headerRightNode, onRemove, title, ...props }: DashboardCardProps, ref) => {
     const isEditing = useContext(DashboardEditingContext);
@@ -33,7 +32,6 @@ export const DashboardCard = Comp(
         overflow="hidden"
         {...props}
         ref={ref}
-        // As tall as the 40px icon buttons even without any, so every card's header lines up.
         headerProps={{
           className: DASHBOARD_DRAG_HANDLE_CLASS,
           cursor: isEditing ? "grab" : undefined,
@@ -68,7 +66,6 @@ export const DashboardCard = Comp(
 );
 
 const useClasses = makeClasses({
-  // Equal sides center the title, and once the controls need more room, the sides keep their content's width while the title shrinks and truncates.
   header: {
     display: "grid",
     gridTemplateColumns: "minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr)",

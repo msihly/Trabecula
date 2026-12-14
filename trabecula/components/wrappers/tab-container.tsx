@@ -141,7 +141,6 @@ const useClasses = makeClasses((props: ClassesProps) => ({
   },
   header: {
     backgroundColor: props.color,
-    // Continues the content's hairline around the tabs, with no line between tabs and content.
     border: props.withBorder ? `1px solid ${colors.border}` : undefined,
     borderBottom: "none",
     borderRadius: props.withBorder ? `${props.borderRadius} ${props.borderRadius} 0 0` : undefined,
@@ -174,7 +173,6 @@ const useClasses = makeClasses((props: ClassesProps) => ({
     whiteSpace: "break-spaces",
   },
   tabList: {
-    // Marks the selected tab, whose background matches the others.
     "& .MuiTabs-indicator": { backgroundColor: colors.custom.blue },
     backgroundColor: props.color,
     borderRadius: props.withBorder ? `${props.borderRadius} ${props.borderRadius} 0 0` : undefined,

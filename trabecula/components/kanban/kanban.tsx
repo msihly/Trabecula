@@ -37,7 +37,6 @@ export interface KanbanProps {
   onRenameColumn: (columnId: string, title: string) => void;
 }
 
-/** Columns of cards side by side, scrolling sideways when they don't fit. Cards drag within and between columns, and columns reorder by dragging their titles. */
 export const Kanban = Comp(
   ({
     columns,

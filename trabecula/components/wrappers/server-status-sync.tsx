@@ -5,7 +5,6 @@ import { SERVER_STATUS_IPC, ServerProcessStatus } from "trabecula/utils/common";
 
 export type ServerStatusMessageType = "error" | "info" | "success";
 
-/** Renderer IPC for reading the main process's server statuses, like Electron's `ipcRenderer`. */
 export interface ServerStatusIpc {
   invoke: (channel: string) => Promise<unknown>;
   off: (
@@ -32,7 +31,6 @@ export interface ServerStatusSyncProps {
 const joinStatusLabels = (statuses: ServerProcessStatus[]) =>
   statuses.map(({ label }) => label).join(" / ");
 
-/** Shows startup until every server process is ready, then notifies when they drop or recover. */
 export const ServerStatusSync = ({
   appName,
   children,

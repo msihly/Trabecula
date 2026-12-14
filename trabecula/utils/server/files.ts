@@ -6,7 +6,6 @@ import { handleErrors, sleep } from "trabecula/utils/common";
 
 export { default as md5File } from "md5-file";
 
-/** Bundlers that turn this module into CommonJS, such as esbuild for an app's server, load trash with `require`, which gives its module namespace, holding the function as `default`, in place of the function itself. */
 const trash =
   (trashModule as typeof trashModule & { default?: typeof trashModule }).default ?? trashModule;
 
@@ -74,7 +73,6 @@ export const makeFolder = async (path: string) => await fs.mkdir(path, { recursi
 const PENDING_REMOVAL_DELAY = 100;
 const PENDING_REMOVAL_RETRIES = 20;
 
-/** Retries while the only remaining entries are removed subfolders that Windows still holds as pending deletes. */
 const removeEmptyFolder = async (dir: string, removedFolders: Set<string>) => {
   for (let attempt = 0; ; attempt++) {
     try {

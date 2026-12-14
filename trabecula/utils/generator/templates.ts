@@ -1,5 +1,3 @@
-import { makeSectionComment } from "trabecula/utils/generator/files";
-
 export const makeFilterQueryType = () =>
   `export type _FilterQuery<Schema> = {
     [SchemaKey in keyof Schema]?:
@@ -67,13 +65,11 @@ export const makeSocketDefs = ({
   const makeSocketEvents = () =>
     `export const socketEvents: SocketEmitEvent[] = ["${socketEvents.join('", "')}"];`;
 
-  return `${makeSectionComment("Socket Definitions")}\n
-    ${makeSocketEventOptionsType()}\n
+  return `${makeSocketEventOptionsType()}\n
     ${makeSocketEventTypes()}\n
     ${makeSocketEvents()}`;
 };
 
-/** Makes a store property's default, wrapping object, array, and date defaults in a factory. */
 export const makeStoreDefaultValue = (prop: { defaultValue?: string; required?: boolean }) => {
   if (prop.defaultValue)
     return /^([{\[]|dayjs\(\))/.test(prop.defaultValue)

@@ -1130,7 +1130,6 @@ var ManagedProcess = class {
       this.setState(this.restartCount ? "restarting" : "starting");
       const { appDir, base, configPath, instanceKey, isPackaged, logsPath: logsPath2, resourcesPath } = this.options;
       const options = {
-        // Isolate terminal signals while keeping descendants inside the owner's Windows job.
         detached: true,
         env: __spreadValues(__spreadProps(__spreadValues({}, process.env), {
           APP_DIR: appDir,
@@ -1530,27 +1529,20 @@ var registerMainProcess = ({
   };
   return {
     addInstanceBadge,
-    /** The app's folder, the repository for a run from source or the executable's folder for a build, which every instance run from it shares. */
     appDir,
     baseUrl,
     configPath,
     folderPath,
     getServers: () => servers,
-    /** The instance's folder, holding its config, logs, temp files, user data, and key, and for a build, the app. */
     instanceDir,
-    /** The key the instance's servers require of their clients. */
     instanceKey,
-    /** The instance's name, or null for a launch refused before it has one. */
     instanceName,
-    /** The app's name followed by the instance's name, or the app's name alone for a launch refused before it has one. */
     instanceTitle,
     isBundled,
     isPackaged,
     isShuttingDown: () => !!shutdown,
-    /** Every other instance's config file that exists, in the order the instances are listed, with each instance's name. */
     listOtherInstanceConfigs: () => listOtherInstanceConfigs(instance.instances, instance.name),
     logsPath: logsPath2,
-    /** Settles once file logging is set up, or has failed and falls back to the console. */
     logsReady,
     relaunch,
     setInstanceBadge,

@@ -52,7 +52,6 @@ export const HeaderWrapper = Comp((rawProps: HeaderWrapperProps, ref) => {
     ...viewProps
   } = rawProps;
 
-  // With a header, the wrapper alone takes these, so they apply once.
   const boxProps = { borders, className, cursor, opacity };
   const layoutProps = {
     align,

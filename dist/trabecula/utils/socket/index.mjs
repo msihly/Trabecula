@@ -17,7 +17,6 @@ var SocketClient = class {
       this.port = this.options.getPort();
       this.socket = io(`ws://127.0.0.1:${this.port}`, {
         auth: { key: this.options.getKey() },
-        // In Node, polling runs through xmlhttprequest-ssl, which calls the deprecated `url.parse()`.
         transports: ["websocket"]
       });
       this.socket.on(
@@ -56,10 +55,6 @@ var SocketClient = class {
       this.options.log(`Socket emit error: ${error.message}`, "error");
     }
   }
-  /**
-   * Defers sending and drops the event while disconnected, for frequent updates.
-   * Socket.io's volatile flag isn't used, as it also drops events sent while an earlier one is being written.
-   */
   emitVolatile(event, ...args) {
     if (!this.socket) this.connect();
     try {
@@ -99,7 +94,6 @@ var SocketClient = class {
       this.options.log(`Socket listener error: ${error.message}`, "error");
     }
   }
-  /** Reconnects, such as after the port changes, and re-adds every listener. */
   reconnect() {
     const listeners = this.listeners;
     this.disconnect();

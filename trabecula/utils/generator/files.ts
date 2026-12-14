@@ -6,9 +6,7 @@ import prettier from "prettier";
 export const ROOT_PATH = path.resolve(".", "trabecula");
 
 export interface CreateFilesOptions {
-  /** Replaces the default prettier pass, such as to apply lint fixes first. */
   format?: (str: string, filePath: string) => Promise<string>;
-  /** Leaves files whose generated content has not changed untouched. */
   skipUnchanged?: boolean;
 }
 

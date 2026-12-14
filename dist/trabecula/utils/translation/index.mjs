@@ -4,7 +4,7 @@ import {
   TRANSLATION_QUANTIZATION_OPTIONS,
   getTranslationLanguage,
   makeTranslationPrompt
-} from "../../chunk-L5MSIXDT.mjs";
+} from "../../chunk-TBRZSGNW.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {
   TRANSLATION_LANGUAGES,

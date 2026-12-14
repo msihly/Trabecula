@@ -8,9 +8,10 @@ import { ResponsiveLayouts } from 'react-grid-layout';
 import { DatePickerProps } from '@mui/x-date-pickers/DatePicker';
 import { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField';
 import { LogicalOp } from '../utils/common/index.js';
+import { RowComponentProps } from 'react-window';
 import { TimePickerProps } from '@mui/x-date-pickers/TimePicker';
 import { ServerProcessStatus } from '../utils/common/index.js';
-import '../palette-CoCY-L8m.js';
+import '../palette-CCuumPs-.js';
 import 'csstype';
 import '@mui/material/styles';
 import 'tss-react';
@@ -176,9 +177,6 @@ type SelectionToast = {
     error: (message: string) => unknown;
     info: (message: string) => unknown;
 };
-/**
- * Each button takes only the parts of the selection store it uses, so searches without query selection can still deselect all and select all in view.
- */
 interface SelectionButtonProps<StoreKey extends keyof SelectionStore = keyof SelectionStore> extends Omit<MultiActionButtonProps, "name" | "onClick"> {
     /** Plural name of the selectable items, such as "files". */
     itemLabel: string;
@@ -187,13 +185,16 @@ interface SelectionButtonProps<StoreKey extends keyof SelectionStore = keyof Sel
     toast: SelectionToast;
 }
 type SelectionButtonsProps<StoreKey extends keyof SelectionStore = keyof SelectionStore> = Pick<SelectionButtonProps<StoreKey>, "itemLabel" | "store" | "toast">;
+
 declare const deselectAll: ({ itemLabel, store, toast, }: SelectionButtonsProps<"selectedIds" | "toggleSelected">) => void;
-declare const selectAllInQuery: ({ itemLabel, store, toast, }: SelectionButtonsProps<"selectAllInQuery">) => Promise<void>;
-declare const selectAllInView: ({ itemLabel, store, toast, }: SelectionButtonsProps<"results" | "toggleSelected">) => void;
 declare const DeselectAllButton: react.ForwardRefExoticComponent<Omit<SelectionButtonProps<"selectedIds" | "toggleSelected">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+
+declare const selectAllInView: ({ itemLabel, store, toast, }: SelectionButtonsProps<"results" | "toggleSelected">) => void;
 declare const SelectAllButton: react.ForwardRefExoticComponent<Omit<SelectionButtonProps<"results" | "toggleSelected">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+
+declare const selectAllInQuery: ({ itemLabel, store, toast, }: SelectionButtonsProps<"selectAllInQuery">) => Promise<void>;
 declare const SelectAllInQueryButton: react.ForwardRefExoticComponent<Omit<SelectionButtonProps<"selectAllInQuery">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-/** Deselect all, select all in view, and select all in query, in that order. */
+
 declare const SelectionButtons: (props: SelectionButtonsProps) => react.JSX.Element;
 
 interface SortMenuProps extends Omit<ButtonProps, "onChange" | "value"> {
@@ -233,7 +234,6 @@ interface AreaChartProps {
     xValueFormatter?: (value: Date) => string;
     xValues: Date[];
 }
-/** Overlapping filled lines over a time axis, with a legend and an axis tooltip. */
 declare const AreaChart: react.ForwardRefExoticComponent<AreaChartProps & react.RefAttributes<HTMLDivElement>>;
 
 interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
@@ -242,12 +242,9 @@ interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
     onRemove?: () => void;
     title: string;
 }
-/** A dashboard card filling its place in the grid, titled in a header the grid drags it by while editing, when it also shows Remove. */
 declare const DashboardCard: react.ForwardRefExoticComponent<DashboardCardProps & react.RefAttributes<HTMLDivElement>>;
 
-/** The class of a dashboard card's header, which the grid drags the card by while editing. */
 declare const DASHBOARD_DRAG_HANDLE_CLASS = "dashboard-drag-handle";
-/** Whether the dashboard's cards are being arranged, which shows their drag handles and Remove buttons. */
 declare const DashboardEditingContext: react.Context<boolean>;
 type DashboardLayouts = ResponsiveLayouts;
 interface DashboardGridSize {
@@ -276,10 +273,6 @@ interface DashboardGridProps {
     /** A grid row's height in pixels. */
     rowHeight?: number;
 }
-/**
- * Cards in a grid with a saved layout for each width breakpoint, where the cards below a gap move up to fill it.
- * While editing, cards drag by their headers and resize by their corners.
- */
 declare const DashboardGrid: react.ForwardRefExoticComponent<DashboardGridProps & react.RefAttributes<HTMLDivElement>>;
 
 interface TaskQueueTask {
@@ -294,14 +287,19 @@ interface TaskQueueTask {
     status?: ReactNode;
     title: string;
 }
+
 interface TaskQueueProps {
     isDisabled?: boolean;
     noTasksText?: string;
     onMove: SortableListProps["onMove"];
     tasks: TaskQueueTask[];
 }
-/** Tasks in the order they run, reordered by dragging, each with its status, controls, and last error. */
 declare const TaskQueue: react.ForwardRefExoticComponent<TaskQueueProps & react.RefAttributes<HTMLDivElement>>;
+
+interface TaskQueueRowProps {
+    task: TaskQueueTask;
+}
+declare const TaskQueueRow: react.ForwardRefExoticComponent<TaskQueueRowProps & react.RefAttributes<HTMLDivElement>>;
 
 type AutoCompleteOption = DropdownOption<any>;
 declare const createAutoCompleteOptions: (values: any[]) => AutoCompleteOption[];
@@ -411,7 +409,6 @@ interface FieldProps {
     /** Stretches the control across the rest of the line. */
     wide?: boolean;
 }
-/** A label followed directly by its control, as wide as the widest label in its column. */
 declare const Field: ({ alignTop, children, description, label, labelColor, labelProps, spacing, wide, }: FieldProps) => react.JSX.Element;
 
 interface FilterHeaderProps {
@@ -452,6 +449,7 @@ type FilterStore = {
         key: string;
     };
 };
+
 interface FilterMenuProps extends Omit<ButtonProps, "onChange" | "value"> {
     children: ReactNode | ReactNode[];
     menuProps?: Partial<MenuButtonProps>;
@@ -515,12 +513,10 @@ interface LabelColumnsContextValue {
     removeLabel: (id: string) => void;
     setLabel: (id: string, label: LabelBox) => void;
 }
-/** Widens each field label to the widest label in its column, so the controls beside them line up. */
 declare const LabelColumnsContext: react.Context<LabelColumnsContextValue>;
 interface LabelColumnsProps {
     children: ReactNode | ReactNode[];
 }
-/** Lines up the labels of the fields inside it, each column of them as wide as its widest label. */
 declare const LabelColumns: ({ children }: LabelColumnsProps) => react.JSX.Element;
 
 interface LogOpsInputProps extends ViewProps {
@@ -563,7 +559,11 @@ interface MultiInputListProps<T = string> {
     };
     viewProps?: Partial<ViewProps>;
 }
+
 declare const MultiInputList: <T>({ hasDelete, hasDeleteAll, hasInput, renderRow, search, viewProps, }: MultiInputListProps<T>) => react.JSX.Element;
+
+type MultiInputListRowProps<T> = Pick<MultiInputListProps<T>, "hasDelete" | "renderRow" | "search">;
+declare const MultiInputListRow: <T>({ hasDelete, index, renderRow, search, style, }: RowComponentProps<MultiInputListRowProps<T>>) => react.JSX.Element;
 
 declare const MULTI_INPUT_ROW_HEIGHT = 35;
 type MultiInputRowOption<T = string> = DropdownOption<T>;
@@ -588,7 +588,6 @@ interface NumInputProps extends Omit<InputProps, "setValue" | "value"> {
     value?: number;
     valueDisplay?: string;
 }
-/** Shows a value past its limits as error text below the input, which never shifts the layout. */
 declare const NumInput: react.ForwardRefExoticComponent<Omit<NumInputProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 
 interface NumRangeProps {
@@ -609,7 +608,6 @@ type PickerFieldProps = PickersTextFieldProps & {
     headerProps?: HeaderWrapperProps["headerProps"];
     width?: CSS["width"];
 };
-/** The text field of the date and time pickers, styled like Input. */
 declare const PickerField: ({ borderRadiuses, className, header, headerProps, onKeyDown, width, ...props }: PickerFieldProps) => react.JSX.Element;
 
 type RangeWrapperProps = {
@@ -678,7 +676,6 @@ interface KanbanProps {
     onRemoveColumn: (columnId: string) => void;
     onRenameColumn: (columnId: string, title: string) => void;
 }
-/** Columns of cards side by side, scrolling sideways when they don't fit. Cards drag within and between columns, and columns reorder by dragging their titles. */
 declare const Kanban: react.ForwardRefExoticComponent<KanbanProps & react.RefAttributes<HTMLDivElement>>;
 
 interface KanbanCardProps {
@@ -686,7 +683,6 @@ interface KanbanCardProps {
     labelsById: Map<string, KanbanLabel>;
     onOpen: (cardId: string) => void;
 }
-/** A card's labels, title, and the start of its notes, opening the card when clicked. */
 declare const KanbanCard: react.ForwardRefExoticComponent<KanbanCardProps & react.RefAttributes<HTMLDivElement>>;
 
 interface KanbanCardEditorProps {
@@ -709,10 +705,6 @@ interface KanbanCardEditorProps {
     setTitle: (title: string) => void;
     title: string;
 }
-/**
- * Edits a card's title, notes, and labels, which the caller keeps until Save or Cancel.
- * The board's labels are added, renamed, recolored, and removed here too, applying to every card as they change.
- */
 declare const KanbanCardEditor: react.ForwardRefExoticComponent<KanbanCardEditorProps & react.RefAttributes<HTMLDivElement>>;
 
 interface KanbanColumnProps {
@@ -724,7 +716,6 @@ interface KanbanColumnProps {
     onRemove: (columnId: string) => void;
     onRename: (columnId: string, title: string) => void;
 }
-/** A column's cards under its title, which drags the column, with its card count, Add Card, Rename, and Remove. */
 declare const KanbanColumn: react.ForwardRefExoticComponent<KanbanColumnProps & react.RefAttributes<HTMLDivElement>>;
 
 type Row = {
@@ -756,6 +747,10 @@ interface ListItemProps extends Omit<ListItemProps$1, "children"> {
 }
 declare const ListItem: ({ children, className, color, icon, iconEnd, iconEndMargins, iconMargins, iconProps, onClick, text, ...props }: ListItemProps) => react.JSX.Element;
 
+interface SortableHandleProps extends ViewProps {
+}
+declare const SortableHandle: react.ForwardRefExoticComponent<SortableHandleProps & react.RefAttributes<HTMLDivElement>>;
+
 interface SortableListItem {
     id: string;
     node: ReactNode;
@@ -778,15 +773,7 @@ interface SortableListProps extends Omit<ViewProps, "children" | "onDragLeave" |
     noItemsText?: string;
     onMove: (move: SortableListMove) => void;
 }
-/**
- * Items reordered by dragging, and moved between lists sharing a drag type, with a line marking where a dragged item lands. A row places drops by horizontal position.
- * Lists nest, as a board's columns hold lists of cards, since each list takes only its own drag type and an item's drag stays in its innermost list.
- */
 declare const SortableList: react.ForwardRefExoticComponent<SortableListProps & react.RefAttributes<HTMLDivElement>>;
-interface SortableHandleProps extends ViewProps {
-}
-/** The part of an item that drags it, in a list with handles. */
-declare const SortableHandle: react.ForwardRefExoticComponent<SortableHandleProps & react.RefAttributes<HTMLDivElement>>;
 
 type IconName = IconName$1;
 interface IconLayer {
@@ -842,10 +829,6 @@ interface ContentProps extends ViewProps {
     dividers?: boolean;
 }
 
-/**
- * The group modals open in, such as an app's active tab.
- * A modal joins the group active when it shows and is hidden, with its contents kept, while another group is active.
- */
 declare const ModalGroupContext: react.Context<string>;
 interface ContainerProps$1 extends Omit<DialogProps, "maxWidth" | "open" | "onClose" | "title"> {
     closeOnBackdrop?: boolean;
@@ -1167,7 +1150,6 @@ declare const useAccordionGroupSection: (sectionId: string) => {
 };
 
 type CheckboxState = "false" | "null" | "true";
-/** Unchecked toggles stay muted; only checked and indeterminate ones take the accent color. */
 declare const UNCHECKED_TOGGLE_COLOR: string;
 interface CheckboxProps {
     center?: boolean;
@@ -1221,7 +1203,6 @@ declare const Radio: (rawProps: RadioProps) => react.JSX.Element;
 interface InfoTooltipProps {
     text: string;
 }
-/** An info icon whose tooltip holds a field's details, keeping them off its row. */
 declare const InfoTooltip: ({ text }: InfoTooltipProps) => react.JSX.Element;
 
 interface TooltipProps$1 extends Omit<TooltipProps$2, "children" | "color"> {
@@ -1315,9 +1296,7 @@ interface ChipProps extends Omit<ChipProps$2, "color" | "icon"> {
     /** The tag color, which tints the chip's fill and outlines it. */
     bgColor?: CssColor;
     color?: CssColor;
-    /**
-     * Splits the chip into a fraction, with the label as the numerator and this as the denominator, on a darker side past a diagonal.
-     */
+    /** Splits the chip into a fraction, with the label as the numerator and this as the denominator, on a darker side past a diagonal. */
     denominator?: ReactNode;
     fontSize?: CSS["fontSize"];
     fontWeight?: CSS["fontWeight"];
@@ -1362,7 +1341,18 @@ interface ContextMenuProps extends ViewProps {
         subItems?: never;
     })>;
 }
+
 declare const ContextMenu: ({ children, disabled, id, menuItems, ...props }: ContextMenuProps) => react.JSX.Element;
+
+declare const ContextMenuItem: ({ item, onClose, }: {
+    item: ContextMenuProps["menuItems"][number];
+    onClose: () => void;
+}) => react.JSX.Element;
+
+declare const ContextMenuSubItem: ({ onClose, subItem, }: {
+    onClose: () => void;
+    subItem: ContextMenuProps["menuItems"][number]["subItems"][number];
+}) => react.JSX.Element;
 
 interface DisabledOverlayProps {
     children?: ReactNode | ReactNode[];
@@ -1419,7 +1409,6 @@ interface PillProps extends ViewProps {
 declare const Pill: react.ForwardRefExoticComponent<PillProps & react.RefAttributes<HTMLDivElement>>;
 
 type ServerStatusMessageType = "error" | "info" | "success";
-/** Renderer IPC for reading the main process's server statuses, like Electron's `ipcRenderer`. */
 interface ServerStatusIpc {
     invoke: (channel: string) => Promise<unknown>;
     off: (channel: string, listener: (event: unknown, statuses: ServerProcessStatus[]) => void) => unknown;
@@ -1435,7 +1424,6 @@ interface ServerStatusSyncProps {
     /** How to relaunch the app when its services cannot start. */
     restartInstruction: string;
 }
-/** Shows startup until every server process is ready, then notifies when they drop or recover. */
 declare const ServerStatusSync: ({ appName, children, header, ipcRenderer, onStatusMessage, restartInstruction, }: ServerStatusSyncProps) => react.JSX.Element;
 
 interface SideScrollerProps {
@@ -1509,7 +1497,6 @@ interface MakeThemeOptions {
     /** A window's own title bar, which dialogs open below. */
     titleBarHeight?: number;
 }
-/** The theme every app shares, so an app with its own provider still looks the same. */
 declare const makeTheme: ({ portalContainer, titleBarHeight }?: MakeThemeOptions) => _mui_material.Theme;
 declare const MuiProvider: ({ children, portalContainer, styleContainer, titleBarHeight, }: {
     children: React.ReactNode;
@@ -1518,5 +1505,5 @@ declare const MuiProvider: ({ children, portalContainer, styleContainer, titleBa
     titleBarHeight?: MakeThemeOptions["titleBarHeight"];
 }) => react.JSX.Element;
 
-export { Accordion, AccordionGroup, ActivityModal, ActivityOperationCard, AreaChart, AutoComplete, Button, ButtonWithInset, Card, CardBase, CardGrid, CenteredText, Checkbox, Chip, ChipInput, ColorPicker, Comp, ConditionalWrap, ConfirmModal, ContextMenu, DASHBOARD_DRAG_HANDLE_CLASS, DEFAULT_INPUT_HEADER_PROPS, DENSE_INPUT_PADDING, DashboardCard, DashboardEditingContext, DashboardGrid, DataGrid, DataGridHeader, DataGridRow, DateDetail, DateInput, DateRange, DeselectAllButton, Detail, DetailRows, DisabledOverlay, Divider, DropOverlay, Dropdown, Field, FilterHeader, FilterMenu, HeaderContent, HeaderWrapper, Icon, IconButton, IconPicker, InfoTooltip, Input, Kanban, KanbanCard, KanbanCardEditor, KanbanColumn, LabelColumns, LabelColumnsContext, Link, List, ListItem, LoadingOverlay, LogOpsInput, MULTI_INPUT_ROW_HEIGHT, MenuButton, Modal, ModalGroupContext, MuiProvider, MultiActionButton, MultiInput, MultiInputList, MultiInputRow, NumInput, NumRange, Pagination, PickerField, Pill, ProgressBar, ProgressCircle, Radio, RangeWrapper, SelectAllButton, SelectAllInQueryButton, SelectionButtons, ServerStatusSync, SideScroller, Slider, SortMenu, SortRow, SortableHandle, SortableList, PRESETS as TEXT_PRESETS, TabContainer, Table, TaskQueue, Text, TimeInput, Tooltip, TooltipWrapper, TruncatedText, UNCHECKED_TOGGLE_COLOR, UniformList, View, clampDataGridColumnWidth, compareDataGridValues, createAutoCompleteOptions, dataGridCellClasses, deselectAll, getDataGridCellLayout, getDataGridColumnValue, getDataGridValueText, getTextTruncation, makeTheme, selectAllInQuery, selectAllInView, useAccordionGroup, useAccordionGroupSection, usePortalContainer };
+export { Accordion, AccordionGroup, ActivityModal, ActivityOperationCard, AreaChart, AutoComplete, Button, ButtonWithInset, Card, CardBase, CardGrid, CenteredText, Checkbox, Chip, ChipInput, ColorPicker, Comp, ConditionalWrap, ConfirmModal, ContextMenu, ContextMenuItem, ContextMenuSubItem, DASHBOARD_DRAG_HANDLE_CLASS, DEFAULT_INPUT_HEADER_PROPS, DENSE_INPUT_PADDING, DashboardCard, DashboardEditingContext, DashboardGrid, DataGrid, DataGridHeader, DataGridRow, DateDetail, DateInput, DateRange, DeselectAllButton, Detail, DetailRows, DisabledOverlay, Divider, DropOverlay, Dropdown, Field, FilterHeader, FilterMenu, HeaderContent, HeaderWrapper, Icon, IconButton, IconPicker, InfoTooltip, Input, Kanban, KanbanCard, KanbanCardEditor, KanbanColumn, LabelColumns, LabelColumnsContext, Link, List, ListItem, LoadingOverlay, LogOpsInput, MULTI_INPUT_ROW_HEIGHT, MenuButton, Modal, ModalGroupContext, MuiProvider, MultiActionButton, MultiInput, MultiInputList, MultiInputListRow, MultiInputRow, NumInput, NumRange, Pagination, PickerField, Pill, ProgressBar, ProgressCircle, Radio, RangeWrapper, SelectAllButton, SelectAllInQueryButton, SelectionButtons, ServerStatusSync, SideScroller, Slider, SortMenu, SortRow, SortableHandle, SortableList, PRESETS as TEXT_PRESETS, TabContainer, Table, TaskQueue, TaskQueueRow, Text, TimeInput, Tooltip, TooltipWrapper, TruncatedText, UNCHECKED_TOGGLE_COLOR, UniformList, View, clampDataGridColumnWidth, compareDataGridValues, createAutoCompleteOptions, dataGridCellClasses, deselectAll, getDataGridCellLayout, getDataGridColumnValue, getDataGridValueText, getTextTruncation, makeTheme, selectAllInQuery, selectAllInView, useAccordionGroup, useAccordionGroupSection, usePortalContainer };
 export type { AccordionProps, ActivityModalProps, ActivityOperationCardProps, AreaChartProps, AreaChartSeries, AutoCompleteOption, AutoCompleteProps, ButtonProps, ButtonWithInsetProps, CardGridProps, CardProps, CenteredTextProps, CheckboxProps, ChipInputProps, ChipOption, ChipProps, ColorPickerProps, ConfirmModalProps, ContainerProps$1 as ContainerProps, ContentProps, ContextMenuProps, DashboardCardProps, DashboardGridItem, DashboardGridProps, DashboardGridSize, DashboardLayouts, DataGridCellLayoutProps, DataGridColumn, DataGridColumnConfig, DataGridColumnKey, DataGridHeaderProps, DataGridProps, DataGridRender, DataGridRenderContext, DataGridRowData, DataGridRowProps, DataGridSort, DataGridSortDirection, DataGridValue, DateDetailProps, DateInputProps, DateRangeProps, DetailProps, DisabledOverlayProps, DividerProps, DropOverlayProps, DropdownOption, DropdownProps, FieldProps, FilterHeaderProps, FilterMenuProps, FooterProps$1 as FooterProps, HeaderContentProps, HeaderProps, HeaderWrapperProps, IconButtonProps, IconLayer, IconName, IconPickerProps, IconProps, InfoTooltipProps, InputProps, KanbanBoardCard, KanbanBoardColumn, KanbanCardEditorProps, KanbanCardProps, KanbanColumnProps, KanbanLabel, KanbanProps, LabelBox, LabelColumnsContextValue, LabelColumnsProps, ListItemProps, ListProps, LoadingOverlayProps, LogOpsInputProps, MakeThemeOptions, MenuButtonProps, MultiActionButtonProps, MultiInputListProps, MultiInputProps, MultiInputRowOption, MultiInputRowProps, NumInputProps, NumRangeProps, PaginationProps, PickerFieldProps, PillProps, ProgressBarProps, ProgressCircleProps, RadioProps, RangeWrapperProps, SelectionButtonProps, SelectionButtonsProps, ServerStatusIpc, ServerStatusMessageType, ServerStatusSyncProps, SliderMark, SliderProps, SortMenuProps, SortRowProps, SortableHandleProps, SortableListItem, SortableListMove, SortableListProps, TabContainerProps, TableColumn, TableProps, TaskQueueProps, TaskQueueTask, TextPreset, TextProps, TextTruncation, TimeInputProps, TooltipProps$1 as TooltipProps, TooltipWrapperProps, TruncatedTextProps, TruncatedTextRemainderProps, UniformListProps, ViewProps };

@@ -14,9 +14,6 @@ const runProcessJob = (command: string) => {
     windowsHide: true,
   };
 
-  // The bootstrap transfers a non-inheritable job handle to this process, then exits.
-  // Windows closes that handle on process death and terminates remaining descendants.
-  // Isolate libuv's own child job; creating it before assigning this owner can invert nested jobs.
   const result = spawnSync(
     process.execPath,
     [
@@ -175,7 +172,6 @@ public static class TrabeculaProcessJob
   return result.stdout;
 };
 
-/** Own descendants in the kernel, including when the owner cannot run an exit handler. */
 export const ownProcessTree = () => {
   if (process.platform !== "win32" || ownedJobHandle) return;
 
@@ -185,7 +181,6 @@ export const ownProcessTree = () => {
     throw new Error("Windows did not return the process ownership handle.");
 };
 
-/** Only after services stop, allow Electron's explicit relaunch helper to outlive the old app. */
 export const releaseProcessTreeForRelaunch = () => {
   if (process.platform !== "win32") return;
 

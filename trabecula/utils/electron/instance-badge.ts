@@ -2,7 +2,6 @@ import { NativeImage, nativeImage } from "electron";
 import { deflateSync } from "zlib";
 import { fileLog } from "trabecula/utils/server";
 
-/** The color of the ring around the dot, which sets it apart from a dark taskbar. */
 const RING_COLOR = [255, 255, 255];
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, index) => {
@@ -32,7 +31,6 @@ const makePngChunk = (type: string, data: Buffer) => {
   return Buffer.concat([length, body, checksum]);
 };
 
-/** A `#rgb` or `#rrggbb` color's red, green, and blue, or null for anything else. */
 const parseHexColor = (color: string) => {
   const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(color?.trim() ?? "")?.[1];
   if (!hex) return null;
@@ -42,10 +40,6 @@ const parseHexColor = (color: string) => {
   return digits.map((pair) => parseInt(pair, 16));
 };
 
-/**
- * A PNG of a dot in the color with a white ring, `size` pixels square.
- * Its edges are hard, so every pixel is either fully transparent or opaque, and a transparent pixel is all zeros in any pixel format.
- */
 const makeDotPng = (rgb: number[], size: number) => {
   const center = (size - 1) / 2;
   const radius = size / 2;
@@ -81,7 +75,6 @@ const makeDotPng = (rgb: number[], size: number) => {
   ]);
 };
 
-/** A dot in the color, `size` pixels square, or null with an error logged when the color isn't `#rgb` or `#rrggbb`. */
 export const makeBadgeDot = (color: string, size: number) => {
   const rgb = parseHexColor(color);
 
@@ -93,7 +86,6 @@ export const makeBadgeDot = (color: string, size: number) => {
   return nativeImage.createFromBuffer(makeDotPng(rgb, size));
 };
 
-/** The icon with a dot in the color over its bottom right corner, or the icon itself when the color isn't valid or its pixels aren't laid out as its size gives. */
 export const addBadgeToIcon = (icon: NativeImage, color: string) => {
   const { height, width } = icon.getSize();
   const size = Math.round(Math.min(width, height) * 0.55);
@@ -102,7 +94,6 @@ export const addBadgeToIcon = (icon: NativeImage, color: string) => {
   const dot = makeBadgeDot(color, size);
   if (!dot) return icon;
 
-  // Both bitmaps come from `toBitmap`, and the dot's opaque pixels are copied over the icon's as they are.
   const dotPixels = dot.toBitmap();
   const pixels = icon.toBitmap();
 

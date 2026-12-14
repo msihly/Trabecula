@@ -167,7 +167,6 @@ const useClasses = makeClasses((props: ClassesProps) => ({
     left: 0,
     right: 0,
     width: "100%",
-    // Only floating pagination stacks over content; inline pagination stays under loading overlays.
     zIndex: props.inline ? undefined : 100,
   },
 }));

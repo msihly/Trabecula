@@ -47,23 +47,16 @@ interface TransformersModule {
 
 export interface TranslateInput {
   config: TranslationConfig;
-  /** The target language's code. */
   language: string;
   texts: string[];
 }
 
 export type TranslationProgress = (message: string, percent?: number) => void;
 
-/** Room for translations to run longer than their source, as CJK to English ones do. */
 const MAX_NEW_TOKENS_PER_SOURCE_TOKEN = 3;
 const MIN_NEW_TOKENS = 32;
-/** The repetition penalty Tencent recommends for HY-MT1.5. */
 const REPETITION_PENALTY = 1.05;
 
-/**
- * Translates texts with HY-MT1.5, loading the model on first use and again only when its settings change.
- * Blank texts are returned as they are.
- */
 export const createTranslator = () => {
   let generator: TextGenerator = null;
   let generatorKey = "";
@@ -82,10 +75,8 @@ export const createTranslator = () => {
 
     await dispose();
 
-    // Packaged apps reach node_modules via NODE_PATH, which require follows and import() doesn't.
     transformers ??= require("@huggingface/transformers") as TransformersModule;
 
-    // The model comes only from the cache unless the app's settings allow downloading it.
     transformers.env.allowRemoteModels = config.modelDownloads;
     transformers.env.cacheDir = path.resolve(config.modelCachePath);
 
@@ -93,7 +84,6 @@ export const createTranslator = () => {
 
     onProgress?.("Preparing translation model.");
 
-    // On DirectML, the model's Q4 and Q4F16 builds returned broken translations, so it runs on CPU.
     generator = await transformers.pipeline("text-generation", TRANSLATION_MODEL, {
       device: "cpu",
       dtype: config.quantization,
@@ -118,7 +108,6 @@ export const createTranslator = () => {
     return generator;
   };
 
-  /** Loads the model ahead of translating, so loading reports its progress apart from translation. */
   const load = async (config: TranslationConfig, onProgress?: TranslationProgress) => {
     await getGenerator(config, onProgress);
   };
@@ -135,7 +124,6 @@ export const createTranslator = () => {
       else {
         const source = text.trim();
 
-        // Tencent's usage renders the chat without a generation prompt, so it ends in the template's placeholder token rather than the assistant turn the pipeline's chat input adds.
         const prompt = generate.tokenizer.apply_chat_template(
           [{ content: makeTranslationPrompt(source, language), role: "user" }],
           { add_generation_prompt: false, tokenize: false },

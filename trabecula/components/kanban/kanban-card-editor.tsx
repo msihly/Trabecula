@@ -36,10 +36,6 @@ export interface KanbanCardEditorProps {
   title: string;
 }
 
-/**
- * Edits a card's title, notes, and labels, which the caller keeps until Save or Cancel.
- * The board's labels are added, renamed, recolored, and removed here too, applying to every card as they change.
- */
 export const KanbanCardEditor = Comp(
   ({
     children,

@@ -113,7 +113,6 @@ class ManagedProcess {
   }
 
   private scheduleRestart() {
-    // A process that failed to shut down cleanly stays failed until it is started again.
     if (this.intentionalStop || this.restartTimer || this.state === "failed") return;
 
     if (this.restartCount >= MAX_RESTARTS) {
@@ -231,7 +230,6 @@ class ManagedProcess {
       this.options;
 
     const options: ForkOptions & { windowsHide: boolean } = {
-      // Isolate terminal signals while keeping descendants inside the owner's Windows job.
       detached: true,
       env: {
         ...process.env,
@@ -331,7 +329,6 @@ class ManagedProcess {
 
     if (!child || child.exitCode !== null || child.signalCode !== null) return;
 
-    // Client work is already journalled. Terminating its owner also stops native descendants.
     if (!this.def.isGraceful) {
       await new Promise<void>((resolve, reject) => {
         child.once("exit", () => resolve());
@@ -474,7 +471,6 @@ export class ServerManager {
     const errors: unknown[] = [];
 
     for (const stage of [...this.stages].reverse()) {
-      // A later lifecycle request owns the stages this stop has not reached.
       if (revision !== this.lifecycleRevision) return;
 
       const results = await Promise.allSettled(stage.map((serverProcess) => serverProcess.stop()));

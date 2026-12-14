@@ -21,7 +21,6 @@ export interface FieldProps {
   wide?: boolean;
 }
 
-/** A label followed directly by its control, as wide as the widest label in its column. */
 export const Field = ({
   alignTop = false,
   children,
@@ -39,13 +38,10 @@ export const Field = ({
   const id = useId();
   const labelRef = useRef<HTMLDivElement>(null);
 
-  // Measured before paint, so labels never show at their own widths first.
   useLayoutEffect(() => {
     const labelEl = labelRef.current;
 
     const measure = () => {
-      // A hidden view measures zero, so its labels keep their widths for when it shows again.
-      // The layout width ignores transforms, so a label scaling in with a tooltip measures its full width.
       const width = labelEl.offsetWidth;
       if (!width) return;
 
