@@ -68,8 +68,11 @@ export const FilterMenu = Comp(
       handleSearch();
     };
 
-    const renderButton = (onOpen: (event: React.MouseEvent<HTMLButtonElement>) => void) => (
-      <View display="inline-flex" position="relative" flex="none">
+    const renderButton = (
+      onOpen: (event: React.MouseEvent<HTMLButtonElement>) => void,
+      setAnchorRef: (element: HTMLElement) => void,
+    ) => (
+      <View ref={setAnchorRef} display="inline-flex" position="relative" flex="none">
         <Button
           {...buttonProps}
           onClick={onOpen}

@@ -144,12 +144,14 @@ declare const IconPicker: react.ForwardRefExoticComponent<Omit<IconPickerProps, 
 interface MenuButtonProps extends Omit<IconButtonProps, "children"> {
     anchorOrigin?: MenuProps["anchorOrigin"];
     bgColor?: CssColor;
-    button?: (onOpen: (event: MouseEvent) => void) => ReactNode;
+    button?: (onOpen: (event: MouseEvent) => void, setAnchorRef: (element: HTMLElement) => void) => ReactNode;
     children: ReactNode | ((onClose: () => void) => ReactNode);
     icon?: IconName;
+    isOpen?: boolean;
     keepMounted?: boolean;
     menuClassName?: string;
     menuWidth?: CSS["width"];
+    setIsOpen?: (isOpen: boolean) => void;
     transformOrigin?: MenuProps["transformOrigin"];
 }
 declare const MenuButton: react.ForwardRefExoticComponent<Omit<MenuButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;

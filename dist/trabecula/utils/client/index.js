@@ -6660,9 +6660,11 @@ var MenuButton = Comp(
       children,
       color,
       icon = "MoreVert",
+      isOpen,
       keepMounted = true,
       menuClassName,
       menuWidth,
+      setIsOpen,
       transformOrigin = { horizontal: "right", vertical: "top" }
     } = _b, props = __objRest(_b, [
       "anchorOrigin",
@@ -6671,26 +6673,50 @@ var MenuButton = Comp(
       "children",
       "color",
       "icon",
+      "isOpen",
       "keepMounted",
       "menuClassName",
       "menuWidth",
+      "setIsOpen",
       "transformOrigin"
     ]);
     const { css, cx } = useClasses6({ bgColor, menuWidth });
     const [anchorEl, setAnchorEl] = (0, import_react6.useState)(null);
-    const handleClose = () => setAnchorEl(null);
+    const anchorRef = (0, import_react6.useRef)(null);
+    const getAnchorEl = () => anchorEl != null ? anchorEl : anchorRef.current;
+    const handleClose = () => {
+      setAnchorEl(null);
+      setIsOpen == null ? void 0 : setIsOpen(false);
+    };
     const handleOpen = (event) => {
       event.stopPropagation();
       setAnchorEl(event.currentTarget);
+      setIsOpen == null ? void 0 : setIsOpen(true);
+    };
+    const setAnchorRef = (element) => {
+      anchorRef.current = element;
+    };
+    const setButtonRef = (element) => {
+      setAnchorRef(element);
+      if (typeof ref === "function") ref(element);
+      else if (ref) ref.current = element;
     };
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-      button ? button(handleOpen) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(IconButton, __spreadValues({ ref, name: icon, onClick: handleOpen, iconProps: { color } }, props)),
+      button ? button(handleOpen, setAnchorRef) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        IconButton,
+        __spreadValues({
+          ref: setButtonRef,
+          name: icon,
+          onClick: handleOpen,
+          iconProps: { color }
+        }, props)
+      ),
       /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         import_material6.Menu,
         {
-          anchorEl,
+          anchorEl: getAnchorEl,
           keepMounted,
-          open: Boolean(anchorEl),
+          open: isOpen != null ? isOpen : Boolean(anchorEl),
           onClose: handleClose,
           anchorOrigin,
           transformOrigin,
@@ -8327,7 +8353,7 @@ var FilterMenu = Comp(
       onClose();
       handleSearch();
     };
-    const renderButton = (onOpen) => /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(View, { display: "inline-flex", position: "relative", flex: "none", children: [
+    const renderButton = (onOpen, setAnchorRef) => /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(View, { ref: setAnchorRef, display: "inline-flex", position: "relative", flex: "none", children: [
       /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
         Button,
         __spreadProps(__spreadValues({}, buttonProps), {

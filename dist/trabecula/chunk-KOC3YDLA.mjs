@@ -1138,7 +1138,7 @@ var IconPicker = Comp(
 );
 
 // trabecula/components/buttons/menu-button.tsx
-import { useState as useState5 } from "react";
+import { useRef as useRef3, useState as useState5 } from "react";
 import { Menu } from "@mui/material";
 import { Fragment, jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
 var MenuButton = Comp(
@@ -1150,9 +1150,11 @@ var MenuButton = Comp(
       children,
       color,
       icon = "MoreVert",
+      isOpen,
       keepMounted = true,
       menuClassName,
       menuWidth,
+      setIsOpen,
       transformOrigin = { horizontal: "right", vertical: "top" }
     } = _b, props = __objRest(_b, [
       "anchorOrigin",
@@ -1161,26 +1163,50 @@ var MenuButton = Comp(
       "children",
       "color",
       "icon",
+      "isOpen",
       "keepMounted",
       "menuClassName",
       "menuWidth",
+      "setIsOpen",
       "transformOrigin"
     ]);
     const { css, cx } = useClasses6({ bgColor, menuWidth });
     const [anchorEl, setAnchorEl] = useState5(null);
-    const handleClose = () => setAnchorEl(null);
+    const anchorRef = useRef3(null);
+    const getAnchorEl = () => anchorEl != null ? anchorEl : anchorRef.current;
+    const handleClose = () => {
+      setAnchorEl(null);
+      setIsOpen == null ? void 0 : setIsOpen(false);
+    };
     const handleOpen = (event) => {
       event.stopPropagation();
       setAnchorEl(event.currentTarget);
+      setIsOpen == null ? void 0 : setIsOpen(true);
+    };
+    const setAnchorRef = (element) => {
+      anchorRef.current = element;
+    };
+    const setButtonRef = (element) => {
+      setAnchorRef(element);
+      if (typeof ref === "function") ref(element);
+      else if (ref) ref.current = element;
     };
     return /* @__PURE__ */ jsxs7(Fragment, { children: [
-      button ? button(handleOpen) : /* @__PURE__ */ jsx8(IconButton, __spreadValues({ ref, name: icon, onClick: handleOpen, iconProps: { color } }, props)),
+      button ? button(handleOpen, setAnchorRef) : /* @__PURE__ */ jsx8(
+        IconButton,
+        __spreadValues({
+          ref: setButtonRef,
+          name: icon,
+          onClick: handleOpen,
+          iconProps: { color }
+        }, props)
+      ),
       /* @__PURE__ */ jsx8(
         Menu,
         {
-          anchorEl,
+          anchorEl: getAnchorEl,
           keepMounted,
-          open: Boolean(anchorEl),
+          open: isOpen != null ? isOpen : Boolean(anchorEl),
           onClose: handleClose,
           anchorOrigin,
           transformOrigin,
@@ -1983,7 +2009,7 @@ var DateRange = Comp(
 );
 
 // trabecula/components/inputs/dropdown.tsx
-import { useEffect as useEffect6, useRef as useRef3, useState as useState9 } from "react";
+import { useEffect as useEffect6, useRef as useRef4, useState as useState9 } from "react";
 import { Autocomplete as Autocomplete3 } from "@mui/material";
 import Color4 from "color";
 
@@ -2385,9 +2411,9 @@ function Dropdown(_a) {
     () => getValueLabel(findValueOption(options, value), value, freeSolo)
   );
   const [valueOption, setValueOption] = useState9(null);
-  const containerRef = useRef3(null);
-  const isChangedRef = useRef3(false);
-  const isTypingRef = useRef3(false);
+  const containerRef = useRef4(null);
+  const isChangedRef = useRef4(false);
+  const isTypingRef = useRef4(false);
   const { width: inputWidth } = useElementResize(containerRef);
   const { css, cx } = useClasses15({
     dense,
@@ -2633,7 +2659,7 @@ var useClasses15 = makeClasses((props) => {
 });
 
 // trabecula/components/inputs/field.tsx
-import { useContext as useContext2, useId, useLayoutEffect, useRef as useRef4 } from "react";
+import { useContext as useContext2, useId, useLayoutEffect, useRef as useRef5 } from "react";
 
 // trabecula/components/inputs/label-columns.tsx
 import { createContext as createContext2, useCallback as useCallback2, useState as useState10 } from "react";
@@ -2684,7 +2710,7 @@ var Field = ({
   const columns = useContext2(LabelColumnsContext);
   const { css, cx } = useClasses16(null);
   const id = useId();
-  const labelRef = useRef4(null);
+  const labelRef = useRef5(null);
   useLayoutEffect(() => {
     const labelEl = labelRef.current;
     const measure = () => {
@@ -2898,7 +2924,7 @@ var FilterMenu = Comp(
       onClose();
       handleSearch();
     };
-    const renderButton = (onOpen) => /* @__PURE__ */ jsxs18(View, { display: "inline-flex", position: "relative", flex: "none", children: [
+    const renderButton = (onOpen, setAnchorRef) => /* @__PURE__ */ jsxs18(View, { ref: setAnchorRef, display: "inline-flex", position: "relative", flex: "none", children: [
       /* @__PURE__ */ jsx34(
         Button,
         __spreadProps(__spreadValues({}, buttonProps), {
@@ -4015,7 +4041,7 @@ var useHandleClasses = makeClasses({
 });
 
 // trabecula/components/list/sortable-list/sortable-list.tsx
-import { useRef as useRef5, useState as useState17 } from "react";
+import { useRef as useRef6, useState as useState17 } from "react";
 import { jsx as jsx54 } from "react/jsx-runtime";
 var HANDLE_SELECTOR = "[data-sortable-handle]";
 var SortableList = Comp(
@@ -4043,7 +4069,7 @@ var SortableList = Comp(
     ]);
     const { css, cx } = useClasses26({ row });
     const [dropIndex, setDropIndex] = useState17(null);
-    const listRef = useRef5(null);
+    const listRef = useRef6(null);
     const isEmptyTarget = dropIndex !== null && items.length === 0;
     const getDropIndex = (event) => {
       const elements = [...listRef.current.querySelectorAll(":scope > [data-sortable-id]")];
@@ -4328,13 +4354,13 @@ import { createContext as createContext3, useContext as useContext3, useState as
 import { Dialog } from "@mui/material";
 
 // trabecula/components/modals/modal/container/draggable-paper.tsx
-import { useRef as useRef6 } from "react";
+import { useRef as useRef7 } from "react";
 import Draggable from "react-draggable";
 import { Paper } from "@mui/material";
 import { jsx as jsx57 } from "react/jsx-runtime";
 var DraggablePaper = (props) => {
   const { css, cx } = useDraggableClasses(null);
-  const ref = useRef6(null);
+  const ref = useRef7(null);
   return /* @__PURE__ */ jsx57(Draggable, { nodeRef: ref, cancel: '[class*="MuiDialogContent-root"]', children: /* @__PURE__ */ jsx57(Paper, __spreadProps(__spreadValues({}, props), { ref, className: cx(props.className, css.draggable) })) });
 };
 var useDraggableClasses = makeClasses({
@@ -4860,7 +4886,7 @@ var getDataGridPixelValue = (value) => {
 
 // trabecula/components/table/data-grid-header.tsx
 import {
-  useRef as useRef7,
+  useRef as useRef8,
   useState as useState21
 } from "react";
 import { jsx as jsx65, jsxs as jsxs34 } from "react/jsx-runtime";
@@ -4879,7 +4905,7 @@ var DataGridHeader = ({
 }) => {
   const { css, cx } = useClasses33(null);
   const [hoveredColumnKey, setHoveredColumnKey] = useState21(null);
-  const suppressSortClickRef = useRef7(false);
+  const suppressSortClickRef = useRef8(false);
   return /* @__PURE__ */ jsxs34(
     View,
     {
@@ -7359,7 +7385,7 @@ var Pill = Comp(
 );
 
 // trabecula/components/wrappers/server-status-sync.tsx
-import { useEffect as useEffect12, useRef as useRef8, useState as useState28 } from "react";
+import { useEffect as useEffect12, useRef as useRef9, useState as useState28 } from "react";
 import { Fragment as Fragment12, jsx as jsx103, jsxs as jsxs49 } from "react/jsx-runtime";
 var joinStatusLabels = (statuses) => statuses.map(({ label }) => label).join(" / ");
 var ServerStatusSync = ({
@@ -7373,10 +7399,10 @@ var ServerStatusSync = ({
   const [hasStarted, setHasStarted] = useState28(false);
   const [serverToaster] = useState28(() => new Toaster());
   const [startupMessage, setStartupMessage] = useState28(`Starting ${appName} services...`);
-  const pollInterval = useRef8(null);
-  const previousStatusMessage = useRef8(null);
-  const wasApplyingConfig = useRef8(false);
-  const wasDisconnected = useRef8(false);
+  const pollInterval = useRef9(null);
+  const previousStatusMessage = useRef9(null);
+  const wasApplyingConfig = useRef9(false);
+  const wasDisconnected = useRef9(false);
   useEffect12(() => {
     let disposed = false;
     let ready = false;
@@ -7482,10 +7508,10 @@ var ServerStatusSync = ({
 };
 
 // trabecula/components/wrappers/side-scroller.tsx
-import { useEffect as useEffect13, useRef as useRef9, useState as useState29 } from "react";
+import { useEffect as useEffect13, useRef as useRef10, useState as useState29 } from "react";
 import { jsx as jsx104, jsxs as jsxs50 } from "react/jsx-runtime";
 var SideScroller = ({ children, className, innerClassName }) => {
-  const ref = useRef9(null);
+  const ref = useRef10(null);
   const { width } = useElementResize(ref);
   const [buttonVisibility, setButtonVisibility] = useState29({
     isLeftButtonVisible: false,
@@ -8147,4 +8173,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-YUT6VRHL.mjs.map
+//# sourceMappingURL=chunk-KOC3YDLA.mjs.map
