@@ -17,6 +17,7 @@ export interface KanbanBoardCard {
 
 export interface KanbanBoardColumn {
   cards: KanbanBoardCard[];
+  color?: CssColor | null;
   id: string;
   title: string;
   width?: number;
@@ -32,6 +33,7 @@ export interface KanbanProps {
   columns: KanbanBoardColumn[];
   labels: KanbanLabel[];
   onAddCard: (columnId: string) => void;
+  onChangeColumnColor?: (columnId: string, color: CssColor | null) => void;
   /** Called when a card moves within or between columns, with their IDs as the lists it left and joined. */
   onMoveCard: (move: SortableListMove) => void;
   onMoveColumn: (move: SortableListMove) => void;
@@ -52,6 +54,7 @@ export const Kanban = Comp(
     columns,
     labels,
     onAddCard,
+    onChangeColumnColor,
     onMoveCard,
     onMoveColumn,
     onOpenCard,
@@ -123,6 +126,7 @@ export const Kanban = Comp(
                 labelsById={labelsById}
                 width={width}
                 onAddCard={onAddCard}
+                onChangeColor={onChangeColumnColor}
                 onMoveCard={onMoveCard}
                 onOpenCard={onOpenCard}
                 onRemove={onRemoveColumn}

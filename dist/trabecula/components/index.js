@@ -8957,6 +8957,7 @@ var Kanban = Comp(
     columns,
     labels,
     onAddCard,
+    onChangeColumnColor,
     onMoveCard,
     onMoveColumn,
     onOpenCard,
@@ -9017,6 +9018,7 @@ var Kanban = Comp(
                 labelsById,
                 width,
                 onAddCard,
+                onChangeColor: onChangeColumnColor,
                 onMoveCard,
                 onOpenCard,
                 onRemove: onRemoveColumn,
@@ -9085,6 +9087,7 @@ var KanbanCardEditor = Comp(
   ({
     children,
     isLoading,
+    isNew = false,
     labelIds,
     labels,
     notes,
@@ -9102,64 +9105,54 @@ var KanbanCardEditor = Comp(
     const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = (0, import_react23.useState)(false);
     const handleDelete = () => setIsConfirmDeleteOpen(true);
     const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
-    return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(Modal.Container, { isLoading, onClose: onCancel, height: "80%", width: "40rem", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Modal.Header, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Text, { preset: "title", children: "Kanban Card" }) }),
+    return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(Modal.Container, { isLoading, onClose: onCancel, height: "auto", width: "40rem", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Modal.Header, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Text, { preset: "title", children: isNew ? "Add Card" : "Edit Card" }) }),
       /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(Modal.Content, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Input, { header: "Title", value: title, setValue: setTitle, autoFocus: true }),
         /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Input, { header: "Notes", value: notes, setValue: setNotes, multiline: true, minRows: 4 }),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
-          HeaderWrapper,
-          {
-            header: "Labels",
-            column: true,
-            flex: "none",
-            spacing: "0.3rem",
-            padding: { all: "0.3rem" },
-            children: [
-              labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(View, { row: true, align: "center", spacing: "0.5rem", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
-                  Checkbox,
-                  {
-                    checked: labelIds.includes(label.id),
-                    setChecked: (isChecked) => toggleLabel(label.id, isChecked),
-                    flex: "none",
-                    width: "auto"
-                  }
-                ),
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
-                  Input,
-                  {
-                    value: label.label,
-                    setValue: (value) => onChangeLabel(label.id, { label: value }),
-                    dense: true
-                  }
-                ),
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
-                  ColorPicker,
-                  {
-                    value: label.color,
-                    setValue: (color) => onChangeLabel(label.id, { color }),
-                    swatches: colors.swatches,
-                    dense: true
-                  }
-                ),
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
-                  IconButton,
-                  {
-                    name: "Delete",
-                    tooltip: "Remove Label",
-                    onClick: () => onRemoveLabel(label.id)
-                  }
-                )
-              ] }, label.id)),
-              /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { text: "Add Label", icon: "Add", onClick: onAddLabel })
-            ]
-          }
-        ),
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(HeaderWrapper, { header: "Labels", flex: "none", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(View, { column: true, padding: { all: "0.3rem" }, spacing: "0.3rem", children: [
+          labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(View, { row: true, align: "center", spacing: "0.5rem", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+              Checkbox,
+              {
+                checked: labelIds.includes(label.id),
+                setChecked: (isChecked) => toggleLabel(label.id, isChecked),
+                flex: "none",
+                width: "auto"
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+              Input,
+              {
+                value: label.label,
+                setValue: (value) => onChangeLabel(label.id, { label: value }),
+                dense: true
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+              ColorPicker,
+              {
+                value: label.color,
+                setValue: (color) => onChangeLabel(label.id, { color }),
+                swatches: colors.swatches,
+                dense: true
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+              IconButton,
+              {
+                name: "Delete",
+                tooltip: "Remove Label",
+                onClick: () => onRemoveLabel(label.id)
+              }
+            )
+          ] }, label.id)),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { text: "Add Label", icon: "Add", onClick: onAddLabel })
+        ] }) }),
         children
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(Modal.Footer, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { text: "Delete", icon: "Delete", onClick: handleDelete, color: colors.custom.red }),
+        !isNew && /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { text: "Delete", icon: "Delete", onClick: handleDelete, color: colors.custom.red }),
         /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { text: "Cancel", icon: "Close", onClick: onCancel }),
         /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { text: "Save", icon: "Save", onClick: onSave, disabled: !title.trim() })
       ] }),
@@ -9185,6 +9178,7 @@ var KanbanColumn = Comp(
     column,
     labelsById,
     onAddCard,
+    onChangeColor,
     onMoveCard,
     onOpenCard,
     onRemove,
@@ -9193,15 +9187,23 @@ var KanbanColumn = Comp(
     onResizeStart,
     width
   }) => {
+    var _a;
     const { css } = useClasses24(null);
     const [draftTitle, setDraftTitle] = (0, import_react24.useState)(null);
+    const [isColorOpen, setIsColorOpen] = (0, import_react24.useState)(false);
     const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = (0, import_react24.useState)(false);
     const cardCount = column.cards.length;
+    const textColor = column.color ? getContrastText(column.color) : void 0;
     const confirmRemove = () => __async(null, null, function* () {
       onRemove(column.id);
       return true;
     });
     const handleAddCard = () => onAddCard(column.id);
+    const handleColorChange = (color) => onChangeColor(column.id, color);
+    const handleOpenColor = (onClose) => {
+      onClose();
+      setIsColorOpen(true);
+    };
     const handleRemove = (onClose) => {
       onClose();
       if (cardCount > 0) setIsConfirmRemoveOpen(true);
@@ -9217,15 +9219,16 @@ var KanbanColumn = Comp(
     };
     const handleResizeReset = () => onResizeReset(column.id);
     const handleResizeStart = (event) => {
-      var _a, _b;
+      var _a2, _b;
       event.preventDefault();
       event.stopPropagation();
-      onResizeStart(column.id, (_b = (_a = event.currentTarget.parentElement) == null ? void 0 : _a.offsetWidth) != null ? _b : 0, event.clientX);
+      onResizeStart(column.id, (_b = (_a2 = event.currentTarget.parentElement) == null ? void 0 : _a2.offsetWidth) != null ? _b : 0, event.clientX);
     };
     const handleStartRename = (onClose) => {
       onClose();
       setDraftTitle(column.title);
     };
+    const renderColorAnchor = (_onOpen, setAnchorRef) => /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(View, { ref: setAnchorRef });
     return /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(import_jsx_runtime50.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(
         Card,
@@ -9236,7 +9239,11 @@ var KanbanColumn = Comp(
           width: width ? `${width}px` : "100%",
           overflow: "hidden",
           padding: { all: 0 },
-          headerProps: { flex: "none", minHeight: 40, padding: { all: "0 0.3rem" } },
+          headerProps: __spreadProps(__spreadValues({}, column.color ? { bgColor: column.color } : {}), {
+            flex: "none",
+            minHeight: 40,
+            padding: { all: "0 0.3rem" }
+          }),
           header: draftTitle !== null ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
             Input,
             {
@@ -9258,13 +9265,21 @@ var KanbanColumn = Comp(
                 spacing: "0.3rem",
                 padding: { left: "0.3rem" },
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Text, { flex: 1, minWidth: 0, children: column.title }),
+                  /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Text, { color: textColor, flex: 1, minWidth: 0, children: column.title }),
                   /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Chip2, { label: Fmt.commas(cardCount), width: "3rem" })
                 ]
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(IconButton, { name: "Add", tooltip: "Add Card", onClick: handleAddCard }),
-            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(MenuButton, { tooltip: "More Actions", keepMounted: false, children: (onClose) => [
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
+              IconButton,
+              {
+                name: "Add",
+                tooltip: "Add Card",
+                color: textColor,
+                onClick: handleAddCard
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(MenuButton, { tooltip: "More Actions", color: textColor, keepMounted: false, children: (onClose) => [
               /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
                 ListItem,
                 {
@@ -9273,6 +9288,15 @@ var KanbanColumn = Comp(
                   onClick: () => handleStartRename(onClose)
                 },
                 "rename"
+              ),
+              onChangeColor && /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
+                ListItem,
+                {
+                  text: "Color",
+                  icon: "Palette",
+                  onClick: () => handleOpenColor(onClose)
+                },
+                "color"
               ),
               /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
                 ListItem,
@@ -9285,7 +9309,20 @@ var KanbanColumn = Comp(
                 },
                 "remove"
               )
-            ] })
+            ] }),
+            onChangeColor && /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
+              ColorPicker,
+              {
+                value: (_a = column.color) != null ? _a : null,
+                setValue: handleColorChange,
+                swatches: colors.swatches,
+                menuProps: {
+                  button: renderColorAnchor,
+                  isOpen: isColorOpen,
+                  setIsOpen: setIsColorOpen
+                }
+              }
+            )
           ] }),
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(

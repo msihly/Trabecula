@@ -2,6 +2,7 @@ import { FocusEvent, KeyboardEvent, PointerEvent, useState } from "react";
 import {
   Card,
   Chip,
+  ColorPicker,
   Comp,
   ConfirmModal,
   IconButton,
@@ -11,13 +12,14 @@ import {
   KanbanLabel,
   ListItem,
   MenuButton,
+  MenuButtonProps,
   SortableHandle,
   SortableList,
   SortableListMove,
   Text,
   View,
 } from "trabecula/components";
-import { colors, makeClasses } from "trabecula/utils/client";
+import { colors, CssColor, getContrastText, makeClasses } from "trabecula/utils/client";
 import { Fmt, getCountLabel } from "trabecula/utils/common";
 
 const CARD_DRAG_TYPE = "trabecula/kanban-card";
@@ -26,6 +28,7 @@ export interface KanbanColumnProps {
   column: KanbanBoardColumn;
   labelsById: Map<string, KanbanLabel>;
   onAddCard: (columnId: string) => void;
+  onChangeColor?: (columnId: string, color: CssColor | null) => void;
   onMoveCard: (move: SortableListMove) => void;
   onOpenCard: (cardId: string) => void;
   onRemove: (columnId: string) => void;
@@ -40,6 +43,7 @@ export const KanbanColumn = Comp(
     column,
     labelsById,
     onAddCard,
+    onChangeColor,
     onMoveCard,
     onOpenCard,
     onRemove,
@@ -51,9 +55,11 @@ export const KanbanColumn = Comp(
     const { css } = useClasses(null);
 
     const [draftTitle, setDraftTitle] = useState<string>(null);
+    const [isColorOpen, setIsColorOpen] = useState(false);
     const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState(false);
 
     const cardCount = column.cards.length;
+    const textColor = column.color ? getContrastText(column.color) : undefined;
 
     const confirmRemove = async () => {
       onRemove(column.id);
@@ -61,6 +67,13 @@ export const KanbanColumn = Comp(
     };
 
     const handleAddCard = () => onAddCard(column.id);
+
+    const handleColorChange = (color: CssColor | null) => onChangeColor(column.id, color);
+
+    const handleOpenColor = (onClose: () => void) => {
+      onClose();
+      setIsColorOpen(true);
+    };
 
     const handleRemove = (onClose: () => void) => {
       onClose();
@@ -94,6 +107,10 @@ export const KanbanColumn = Comp(
       setDraftTitle(column.title);
     };
 
+    const renderColorAnchor: MenuButtonProps["button"] = (_onOpen, setAnchorRef) => (
+      <View ref={setAnchorRef} />
+    );
+
     return (
       <>
         <Card
@@ -103,7 +120,12 @@ export const KanbanColumn = Comp(
           width={width ? `${width}px` : "100%"}
           overflow="hidden"
           padding={{ all: 0 }}
-          headerProps={{ flex: "none", minHeight: 40, padding: { all: "0 0.3rem" } }}
+          headerProps={{
+            ...(column.color ? { bgColor: column.color } : {}),
+            flex: "none",
+            minHeight: 40,
+            padding: { all: "0 0.3rem" },
+          }}
           header={
             draftTitle !== null ? (
               <Input
@@ -124,16 +146,21 @@ export const KanbanColumn = Comp(
                   spacing="0.3rem"
                   padding={{ left: "0.3rem" }}
                 >
-                  <Text flex={1} minWidth={0}>
+                  <Text color={textColor} flex={1} minWidth={0}>
                     {column.title}
                   </Text>
 
                   <Chip label={Fmt.commas(cardCount)} width="3rem" />
                 </SortableHandle>
 
-                <IconButton name="Add" tooltip="Add Card" onClick={handleAddCard} />
+                <IconButton
+                  name="Add"
+                  tooltip="Add Card"
+                  color={textColor}
+                  onClick={handleAddCard}
+                />
 
-                <MenuButton tooltip="More Actions" keepMounted={false}>
+                <MenuButton tooltip="More Actions" color={textColor} keepMounted={false}>
                   {(onClose) => [
                     <ListItem
                       key="rename"
@@ -141,6 +168,14 @@ export const KanbanColumn = Comp(
                       icon="Edit"
                       onClick={() => handleStartRename(onClose)}
                     />,
+                    onChangeColor && (
+                      <ListItem
+                        key="color"
+                        text="Color"
+                        icon="Palette"
+                        onClick={() => handleOpenColor(onClose)}
+                      />
+                    ),
                     <ListItem
                       key="remove"
                       text="Remove"
@@ -151,6 +186,19 @@ export const KanbanColumn = Comp(
                     />,
                   ]}
                 </MenuButton>
+
+                {onChangeColor && (
+                  <ColorPicker
+                    value={column.color ?? null}
+                    setValue={handleColorChange}
+                    swatches={colors.swatches}
+                    menuProps={{
+                      button: renderColorAnchor,
+                      isOpen: isColorOpen,
+                      setIsOpen: setIsColorOpen,
+                    }}
+                  />
+                )}
               </View>
             )
           }

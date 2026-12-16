@@ -659,6 +659,7 @@ interface KanbanBoardCard {
 }
 interface KanbanBoardColumn {
     cards: KanbanBoardCard[];
+    color?: CssColor | null;
     id: string;
     title: string;
     width?: number;
@@ -672,6 +673,7 @@ interface KanbanProps {
     columns: KanbanBoardColumn[];
     labels: KanbanLabel[];
     onAddCard: (columnId: string) => void;
+    onChangeColumnColor?: (columnId: string, color: CssColor | null) => void;
     /** Called when a card moves within or between columns, with their IDs as the lists it left and joined. */
     onMoveCard: (move: SortableListMove) => void;
     onMoveColumn: (move: SortableListMove) => void;
@@ -693,6 +695,7 @@ interface KanbanCardEditorProps {
     /** More fields below the labels, such as pickers for the items the card links. */
     children?: ReactNode;
     isLoading?: boolean;
+    isNew?: boolean;
     /** The labels the card has. */
     labelIds: string[];
     /** The board's labels, which every card picks from. */
@@ -715,6 +718,7 @@ interface KanbanColumnProps {
     column: KanbanBoardColumn;
     labelsById: Map<string, KanbanLabel>;
     onAddCard: (columnId: string) => void;
+    onChangeColor?: (columnId: string, color: CssColor | null) => void;
     onMoveCard: (move: SortableListMove) => void;
     onOpenCard: (cardId: string) => void;
     onRemove: (columnId: string) => void;

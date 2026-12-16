@@ -19,6 +19,7 @@ export interface KanbanCardEditorProps {
   /** More fields below the labels, such as pickers for the items the card links. */
   children?: ReactNode;
   isLoading?: boolean;
+  isNew?: boolean;
   /** The labels the card has. */
   labelIds: string[];
   /** The board's labels, which every card picks from. */
@@ -40,6 +41,7 @@ export const KanbanCardEditor = Comp(
   ({
     children,
     isLoading,
+    isNew = false,
     labelIds,
     labels,
     notes,
@@ -62,9 +64,9 @@ export const KanbanCardEditor = Comp(
       setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
 
     return (
-      <Modal.Container isLoading={isLoading} onClose={onCancel} height="80%" width="40rem">
+      <Modal.Container isLoading={isLoading} onClose={onCancel} height="auto" width="40rem">
         <Modal.Header>
-          <Text preset="title">{"Kanban Card"}</Text>
+          <Text preset="title">{isNew ? "Add Card" : "Edit Card"}</Text>
         </Modal.Header>
 
         <Modal.Content>
@@ -72,51 +74,49 @@ export const KanbanCardEditor = Comp(
 
           <Input header="Notes" value={notes} setValue={setNotes} multiline minRows={4} />
 
-          <HeaderWrapper
-            header="Labels"
-            column
-            flex="none"
-            spacing="0.3rem"
-            padding={{ all: "0.3rem" }}
-          >
-            {labels.map((label) => (
-              <View key={label.id} row align="center" spacing="0.5rem">
-                <Checkbox
-                  checked={labelIds.includes(label.id)}
-                  setChecked={(isChecked) => toggleLabel(label.id, isChecked)}
-                  flex="none"
-                  width="auto"
-                />
+          <HeaderWrapper header="Labels" flex="none">
+            <View column padding={{ all: "0.3rem" }} spacing="0.3rem">
+              {labels.map((label) => (
+                <View key={label.id} row align="center" spacing="0.5rem">
+                  <Checkbox
+                    checked={labelIds.includes(label.id)}
+                    setChecked={(isChecked) => toggleLabel(label.id, isChecked)}
+                    flex="none"
+                    width="auto"
+                  />
 
-                <Input
-                  value={label.label}
-                  setValue={(value) => onChangeLabel(label.id, { label: value })}
-                  dense
-                />
+                  <Input
+                    value={label.label}
+                    setValue={(value) => onChangeLabel(label.id, { label: value })}
+                    dense
+                  />
 
-                <ColorPicker
-                  value={label.color}
-                  setValue={(color) => onChangeLabel(label.id, { color })}
-                  swatches={colors.swatches}
-                  dense
-                />
+                  <ColorPicker
+                    value={label.color}
+                    setValue={(color) => onChangeLabel(label.id, { color })}
+                    swatches={colors.swatches}
+                    dense
+                  />
 
-                <IconButton
-                  name="Delete"
-                  tooltip="Remove Label"
-                  onClick={() => onRemoveLabel(label.id)}
-                />
-              </View>
-            ))}
+                  <IconButton
+                    name="Delete"
+                    tooltip="Remove Label"
+                    onClick={() => onRemoveLabel(label.id)}
+                  />
+                </View>
+              ))}
 
-            <Button text="Add Label" icon="Add" onClick={onAddLabel} />
+              <Button text="Add Label" icon="Add" onClick={onAddLabel} />
+            </View>
           </HeaderWrapper>
 
           {children}
         </Modal.Content>
 
         <Modal.Footer>
-          <Button text="Delete" icon="Delete" onClick={handleDelete} color={colors.custom.red} />
+          {!isNew && (
+            <Button text="Delete" icon="Delete" onClick={handleDelete} color={colors.custom.red} />
+          )}
 
           <Button text="Cancel" icon="Close" onClick={onCancel} />
 
