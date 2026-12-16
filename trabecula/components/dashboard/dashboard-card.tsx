@@ -12,6 +12,8 @@ import {
 } from "trabecula/components";
 import { colors, makeClasses } from "trabecula/utils/client";
 
+export const DASHBOARD_HOVER_ONLY_CLASS = "dashboard-hover-only";
+
 export interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
   headerLeftNode?: ReactNode;
   /** Controls at the header's right, such as Refresh or Configure, with Remove after them while editing. */
@@ -22,12 +24,20 @@ export interface DashboardCardProps extends Omit<CardProps, "header" | "headerPr
 
 export const DashboardCard = Comp(
   (
-    { children, headerLeftNode, headerRightNode, onRemove, title, ...props }: DashboardCardProps,
+    {
+      children,
+      className,
+      headerLeftNode,
+      headerRightNode,
+      onRemove,
+      title,
+      ...props
+    }: DashboardCardProps,
     ref,
   ) => {
     const isEditing = useContext(DashboardEditingContext);
 
-    const { css } = useClasses(null);
+    const { css, cx } = useClasses(null);
 
     return (
       <Card
@@ -35,6 +45,7 @@ export const DashboardCard = Comp(
         minHeight={0}
         overflow="hidden"
         {...props}
+        className={cx(css.card, className)}
         ref={ref}
         headerProps={{
           className: DASHBOARD_DRAG_HANDLE_CLASS,
@@ -72,6 +83,14 @@ export const DashboardCard = Comp(
 );
 
 const useClasses = makeClasses({
+  card: {
+    [`& .${DASHBOARD_HOVER_ONLY_CLASS}`]: {
+      visibility: "hidden",
+    },
+    [`&:hover .${DASHBOARD_HOVER_ONLY_CLASS}`]: {
+      visibility: "visible",
+    },
+  },
   header: {
     display: "grid",
     gridTemplateColumns: "minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr)",

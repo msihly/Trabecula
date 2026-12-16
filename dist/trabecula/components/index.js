@@ -103,6 +103,7 @@ __export(components_exports, {
   ContextMenuItem: () => ContextMenuItem,
   ContextMenuSubItem: () => ContextMenuSubItem,
   DASHBOARD_DRAG_HANDLE_CLASS: () => DASHBOARD_DRAG_HANDLE_CLASS,
+  DASHBOARD_HOVER_ONLY_CLASS: () => DASHBOARD_HOVER_ONLY_CLASS,
   DEFAULT_INPUT_HEADER_PROPS: () => DEFAULT_INPUT_HEADER_PROPS,
   DENSE_INPUT_PADDING: () => DENSE_INPUT_PADDING,
   DashboardCard: () => DashboardCard,
@@ -6833,11 +6834,26 @@ var useClasses10 = makeClasses({
 // trabecula/components/dashboard/dashboard-card.tsx
 var import_react8 = require("react");
 var import_jsx_runtime19 = require("react/jsx-runtime");
+var DASHBOARD_HOVER_ONLY_CLASS = "dashboard-hover-only";
 var DashboardCard = Comp(
   (_a, ref) => {
-    var _b = _a, { children, headerLeftNode, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerLeftNode", "headerRightNode", "onRemove", "title"]);
+    var _b = _a, {
+      children,
+      className,
+      headerLeftNode,
+      headerRightNode,
+      onRemove,
+      title
+    } = _b, props = __objRest(_b, [
+      "children",
+      "className",
+      "headerLeftNode",
+      "headerRightNode",
+      "onRemove",
+      "title"
+    ]);
     const isEditing = (0, import_react8.useContext)(DashboardEditingContext);
-    const { css } = useClasses11(null);
+    const { css, cx } = useClasses11(null);
     return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
       Card,
       __spreadProps(__spreadValues({
@@ -6845,6 +6861,7 @@ var DashboardCard = Comp(
         minHeight: 0,
         overflow: "hidden"
       }, props), {
+        className: cx(css.card, className),
         ref,
         headerProps: {
           className: DASHBOARD_DRAG_HANDLE_CLASS,
@@ -6870,6 +6887,14 @@ var DashboardCard = Comp(
   }
 );
 var useClasses11 = makeClasses({
+  card: {
+    [`& .${DASHBOARD_HOVER_ONLY_CLASS}`]: {
+      visibility: "hidden"
+    },
+    [`&:hover .${DASHBOARD_HOVER_ONLY_CLASS}`]: {
+      visibility: "visible"
+    }
+  },
   header: {
     display: "grid",
     gridTemplateColumns: "minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr)",
@@ -13533,6 +13558,7 @@ var MuiProvider = ({
   ContextMenuItem,
   ContextMenuSubItem,
   DASHBOARD_DRAG_HANDLE_CLASS,
+  DASHBOARD_HOVER_ONLY_CLASS,
   DEFAULT_INPUT_HEADER_PROPS,
   DENSE_INPUT_PADDING,
   DashboardCard,

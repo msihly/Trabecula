@@ -7010,11 +7010,26 @@ var useClasses9 = makeClasses({
 // trabecula/components/dashboard/dashboard-card.tsx
 var import_react8 = require("react");
 var import_jsx_runtime18 = require("react/jsx-runtime");
+var DASHBOARD_HOVER_ONLY_CLASS = "dashboard-hover-only";
 var DashboardCard = Comp(
   (_a, ref) => {
-    var _b = _a, { children, headerLeftNode, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerLeftNode", "headerRightNode", "onRemove", "title"]);
+    var _b = _a, {
+      children,
+      className,
+      headerLeftNode,
+      headerRightNode,
+      onRemove,
+      title
+    } = _b, props = __objRest(_b, [
+      "children",
+      "className",
+      "headerLeftNode",
+      "headerRightNode",
+      "onRemove",
+      "title"
+    ]);
     const isEditing = (0, import_react8.useContext)(DashboardEditingContext);
-    const { css } = useClasses10(null);
+    const { css, cx } = useClasses10(null);
     return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       Card,
       __spreadProps(__spreadValues({
@@ -7022,6 +7037,7 @@ var DashboardCard = Comp(
         minHeight: 0,
         overflow: "hidden"
       }, props), {
+        className: cx(css.card, className),
         ref,
         headerProps: {
           className: DASHBOARD_DRAG_HANDLE_CLASS,
@@ -7047,6 +7063,14 @@ var DashboardCard = Comp(
   }
 );
 var useClasses10 = makeClasses({
+  card: {
+    [`& .${DASHBOARD_HOVER_ONLY_CLASS}`]: {
+      visibility: "hidden"
+    },
+    [`&:hover .${DASHBOARD_HOVER_ONLY_CLASS}`]: {
+      visibility: "visible"
+    }
+  },
   header: {
     display: "grid",
     gridTemplateColumns: "minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr)",

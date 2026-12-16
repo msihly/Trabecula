@@ -22,6 +22,7 @@ import {
   ContextMenuItem,
   ContextMenuSubItem,
   DASHBOARD_DRAG_HANDLE_CLASS,
+  DASHBOARD_HOVER_ONLY_CLASS,
   DEFAULT_INPUT_HEADER_PROPS,
   DENSE_INPUT_PADDING,
   DashboardCard,
@@ -119,7 +120,7 @@ import {
   useAccordionGroup,
   useAccordionGroupSection,
   usePortalContainer
-} from "../chunk-CZGVC2ZG.mjs";
+} from "../chunk-T7XMIPQ7.mjs";
 import "../chunk-G36S4QKQ.mjs";
 import "../chunk-ERRIWTBG.mjs";
 import "../chunk-5Q6I7MMU.mjs";
@@ -147,6 +148,7 @@ export {
   ContextMenuItem,
   ContextMenuSubItem,
   DASHBOARD_DRAG_HANDLE_CLASS,
+  DASHBOARD_HOVER_ONLY_CLASS,
   DEFAULT_INPUT_HEADER_PROPS,
   DENSE_INPUT_PADDING,
   DashboardCard,
