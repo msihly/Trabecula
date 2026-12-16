@@ -692,7 +692,7 @@ interface KanbanCardProps {
 declare const KanbanCard: react.ForwardRefExoticComponent<KanbanCardProps & react.RefAttributes<HTMLDivElement>>;
 
 interface KanbanCardEditorProps {
-    /** More fields below the labels, such as pickers for the items the card links. */
+    /** More sections below the labels, such as pickers for the items the card links. */
     children?: ReactNode;
     isLoading?: boolean;
     isNew?: boolean;

@@ -1,4 +1,4 @@
-import { P as PaletteColor } from './palette-CCuumPs-.mjs';
+import { P as PaletteColor } from './palette-CCuumPs-.js';
 import * as csstype from 'csstype';
 import { colors as colors$1 } from '@mui/material';
 import { Theme } from '@mui/material/styles';
@@ -13,7 +13,7 @@ type Borders = {
     left?: CSS["borderLeft"];
 };
 declare const makeBorders: (props?: Borders) => {
-    border: csstype.Property.Border<string | number> | readonly NonNullable<csstype.Property.Border<string | number>>[] | readonly (string | (string & {}))[];
+    border: readonly (string | (string & {}))[] | csstype.Property.Border<string | number> | readonly NonNullable<csstype.Property.Border<string | number>>[];
     borderTop: readonly (string | (string & {}))[] | csstype.Property.BorderTop<string | number> | readonly NonNullable<csstype.Property.BorderTop<string | number>>[];
     borderBottom: readonly (string | (string & {}))[] | csstype.Property.BorderBottom<string | number> | readonly NonNullable<csstype.Property.BorderBottom<string | number>>[];
     borderRight: readonly (string | (string & {}))[] | csstype.Property.BorderRight<string | number> | readonly NonNullable<csstype.Property.BorderRight<string | number>>[];

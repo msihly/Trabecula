@@ -9163,52 +9163,56 @@ var KanbanCardEditor = Comp(
     const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = (0, import_react23.useState)(false);
     const handleDelete = () => setIsConfirmDeleteOpen(true);
     const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
-    return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Modal.Container, { isLoading, onClose: onCancel, height: "auto", width: "40rem", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Modal.Container, { isLoading, onClose: onCancel, height: "auto", width: "64rem", children: [
       /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Modal.Header, { children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Text, { preset: "title", children: isNew ? "Add Card" : "Edit Card" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Modal.Content, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Input, { header: "Title", value: title, setValue: setTitle, autoFocus: true }),
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Input, { header: "Notes", value: notes, setValue: setNotes, multiline: true, minRows: 4 }),
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(HeaderWrapper, { header: "Labels", flex: "none", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(View, { column: true, padding: { all: "0.3rem" }, spacing: "0.3rem", children: [
-          labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(View, { row: true, align: "center", spacing: "0.5rem", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
-              Checkbox,
-              {
-                checked: labelIds.includes(label.id),
-                setChecked: (isChecked) => toggleLabel(label.id, isChecked),
-                flex: "none",
-                width: "auto"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
-              Input,
-              {
-                value: label.label,
-                setValue: (value) => onChangeLabel(label.id, { label: value }),
-                dense: true
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
-              ColorPicker,
-              {
-                value: label.color,
-                setValue: (color) => onChangeLabel(label.id, { color }),
-                swatches: colors.swatches,
-                dense: true
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
-              IconButton,
-              {
-                name: "Delete",
-                tooltip: "Remove Label",
-                onClick: () => onRemoveLabel(label.id)
-              }
-            )
-          ] }, label.id)),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { text: "Add Label", icon: "Add", onClick: onAddLabel })
-        ] }) }),
-        children
-      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Modal.Content, { children: /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(View, { row: true, align: "flex-start", spacing: "0.5rem", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(View, { column: true, flex: 2, minWidth: 0, spacing: "0.5rem", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Input, { header: "Title", value: title, setValue: setTitle, autoFocus: true }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Input, { header: "Notes", value: notes, setValue: setNotes, multiline: true, minRows: 12 })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(View, { column: true, flex: 1, minWidth: 0, spacing: "0.5rem", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Card, { header: "Labels", spacing: "0.3rem", children: [
+            labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(View, { row: true, align: "center", spacing: "0.5rem", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+                Checkbox,
+                {
+                  checked: labelIds.includes(label.id),
+                  setChecked: (isChecked) => toggleLabel(label.id, isChecked),
+                  flex: "none",
+                  width: "auto"
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+                Input,
+                {
+                  value: label.label,
+                  setValue: (value) => onChangeLabel(label.id, { label: value }),
+                  dense: true
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+                ColorPicker,
+                {
+                  value: label.color,
+                  setValue: (color) => onChangeLabel(label.id, { color }),
+                  swatches: colors.swatches,
+                  dense: true
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+                IconButton,
+                {
+                  name: "Delete",
+                  tooltip: "Remove Label",
+                  onClick: () => onRemoveLabel(label.id)
+                }
+              )
+            ] }, label.id)),
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { text: "Add Label", icon: "Add", onClick: onAddLabel })
+          ] }),
+          children
+        ] })
+      ] }) }),
       /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Modal.Footer, { children: [
         !isNew && /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { text: "Delete", icon: "Delete", onClick: handleDelete, color: colors.custom.red }),
         /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { text: "Cancel", icon: "Close", onClick: onCancel }),

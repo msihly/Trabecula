@@ -1,11 +1,11 @@
 import { ReactNode, useState } from "react";
 import {
   Button,
+  Card,
   Checkbox,
   ColorPicker,
   Comp,
   ConfirmModal,
-  HeaderWrapper,
   IconButton,
   Input,
   KanbanLabel,
@@ -16,7 +16,7 @@ import {
 import { colors } from "trabecula/utils/client";
 
 export interface KanbanCardEditorProps {
-  /** More fields below the labels, such as pickers for the items the card links. */
+  /** More sections below the labels, such as pickers for the items the card links. */
   children?: ReactNode;
   isLoading?: boolean;
   isNew?: boolean;
@@ -64,53 +64,57 @@ export const KanbanCardEditor = Comp(
       setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
 
     return (
-      <Modal.Container isLoading={isLoading} onClose={onCancel} height="auto" width="40rem">
+      <Modal.Container isLoading={isLoading} onClose={onCancel} height="auto" width="64rem">
         <Modal.Header>
           <Text preset="title">{isNew ? "Add Card" : "Edit Card"}</Text>
         </Modal.Header>
 
         <Modal.Content>
-          <Input header="Title" value={title} setValue={setTitle} autoFocus />
+          <View row align="flex-start" spacing="0.5rem">
+            <View column flex={2} minWidth={0} spacing="0.5rem">
+              <Input header="Title" value={title} setValue={setTitle} autoFocus />
 
-          <Input header="Notes" value={notes} setValue={setNotes} multiline minRows={4} />
-
-          <HeaderWrapper header="Labels" flex="none">
-            <View column padding={{ all: "0.3rem" }} spacing="0.3rem">
-              {labels.map((label) => (
-                <View key={label.id} row align="center" spacing="0.5rem">
-                  <Checkbox
-                    checked={labelIds.includes(label.id)}
-                    setChecked={(isChecked) => toggleLabel(label.id, isChecked)}
-                    flex="none"
-                    width="auto"
-                  />
-
-                  <Input
-                    value={label.label}
-                    setValue={(value) => onChangeLabel(label.id, { label: value })}
-                    dense
-                  />
-
-                  <ColorPicker
-                    value={label.color}
-                    setValue={(color) => onChangeLabel(label.id, { color })}
-                    swatches={colors.swatches}
-                    dense
-                  />
-
-                  <IconButton
-                    name="Delete"
-                    tooltip="Remove Label"
-                    onClick={() => onRemoveLabel(label.id)}
-                  />
-                </View>
-              ))}
-
-              <Button text="Add Label" icon="Add" onClick={onAddLabel} />
+              <Input header="Notes" value={notes} setValue={setNotes} multiline minRows={12} />
             </View>
-          </HeaderWrapper>
 
-          {children}
+            <View column flex={1} minWidth={0} spacing="0.5rem">
+              <Card header="Labels" spacing="0.3rem">
+                {labels.map((label) => (
+                  <View key={label.id} row align="center" spacing="0.5rem">
+                    <Checkbox
+                      checked={labelIds.includes(label.id)}
+                      setChecked={(isChecked) => toggleLabel(label.id, isChecked)}
+                      flex="none"
+                      width="auto"
+                    />
+
+                    <Input
+                      value={label.label}
+                      setValue={(value) => onChangeLabel(label.id, { label: value })}
+                      dense
+                    />
+
+                    <ColorPicker
+                      value={label.color}
+                      setValue={(color) => onChangeLabel(label.id, { color })}
+                      swatches={colors.swatches}
+                      dense
+                    />
+
+                    <IconButton
+                      name="Delete"
+                      tooltip="Remove Label"
+                      onClick={() => onRemoveLabel(label.id)}
+                    />
+                  </View>
+                ))}
+
+                <Button text="Add Label" icon="Add" onClick={onAddLabel} />
+              </Card>
+
+              {children}
+            </View>
+          </View>
         </Modal.Content>
 
         <Modal.Footer>

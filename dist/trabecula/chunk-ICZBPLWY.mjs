@@ -3784,52 +3784,56 @@ var KanbanCardEditor = Comp(
     const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState17(false);
     const handleDelete = () => setIsConfirmDeleteOpen(true);
     const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
-    return /* @__PURE__ */ jsxs25(Modal.Container, { isLoading, onClose: onCancel, height: "auto", width: "40rem", children: [
+    return /* @__PURE__ */ jsxs25(Modal.Container, { isLoading, onClose: onCancel, height: "auto", width: "64rem", children: [
       /* @__PURE__ */ jsx48(Modal.Header, { children: /* @__PURE__ */ jsx48(Text, { preset: "title", children: isNew ? "Add Card" : "Edit Card" }) }),
-      /* @__PURE__ */ jsxs25(Modal.Content, { children: [
-        /* @__PURE__ */ jsx48(Input, { header: "Title", value: title, setValue: setTitle, autoFocus: true }),
-        /* @__PURE__ */ jsx48(Input, { header: "Notes", value: notes, setValue: setNotes, multiline: true, minRows: 4 }),
-        /* @__PURE__ */ jsx48(HeaderWrapper, { header: "Labels", flex: "none", children: /* @__PURE__ */ jsxs25(View, { column: true, padding: { all: "0.3rem" }, spacing: "0.3rem", children: [
-          labels.map((label) => /* @__PURE__ */ jsxs25(View, { row: true, align: "center", spacing: "0.5rem", children: [
-            /* @__PURE__ */ jsx48(
-              Checkbox,
-              {
-                checked: labelIds.includes(label.id),
-                setChecked: (isChecked) => toggleLabel(label.id, isChecked),
-                flex: "none",
-                width: "auto"
-              }
-            ),
-            /* @__PURE__ */ jsx48(
-              Input,
-              {
-                value: label.label,
-                setValue: (value) => onChangeLabel(label.id, { label: value }),
-                dense: true
-              }
-            ),
-            /* @__PURE__ */ jsx48(
-              ColorPicker,
-              {
-                value: label.color,
-                setValue: (color) => onChangeLabel(label.id, { color }),
-                swatches: colors.swatches,
-                dense: true
-              }
-            ),
-            /* @__PURE__ */ jsx48(
-              IconButton,
-              {
-                name: "Delete",
-                tooltip: "Remove Label",
-                onClick: () => onRemoveLabel(label.id)
-              }
-            )
-          ] }, label.id)),
-          /* @__PURE__ */ jsx48(Button, { text: "Add Label", icon: "Add", onClick: onAddLabel })
-        ] }) }),
-        children
-      ] }),
+      /* @__PURE__ */ jsx48(Modal.Content, { children: /* @__PURE__ */ jsxs25(View, { row: true, align: "flex-start", spacing: "0.5rem", children: [
+        /* @__PURE__ */ jsxs25(View, { column: true, flex: 2, minWidth: 0, spacing: "0.5rem", children: [
+          /* @__PURE__ */ jsx48(Input, { header: "Title", value: title, setValue: setTitle, autoFocus: true }),
+          /* @__PURE__ */ jsx48(Input, { header: "Notes", value: notes, setValue: setNotes, multiline: true, minRows: 12 })
+        ] }),
+        /* @__PURE__ */ jsxs25(View, { column: true, flex: 1, minWidth: 0, spacing: "0.5rem", children: [
+          /* @__PURE__ */ jsxs25(Card, { header: "Labels", spacing: "0.3rem", children: [
+            labels.map((label) => /* @__PURE__ */ jsxs25(View, { row: true, align: "center", spacing: "0.5rem", children: [
+              /* @__PURE__ */ jsx48(
+                Checkbox,
+                {
+                  checked: labelIds.includes(label.id),
+                  setChecked: (isChecked) => toggleLabel(label.id, isChecked),
+                  flex: "none",
+                  width: "auto"
+                }
+              ),
+              /* @__PURE__ */ jsx48(
+                Input,
+                {
+                  value: label.label,
+                  setValue: (value) => onChangeLabel(label.id, { label: value }),
+                  dense: true
+                }
+              ),
+              /* @__PURE__ */ jsx48(
+                ColorPicker,
+                {
+                  value: label.color,
+                  setValue: (color) => onChangeLabel(label.id, { color }),
+                  swatches: colors.swatches,
+                  dense: true
+                }
+              ),
+              /* @__PURE__ */ jsx48(
+                IconButton,
+                {
+                  name: "Delete",
+                  tooltip: "Remove Label",
+                  onClick: () => onRemoveLabel(label.id)
+                }
+              )
+            ] }, label.id)),
+            /* @__PURE__ */ jsx48(Button, { text: "Add Label", icon: "Add", onClick: onAddLabel })
+          ] }),
+          children
+        ] })
+      ] }) }),
       /* @__PURE__ */ jsxs25(Modal.Footer, { children: [
         !isNew && /* @__PURE__ */ jsx48(Button, { text: "Delete", icon: "Delete", onClick: handleDelete, color: colors.custom.red }),
         /* @__PURE__ */ jsx48(Button, { text: "Cancel", icon: "Close", onClick: onCancel }),
@@ -8355,4 +8359,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-IR4IQ3NK.mjs.map
+//# sourceMappingURL=chunk-ICZBPLWY.mjs.map
