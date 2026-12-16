@@ -10,6 +10,7 @@ interface DragData {
 }
 
 export interface SortableListItem {
+  flex?: CSS["flex"];
   id: string;
   node: ReactNode;
 }
@@ -140,6 +141,7 @@ export const SortableList = Comp(
           items.map((item, index) => (
             <View
               key={item.id}
+              flex={item.flex}
               draggable={!hasHandles && !isDisabled}
               onDragStart={(event) => handleDragStart(event, item.id)}
               className={cx(

@@ -661,6 +661,7 @@ interface KanbanBoardColumn {
     cards: KanbanBoardCard[];
     id: string;
     title: string;
+    width?: number;
 }
 interface KanbanLabel {
     color: CssColor | null;
@@ -677,6 +678,7 @@ interface KanbanProps {
     onOpenCard: (cardId: string) => void;
     onRemoveColumn: (columnId: string) => void;
     onRenameColumn: (columnId: string, title: string) => void;
+    onResizeColumn?: (columnId: string, width: number | null) => void;
 }
 declare const Kanban: react.ForwardRefExoticComponent<KanbanProps & react.RefAttributes<HTMLDivElement>>;
 
@@ -717,6 +719,9 @@ interface KanbanColumnProps {
     onOpenCard: (cardId: string) => void;
     onRemove: (columnId: string) => void;
     onRename: (columnId: string, title: string) => void;
+    onResizeReset?: (columnId: string) => void;
+    onResizeStart?: (columnId: string, startWidth: number, startClientX: number) => void;
+    width?: number;
 }
 declare const KanbanColumn: react.ForwardRefExoticComponent<KanbanColumnProps & react.RefAttributes<HTMLDivElement>>;
 
@@ -754,6 +759,7 @@ interface SortableHandleProps extends ViewProps {
 declare const SortableHandle: react.ForwardRefExoticComponent<SortableHandleProps & react.RefAttributes<HTMLDivElement>>;
 
 interface SortableListItem {
+    flex?: CSS["flex"];
     id: string;
     node: ReactNode;
 }

@@ -1,22 +1,23 @@
-import { FocusEvent, KeyboardEvent, useState } from "react";
+import { FocusEvent, KeyboardEvent, PointerEvent, useState } from "react";
 import {
   Card,
   Chip,
   Comp,
   ConfirmModal,
-  Icon,
   IconButton,
   Input,
   KanbanBoardColumn,
   KanbanCard,
   KanbanLabel,
+  ListItem,
+  MenuButton,
   SortableHandle,
   SortableList,
   SortableListMove,
   Text,
   View,
 } from "trabecula/components";
-import { colors } from "trabecula/utils/client";
+import { colors, makeClasses } from "trabecula/utils/client";
 import { Fmt, getCountLabel } from "trabecula/utils/common";
 
 const CARD_DRAG_TYPE = "trabecula/kanban-card";
@@ -29,6 +30,9 @@ export interface KanbanColumnProps {
   onOpenCard: (cardId: string) => void;
   onRemove: (columnId: string) => void;
   onRename: (columnId: string, title: string) => void;
+  onResizeReset?: (columnId: string) => void;
+  onResizeStart?: (columnId: string, startWidth: number, startClientX: number) => void;
+  width?: number;
 }
 
 export const KanbanColumn = Comp(
@@ -40,7 +44,12 @@ export const KanbanColumn = Comp(
     onOpenCard,
     onRemove,
     onRename,
+    onResizeReset,
+    onResizeStart,
+    width,
   }: KanbanColumnProps) => {
+    const { css } = useClasses(null);
+
     const [draftTitle, setDraftTitle] = useState<string>(null);
     const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState(false);
 
@@ -53,7 +62,9 @@ export const KanbanColumn = Comp(
 
     const handleAddCard = () => onAddCard(column.id);
 
-    const handleRemove = () => {
+    const handleRemove = (onClose: () => void) => {
+      onClose();
+
       if (cardCount > 0) setIsConfirmRemoveOpen(true);
       else onRemove(column.id);
     };
@@ -70,72 +81,128 @@ export const KanbanColumn = Comp(
       if (event.key === "Enter") (event.target as HTMLInputElement).blur();
     };
 
-    const handleStartRename = () => setDraftTitle(column.title);
+    const handleResizeReset = () => onResizeReset(column.id);
+
+    const handleResizeStart = (event: PointerEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onResizeStart(column.id, event.currentTarget.parentElement?.offsetWidth ?? 0, event.clientX);
+    };
+
+    const handleStartRename = (onClose: () => void) => {
+      onClose();
+      setDraftTitle(column.title);
+    };
 
     return (
-      <Card
-        flex={1}
-        minHeight={0}
-        width="18rem"
-        overflow="hidden"
-        padding={{ all: 0 }}
-        headerProps={{ flex: "none", minHeight: 40, padding: { all: "0 0.3rem" } }}
-        header={
-          draftTitle !== null ? (
-            <Input
-              value={draftTitle}
-              setValue={setDraftTitle}
-              onBlur={handleRenameBlur}
-              onKeyDown={handleRenameKeyDown}
-              autoFocus
-              dense
-            />
-          ) : (
-            <View row flex={1} align="center" minWidth={0}>
-              <SortableHandle row flex={1} align="center" minWidth={0} spacing="0.3rem">
-                <Icon name="DragIndicator" color={colors.custom.lightGrey} />
-
-                <Text flex={1} minWidth={0}>
-                  {column.title}
-                </Text>
-
-                <Chip label={Fmt.commas(cardCount)} width="3rem" />
-              </SortableHandle>
-
-              <IconButton name="Add" tooltip="Add Card" onClick={handleAddCard} />
-
-              <IconButton name="Edit" tooltip="Rename" onClick={handleStartRename} />
-
-              <IconButton name="Delete" tooltip="Remove" onClick={handleRemove} />
-            </View>
-          )
-        }
-      >
-        <SortableList
-          dragType={CARD_DRAG_TYPE}
-          listId={column.id}
-          items={column.cards.map((card) => ({
-            id: card.id,
-            node: <KanbanCard card={card} labelsById={labelsById} onOpen={onOpenCard} />,
-          }))}
-          onMove={onMoveCard}
+      <>
+        <Card
           flex={1}
           minHeight={0}
-          overflow="hidden auto"
-          padding={{ all: "0.3rem" }}
-          spacing="0.3rem"
-        />
+          minWidth={width ? undefined : "16rem"}
+          width={width ? `${width}px` : "100%"}
+          overflow="hidden"
+          padding={{ all: 0 }}
+          headerProps={{ flex: "none", minHeight: 40, padding: { all: "0 0.3rem" } }}
+          header={
+            draftTitle !== null ? (
+              <Input
+                value={draftTitle}
+                setValue={setDraftTitle}
+                onBlur={handleRenameBlur}
+                onKeyDown={handleRenameKeyDown}
+                autoFocus
+                dense
+              />
+            ) : (
+              <View row flex={1} align="center" minWidth={0}>
+                <SortableHandle
+                  row
+                  flex={1}
+                  align="center"
+                  minWidth={0}
+                  spacing="0.3rem"
+                  padding={{ left: "0.3rem" }}
+                >
+                  <Text flex={1} minWidth={0}>
+                    {column.title}
+                  </Text>
 
-        {isConfirmRemoveOpen && (
-          <ConfirmModal
-            headerText="Remove Column"
-            subText={`Remove ${column.title} and its ${getCountLabel(cardCount, "card")}?`}
-            confirmText="Remove"
-            onConfirm={confirmRemove}
-            setVisible={setIsConfirmRemoveOpen}
+                  <Chip label={Fmt.commas(cardCount)} width="3rem" />
+                </SortableHandle>
+
+                <IconButton name="Add" tooltip="Add Card" onClick={handleAddCard} />
+
+                <MenuButton tooltip="More Actions" keepMounted={false}>
+                  {(onClose) => [
+                    <ListItem
+                      key="rename"
+                      text="Rename"
+                      icon="Edit"
+                      onClick={() => handleStartRename(onClose)}
+                    />,
+                    <ListItem
+                      key="remove"
+                      text="Remove"
+                      icon="Delete"
+                      color={colors.custom.red}
+                      iconProps={{ color: colors.custom.red }}
+                      onClick={() => handleRemove(onClose)}
+                    />,
+                  ]}
+                </MenuButton>
+              </View>
+            )
+          }
+        >
+          <SortableList
+            dragType={CARD_DRAG_TYPE}
+            listId={column.id}
+            items={column.cards.map((card) => ({
+              id: card.id,
+              node: <KanbanCard card={card} labelsById={labelsById} onOpen={onOpenCard} />,
+            }))}
+            onMove={onMoveCard}
+            flex={1}
+            minHeight={0}
+            overflow="hidden auto"
+            padding={{ all: "0.3rem" }}
+            spacing="0.3rem"
+          />
+
+          {isConfirmRemoveOpen && (
+            <ConfirmModal
+              headerText="Remove Column"
+              subText={`Remove ${column.title} and its ${getCountLabel(cardCount, "card")}?`}
+              confirmText="Remove"
+              onConfirm={confirmRemove}
+              setVisible={setIsConfirmRemoveOpen}
+            />
+          )}
+        </Card>
+
+        {onResizeStart && (
+          <View
+            className={css.resizeHandle}
+            cursor="col-resize"
+            position="absolute"
+            onDoubleClick={handleResizeReset}
+            onPointerDown={handleResizeStart}
           />
         )}
-      </Card>
+      </>
     );
   },
 );
+
+const useClasses = makeClasses({
+  resizeHandle: {
+    bottom: 0,
+    right: "-0.45rem",
+    top: 0,
+    width: "0.4rem",
+    "&:hover": {
+      background: colors.custom.blue,
+    },
+  },
+});

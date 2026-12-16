@@ -9006,8 +9006,10 @@ var import_TimePicker = require("@mui/x-date-pickers/TimePicker");
 var import_jsx_runtime45 = require("react/jsx-runtime");
 
 // trabecula/components/kanban/kanban.tsx
+var import_react22 = require("react");
 var import_jsx_runtime46 = require("react/jsx-runtime");
 var COLUMN_DRAG_TYPE = "trabecula/kanban-column";
+var MIN_COLUMN_WIDTH = 192;
 var Kanban = Comp(
   ({
     columns,
@@ -9017,30 +9019,72 @@ var Kanban = Comp(
     onMoveColumn,
     onOpenCard,
     onRemoveColumn,
-    onRenameColumn
+    onRenameColumn,
+    onResizeColumn
   }) => {
+    const [columnResize, setColumnResize] = (0, import_react22.useState)(null);
+    const [resizeWidth, setResizeWidth] = (0, import_react22.useState)(null);
     const labelsById = new Map(labels.map((label) => [label.id, label]));
+    (0, import_react22.useEffect)(() => {
+      if (!columnResize) return;
+      const bodyCursor = document.body.style.cursor;
+      const bodyUserSelect = document.body.style.userSelect;
+      let width = null;
+      const handlePointerMove = (event) => {
+        width = Math.max(
+          MIN_COLUMN_WIDTH,
+          Math.round(columnResize.startWidth + event.clientX - columnResize.startClientX)
+        );
+        setResizeWidth(width);
+      };
+      const handlePointerUp = () => {
+        if (width !== null) onResizeColumn(columnResize.id, width);
+        setColumnResize(null);
+        setResizeWidth(null);
+      };
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+      document.addEventListener("pointermove", handlePointerMove);
+      document.addEventListener("pointerup", handlePointerUp);
+      return () => {
+        document.body.style.cursor = bodyCursor;
+        document.body.style.userSelect = bodyUserSelect;
+        document.removeEventListener("pointermove", handlePointerMove);
+        document.removeEventListener("pointerup", handlePointerUp);
+      };
+    }, [columnResize]);
+    const handleResizeReset = (columnId) => onResizeColumn(columnId, null);
+    const handleResizeStart = (id, startWidth, startClientX) => {
+      if (startWidth) setColumnResize({ id, startClientX, startWidth });
+    };
     return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
       SortableList,
       {
         row: true,
         hasHandles: true,
         dragType: COLUMN_DRAG_TYPE,
-        items: columns.map((column) => ({
-          id: column.id,
-          node: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
-            KanbanColumn,
-            {
-              column,
-              labelsById,
-              onAddCard,
-              onMoveCard,
-              onOpenCard,
-              onRemove: onRemoveColumn,
-              onRename: onRenameColumn
-            }
-          )
-        })),
+        items: columns.map((column) => {
+          const width = column.id === (columnResize == null ? void 0 : columnResize.id) && resizeWidth !== null ? resizeWidth : column.width;
+          return {
+            flex: width ? "none" : "1 1 0",
+            id: column.id,
+            node: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+              KanbanColumn,
+              {
+                column,
+                labelsById,
+                width,
+                onAddCard,
+                onMoveCard,
+                onOpenCard,
+                onRemove: onRemoveColumn,
+                onRename: onRenameColumn,
+                onResizeReset: onResizeColumn ? handleResizeReset : void 0,
+                onResizeStart: onResizeColumn ? handleResizeStart : void 0
+              }
+            )
+          };
+        }),
         noItemsText: "No columns",
         onMove: onMoveColumn,
         flex: 1,
@@ -9093,7 +9137,7 @@ var useClasses22 = makeClasses({
 });
 
 // trabecula/components/kanban/kanban-card-editor.tsx
-var import_react22 = require("react");
+var import_react23 = require("react");
 var import_jsx_runtime48 = require("react/jsx-runtime");
 var KanbanCardEditor = Comp(
   ({
@@ -9113,7 +9157,7 @@ var KanbanCardEditor = Comp(
     setTitle,
     title
   }) => {
-    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = (0, import_react22.useState)(false);
+    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = (0, import_react23.useState)(false);
     const handleDelete = () => setIsConfirmDeleteOpen(true);
     const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
     return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Modal.Container, { isLoading, onClose: onCancel, height: "80%", width: "40rem", children: [
@@ -9191,7 +9235,7 @@ var KanbanCardEditor = Comp(
 );
 
 // trabecula/components/kanban/kanban-column.tsx
-var import_react23 = require("react");
+var import_react24 = require("react");
 var import_jsx_runtime49 = require("react/jsx-runtime");
 var CARD_DRAG_TYPE = "trabecula/kanban-card";
 var KanbanColumn = Comp(
@@ -9202,17 +9246,22 @@ var KanbanColumn = Comp(
     onMoveCard,
     onOpenCard,
     onRemove,
-    onRename
+    onRename,
+    onResizeReset,
+    onResizeStart,
+    width
   }) => {
-    const [draftTitle, setDraftTitle] = (0, import_react23.useState)(null);
-    const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = (0, import_react23.useState)(false);
+    const { css } = useClasses23(null);
+    const [draftTitle, setDraftTitle] = (0, import_react24.useState)(null);
+    const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = (0, import_react24.useState)(false);
     const cardCount = column.cards.length;
     const confirmRemove = () => __async(null, null, function* () {
       onRemove(column.id);
       return true;
     });
     const handleAddCard = () => onAddCard(column.id);
-    const handleRemove = () => {
+    const handleRemove = (onClose) => {
+      onClose();
       if (cardCount > 0) setIsConfirmRemoveOpen(true);
       else onRemove(column.id);
     };
@@ -9224,73 +9273,137 @@ var KanbanColumn = Comp(
     const handleRenameKeyDown = (event) => {
       if (event.key === "Enter") event.target.blur();
     };
-    const handleStartRename = () => setDraftTitle(column.title);
-    return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
-      Card,
-      {
-        flex: 1,
-        minHeight: 0,
-        width: "18rem",
-        overflow: "hidden",
-        padding: { all: 0 },
-        headerProps: { flex: "none", minHeight: 40, padding: { all: "0 0.3rem" } },
-        header: draftTitle !== null ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
-          Input,
-          {
-            value: draftTitle,
-            setValue: setDraftTitle,
-            onBlur: handleRenameBlur,
-            onKeyDown: handleRenameKeyDown,
-            autoFocus: true,
-            dense: true
-          }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(View, { row: true, flex: 1, align: "center", minWidth: 0, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(SortableHandle, { row: true, flex: 1, align: "center", minWidth: 0, spacing: "0.3rem", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }),
-            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Text, { flex: 1, minWidth: 0, children: column.title }),
-            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Chip2, { label: Fmt.commas(cardCount), width: "3rem" })
+    const handleResizeReset = () => onResizeReset(column.id);
+    const handleResizeStart = (event) => {
+      var _a, _b;
+      event.preventDefault();
+      event.stopPropagation();
+      onResizeStart(column.id, (_b = (_a = event.currentTarget.parentElement) == null ? void 0 : _a.offsetWidth) != null ? _b : 0, event.clientX);
+    };
+    const handleStartRename = (onClose) => {
+      onClose();
+      setDraftTitle(column.title);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(import_jsx_runtime49.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
+        Card,
+        {
+          flex: 1,
+          minHeight: 0,
+          minWidth: width ? void 0 : "16rem",
+          width: width ? `${width}px` : "100%",
+          overflow: "hidden",
+          padding: { all: 0 },
+          headerProps: { flex: "none", minHeight: 40, padding: { all: "0 0.3rem" } },
+          header: draftTitle !== null ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+            Input,
+            {
+              value: draftTitle,
+              setValue: setDraftTitle,
+              onBlur: handleRenameBlur,
+              onKeyDown: handleRenameKeyDown,
+              autoFocus: true,
+              dense: true
+            }
+          ) : /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(View, { row: true, flex: 1, align: "center", minWidth: 0, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
+              SortableHandle,
+              {
+                row: true,
+                flex: 1,
+                align: "center",
+                minWidth: 0,
+                spacing: "0.3rem",
+                padding: { left: "0.3rem" },
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Text, { flex: 1, minWidth: 0, children: column.title }),
+                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Chip2, { label: Fmt.commas(cardCount), width: "3rem" })
+                ]
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(IconButton, { name: "Add", tooltip: "Add Card", onClick: handleAddCard }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(MenuButton, { tooltip: "More Actions", keepMounted: false, children: (onClose) => [
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+                ListItem,
+                {
+                  text: "Rename",
+                  icon: "Edit",
+                  onClick: () => handleStartRename(onClose)
+                },
+                "rename"
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+                ListItem,
+                {
+                  text: "Remove",
+                  icon: "Delete",
+                  color: colors.custom.red,
+                  iconProps: { color: colors.custom.red },
+                  onClick: () => handleRemove(onClose)
+                },
+                "remove"
+              )
+            ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(IconButton, { name: "Add", tooltip: "Add Card", onClick: handleAddCard }),
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(IconButton, { name: "Edit", tooltip: "Rename", onClick: handleStartRename }),
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(IconButton, { name: "Delete", tooltip: "Remove", onClick: handleRemove })
-        ] }),
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
-            SortableList,
-            {
-              dragType: CARD_DRAG_TYPE,
-              listId: column.id,
-              items: column.cards.map((card) => ({
-                id: card.id,
-                node: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(KanbanCard, { card, labelsById, onOpen: onOpenCard })
-              })),
-              onMove: onMoveCard,
-              flex: 1,
-              minHeight: 0,
-              overflow: "hidden auto",
-              padding: { all: "0.3rem" },
-              spacing: "0.3rem"
-            }
-          ),
-          isConfirmRemoveOpen && /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
-            ConfirmModal,
-            {
-              headerText: "Remove Column",
-              subText: `Remove ${column.title} and its ${getCountLabel(cardCount, "card")}?`,
-              confirmText: "Remove",
-              onConfirm: confirmRemove,
-              setVisible: setIsConfirmRemoveOpen
-            }
-          )
-        ]
-      }
-    );
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+              SortableList,
+              {
+                dragType: CARD_DRAG_TYPE,
+                listId: column.id,
+                items: column.cards.map((card) => ({
+                  id: card.id,
+                  node: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(KanbanCard, { card, labelsById, onOpen: onOpenCard })
+                })),
+                onMove: onMoveCard,
+                flex: 1,
+                minHeight: 0,
+                overflow: "hidden auto",
+                padding: { all: "0.3rem" },
+                spacing: "0.3rem"
+              }
+            ),
+            isConfirmRemoveOpen && /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+              ConfirmModal,
+              {
+                headerText: "Remove Column",
+                subText: `Remove ${column.title} and its ${getCountLabel(cardCount, "card")}?`,
+                confirmText: "Remove",
+                onConfirm: confirmRemove,
+                setVisible: setIsConfirmRemoveOpen
+              }
+            )
+          ]
+        }
+      ),
+      onResizeStart && /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+        View,
+        {
+          className: css.resizeHandle,
+          cursor: "col-resize",
+          position: "absolute",
+          onDoubleClick: handleResizeReset,
+          onPointerDown: handleResizeStart
+        }
+      )
+    ] });
   }
 );
+var useClasses23 = makeClasses({
+  resizeHandle: {
+    bottom: 0,
+    right: "-0.45rem",
+    top: 0,
+    width: "0.4rem",
+    "&:hover": {
+      background: colors.custom.blue
+    }
+  }
+});
 
 // trabecula/components/list/detail-rows.tsx
 var import_jsx_runtime50 = require("react/jsx-runtime");
-var useClasses23 = makeClasses((props) => ({
+var useClasses24 = makeClasses((props) => ({
   label: {
     flexShrink: 0,
     marginRight: "1rem",
@@ -9313,7 +9426,7 @@ var useClasses23 = makeClasses((props) => ({
 // trabecula/components/list/list.tsx
 var import_material12 = require("@mui/material");
 var import_jsx_runtime51 = require("react/jsx-runtime");
-var useClasses24 = makeClasses((props) => ({
+var useClasses25 = makeClasses((props) => ({
   list: {
     padding: 0,
     "& > *:not(:last-child)": {
@@ -9325,7 +9438,66 @@ var useClasses24 = makeClasses((props) => ({
 // trabecula/components/list/list-item.tsx
 var import_material13 = require("@mui/material");
 var import_jsx_runtime52 = require("react/jsx-runtime");
-var useClasses25 = makeClasses((props) => ({
+var DEFAULT_ICON_END_MARGINS = { left: "1em" };
+var DEFAULT_ICON_MARGINS = { right: "1em" };
+var ListItem = (_a) => {
+  var _b = _a, {
+    children,
+    className,
+    color,
+    icon,
+    iconEnd,
+    iconEndMargins,
+    iconMargins,
+    iconProps,
+    onClick,
+    text
+  } = _b, props = __objRest(_b, [
+    "children",
+    "className",
+    "color",
+    "icon",
+    "iconEnd",
+    "iconEndMargins",
+    "iconMargins",
+    "iconProps",
+    "onClick",
+    "text"
+  ]);
+  iconMargins = __spreadValues(__spreadValues({}, DEFAULT_ICON_MARGINS), iconMargins);
+  iconEndMargins = __spreadValues(__spreadValues({}, DEFAULT_ICON_END_MARGINS), iconEndMargins);
+  const { css, cx } = useClasses26({ color });
+  const content = /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
+    icon && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(import_material13.ListItemIcon, { className: css.icon, children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Icon, __spreadProps(__spreadValues({}, iconProps), { name: icon, margins: iconMargins })) }),
+    /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(import_material13.ListItemText, { className: css.text, children: text }),
+    iconEnd && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(import_material13.ListItemIcon, { className: css.icon, children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Icon, { name: iconEnd, margins: iconEndMargins }) })
+  ] });
+  return /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
+    TooltipWrapper,
+    {
+      tooltip: children,
+      tooltipProps: {
+        arrow: false,
+        bgColor: colors.overlay,
+        borderColor: colors.overlay,
+        padding: 0,
+        placement: "right-start",
+        slotProps: { popper: { className: css.tooltipPopper } }
+      },
+      children: onClick ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
+        import_material13.ListItemButton,
+        __spreadProps(__spreadValues({
+          component: "li",
+          onClick
+        }, props), {
+          className: cx(css.root, className),
+          children: content
+        })
+      ) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(import_material13.ListItem, __spreadProps(__spreadValues({}, props), { className: cx(css.root, className), children: content }))
+    }
+  );
+};
+var useClasses26 = makeClasses((props) => ({
   icon: {
     minWidth: 0
   },
@@ -9365,7 +9537,7 @@ var useHandleClasses = makeClasses({
 });
 
 // trabecula/components/list/sortable-list/sortable-list.tsx
-var import_react24 = require("react");
+var import_react25 = require("react");
 var import_jsx_runtime54 = require("react/jsx-runtime");
 var HANDLE_SELECTOR = "[data-sortable-handle]";
 var SortableList = Comp(
@@ -9391,9 +9563,9 @@ var SortableList = Comp(
       "onMove",
       "row"
     ]);
-    const { css, cx } = useClasses26({ row });
-    const [dropIndex, setDropIndex] = (0, import_react24.useState)(null);
-    const listRef = (0, import_react24.useRef)(null);
+    const { css, cx } = useClasses27({ row });
+    const [dropIndex, setDropIndex] = (0, import_react25.useState)(null);
+    const listRef = (0, import_react25.useRef)(null);
     const isEmptyTarget = dropIndex !== null && items.length === 0;
     const getDropIndex = (event) => {
       const elements = [...listRef.current.querySelectorAll(":scope > [data-sortable-id]")];
@@ -9454,6 +9626,7 @@ var SortableList = Comp(
         children: items.length === 0 && noItemsText ? /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(CenteredText, { text: noItemsText }) : items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(
           View,
           {
+            flex: item.flex,
             draggable: !hasHandles && !isDisabled,
             onDragStart: (event) => handleDragStart(event, item.id),
             className: cx(
@@ -9470,7 +9643,7 @@ var SortableList = Comp(
     );
   }
 );
-var useClasses26 = makeClasses((props) => {
+var useClasses27 = makeClasses((props) => {
   const line = __spreadProps(__spreadValues({
     content: '""',
     position: "absolute"
@@ -9502,7 +9675,7 @@ var useClasses26 = makeClasses((props) => {
 // trabecula/components/media/icon.tsx
 var import_material14 = require("@mui/material");
 var import_jsx_runtime55 = require("react/jsx-runtime");
-var import_react25 = require("react");
+var import_react26 = require("react");
 var Icon = (_a) => {
   var _b = _a, {
     className,
@@ -9526,7 +9699,7 @@ var Icon = (_a) => {
     "viewProps"
   ]);
   var _a2;
-  const { css, cx } = useClasses27({
+  const { css, cx } = useClasses28({
     color,
     hasLayers: !!(layers == null ? void 0 : layers.length),
     layers,
@@ -9534,7 +9707,7 @@ var Icon = (_a) => {
     rotation,
     size
   });
-  return /* @__PURE__ */ (0, import_jsx_runtime55.jsx)(View, __spreadProps(__spreadValues({ column: true, margins, className: cx(css.root, className) }, viewProps), { children: (layers == null ? void 0 : layers.length) ? layers.map((layer, i) => /* @__PURE__ */ (0, import_react25.createElement)(
+  return /* @__PURE__ */ (0, import_jsx_runtime55.jsx)(View, __spreadProps(__spreadValues({ column: true, margins, className: cx(css.root, className) }, viewProps), { children: (layers == null ? void 0 : layers.length) ? layers.map((layer, i) => /* @__PURE__ */ (0, import_react26.createElement)(
     import_material14.Icon,
     __spreadProps(__spreadValues({}, props), {
       baseClassName: getIconClassName(layer.name),
@@ -9561,7 +9734,7 @@ var makeLayerTransform = ({ rotation, x, y }) => {
   const rotate = rotation !== void 0 ? ` rotate(${rotation}deg)` : "";
   return `translate(-50%, -50%) translate(${offsetX}, ${offsetY})${rotate}`;
 };
-var useClasses27 = makeClasses((props) => {
+var useClasses28 = makeClasses((props) => {
   var _a;
   const rootSize = !props.hasLayers ? void 0 : defaultCssValue(props.layerSize);
   return {
@@ -9601,7 +9774,7 @@ var useClasses27 = makeClasses((props) => {
 });
 
 // trabecula/components/modals/confirm-modal.tsx
-var import_react26 = require("react");
+var import_react27 = require("react");
 var import_jsx_runtime56 = require("react/jsx-runtime");
 var ConfirmModal = ({
   cancelColor,
@@ -9619,7 +9792,7 @@ var ConfirmModal = ({
   subText,
   width = "25rem"
 }) => {
-  const [isLoading, setIsLoading] = (0, import_react26.useState)(false);
+  const [isLoading, setIsLoading] = (0, import_react27.useState)(false);
   const handleClose = () => setVisible(false);
   const handleCancel = () => {
     if (!isLoading) {
@@ -9674,17 +9847,17 @@ var ConfirmModal = ({
 };
 
 // trabecula/components/modals/modal/container.tsx
-var import_react28 = require("react");
+var import_react29 = require("react");
 var import_material16 = require("@mui/material");
 
 // trabecula/components/modals/modal/container/draggable-paper.tsx
-var import_react27 = require("react");
+var import_react28 = require("react");
 var import_react_draggable = __toESM(require("react-draggable"));
 var import_material15 = require("@mui/material");
 var import_jsx_runtime57 = require("react/jsx-runtime");
 var DraggablePaper = (props) => {
   const { css, cx } = useDraggableClasses(null);
-  const ref = (0, import_react27.useRef)(null);
+  const ref = (0, import_react28.useRef)(null);
   return /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(import_react_draggable.default, { nodeRef: ref, cancel: '[class*="MuiDialogContent-root"]', children: /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(import_material15.Paper, __spreadProps(__spreadValues({}, props), { ref, className: cx(props.className, css.draggable) })) });
 };
 var useDraggableClasses = makeClasses({
@@ -9698,7 +9871,7 @@ var useDraggableClasses = makeClasses({
 
 // trabecula/components/modals/modal/container.tsx
 var import_jsx_runtime58 = require("react/jsx-runtime");
-var ModalGroupContext = (0, import_react28.createContext)(void 0);
+var ModalGroupContext = (0, import_react29.createContext)(void 0);
 var Container = (_a) => {
   var _b = _a, {
     children,
@@ -9731,9 +9904,9 @@ var Container = (_a) => {
     "visible",
     "width"
   ]);
-  const group = (0, import_react28.useContext)(ModalGroupContext);
-  const { css, cx } = useClasses28({ height, margin, maxHeight, maxWidth, width });
-  const [ownerGroup, setOwnerGroup] = (0, import_react28.useState)(group);
+  const group = (0, import_react29.useContext)(ModalGroupContext);
+  const { css, cx } = useClasses29({ height, margin, maxHeight, maxWidth, width });
+  const [ownerGroup, setOwnerGroup] = (0, import_react29.useState)(group);
   if (!visible && ownerGroup !== group) setOwnerGroup(group);
   const isGroupActive = ownerGroup === group;
   const handleClose = (_, reason) => {
@@ -9755,7 +9928,7 @@ var Container = (_a) => {
     })
   );
 };
-var useClasses28 = makeClasses((props) => {
+var useClasses29 = makeClasses((props) => {
   var _a, _b;
   return {
     modal: {
@@ -9793,7 +9966,7 @@ var Content = (_a) => {
     "padding",
     "position"
   ]);
-  const { css } = useClasses29(null);
+  const { css } = useClasses30(null);
   padding = __spreadValues({ all: `${dividers ? "0.5rem" : "0.2rem"} 1rem` }, padding);
   return /* @__PURE__ */ (0, import_jsx_runtime59.jsx)(import_material17.DialogContent, { dividers, className: css.content, children: /* @__PURE__ */ (0, import_jsx_runtime59.jsx)(
     View,
@@ -9812,7 +9985,7 @@ var Content = (_a) => {
     })
   ) });
 };
-var useClasses29 = makeClasses({
+var useClasses30 = makeClasses({
   content: {
     display: "flex",
     padding: 0
@@ -9848,10 +10021,10 @@ var Header = ({
   leftNode,
   rightNode
 }) => {
-  const { css, cx } = useClasses30({ justify });
+  const { css, cx } = useClasses31({ justify });
   return /* @__PURE__ */ (0, import_jsx_runtime61.jsx)(import_material19.DialogTitle, { className: cx(css.root, className), children: /* @__PURE__ */ (0, import_jsx_runtime61.jsx)(HeaderContent, { leftNode, rightNode, children }) });
 };
-var useClasses30 = makeClasses((props) => ({
+var useClasses31 = makeClasses((props) => ({
   root: {
     display: "flex",
     flexDirection: "row",
@@ -9876,7 +10049,7 @@ var import_jsx_runtime62 = require("react/jsx-runtime");
 var ProgressBar = Comp((props) => {
   var _a, _b, _c, _d, _e;
   const minWidth = (props == null ? void 0 : props.minWidth) || "2em";
-  const { css } = useClasses31(null);
+  const { css } = useClasses32(null);
   return /* @__PURE__ */ (0, import_jsx_runtime62.jsxs)(View, __spreadProps(__spreadValues({ row: true, flex: 1, align: "center", spacing: "1rem" }, props.viewProps), { children: [
     props.withText ? /* @__PURE__ */ (0, import_jsx_runtime62.jsx)(
       Chip2,
@@ -9900,7 +10073,7 @@ var ProgressBar = Comp((props) => {
     )
   ] }));
 });
-var useClasses31 = makeClasses({
+var useClasses32 = makeClasses({
   progressBar: {
     flex: 1,
     backgroundColor: colors.control,
@@ -9917,7 +10090,7 @@ var import_jsx_runtime63 = require("react/jsx-runtime");
 var ProgressCircle = Comp((props) => {
   var _a;
   const color = props.color || colors.custom.white;
-  const { css } = useClasses32({
+  const { css } = useClasses33({
     bgColor: props.variant === "indeterminate" ? void 0 : props.bgColor || (0, import_color6.default)(color).fade(0.5).string(),
     color
   });
@@ -9945,7 +10118,7 @@ var ProgressCircle = Comp((props) => {
     ) })
   ] });
 });
-var useClasses32 = makeClasses((props) => ({
+var useClasses33 = makeClasses((props) => ({
   bgCircle: {
     zIndex: 1,
     "& circle": { color: props.bgColor }
@@ -9957,7 +10130,7 @@ var useClasses32 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/data-grid.tsx
-var import_react29 = require("react");
+var import_react30 = require("react");
 var import_jsx_runtime64 = require("react/jsx-runtime");
 
 // trabecula/components/table/data-grid.utils.ts
@@ -9981,9 +10154,9 @@ var dataGridCellClasses = {
 };
 
 // trabecula/components/table/data-grid-header.tsx
-var import_react30 = require("react");
+var import_react31 = require("react");
 var import_jsx_runtime65 = require("react/jsx-runtime");
-var useClasses33 = makeClasses({
+var useClasses34 = makeClasses({
   cell: dataGridCellClasses.cell,
   resizeHandle: {
     bottom: 0,
@@ -9998,10 +10171,10 @@ var useClasses33 = makeClasses({
 });
 
 // trabecula/components/table/data-grid-row.tsx
-var import_react31 = __toESM(require("react"));
+var import_react32 = __toESM(require("react"));
 var import_material22 = require("@mui/material");
 var import_jsx_runtime66 = require("react/jsx-runtime");
-var useClasses34 = makeClasses({
+var useClasses35 = makeClasses({
   cell: dataGridCellClasses.cell,
   expansion: {
     margin: 0,
@@ -10021,7 +10194,7 @@ var useClasses34 = makeClasses({
 });
 
 // trabecula/components/table/pagination.tsx
-var import_react32 = require("react");
+var import_react33 = require("react");
 var import_material23 = require("@mui/material");
 var import_jsx_runtime67 = require("react/jsx-runtime");
 var Pagination = Comp(
@@ -10043,9 +10216,9 @@ var Pagination = Comp(
       "onFullLoad",
       "viewProps"
     ]);
-    const { css, cx } = useClasses35({ inline });
-    const [isJumpModalOpen, setIsJumpModalOpen] = (0, import_react32.useState)(false);
-    const [jumpPage, setJumpPage] = (0, import_react32.useState)(null);
+    const { css, cx } = useClasses36({ inline });
+    const [isJumpModalOpen, setIsJumpModalOpen] = (0, import_react33.useState)(false);
+    const [jumpPage, setJumpPage] = (0, import_react33.useState)(null);
     const hasError = !Number.isInteger(jumpPage) || jumpPage < 1 || jumpPage > count;
     const handleChange = (_, page) => onChange(page);
     const handleJump = () => {
@@ -10137,7 +10310,7 @@ var Pagination = Comp(
     );
   }
 );
-var useClasses35 = makeClasses((props) => ({
+var useClasses36 = makeClasses((props) => ({
   pagination: {
     borderRadius: 0,
     borderTop: `1px solid ${colors.border}`,
@@ -10160,13 +10333,13 @@ var useClasses35 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/table.tsx
-var import_react33 = require("react");
+var import_react34 = require("react");
 var import_material25 = require("@mui/material");
 
 // trabecula/components/table/table/table-cell-trunc.tsx
 var import_material24 = require("@mui/material");
 var import_jsx_runtime68 = require("react/jsx-runtime");
-var useClasses36 = makeClasses({
+var useClasses37 = makeClasses({
   tableCell: {
     maxWidth: "10em",
     whiteSpace: "nowrap",
@@ -10185,7 +10358,7 @@ var useClasses36 = makeClasses({
 // trabecula/components/table/table.tsx
 var import_jsx_runtime69 = require("react/jsx-runtime");
 var MUI_TABLE_ROW_HEIGHT = 33;
-var useClasses37 = makeClasses((props) => {
+var useClasses38 = makeClasses((props) => {
   var _a;
   return {
     emptyRow: { height: MUI_TABLE_ROW_HEIGHT * ((_a = props == null ? void 0 : props.emptyRows) != null ? _a : 0) },
@@ -10235,7 +10408,7 @@ var import_jsx_runtime72 = require("react/jsx-runtime");
 // trabecula/components/text/link.tsx
 var import_material26 = require("@mui/material");
 var import_jsx_runtime73 = require("react/jsx-runtime");
-var useClasses38 = makeClasses((props) => ({
+var useClasses39 = makeClasses((props) => ({
   link: {
     color: props.color,
     fontSize: "1em",
@@ -10351,7 +10524,7 @@ var Text = (_a) => {
     "width",
     "wordBreak"
   ]);
-  const { css, cx } = useClasses39({
+  const { css, cx } = useClasses40({
     alignSelf,
     bold,
     color,
@@ -10381,7 +10554,7 @@ var Text = (_a) => {
   return /* @__PURE__ */ (0, import_jsx_runtime74.jsx)(TooltipWrapper, { tooltip, tooltipProps, children: /* @__PURE__ */ (0, import_jsx_runtime74.jsx)(import_material27.Typography, __spreadProps(__spreadValues({}, props), { component, className: cx(css.root, className), children })) });
 };
 Text.Inline = (props) => /* @__PURE__ */ (0, import_jsx_runtime74.jsx)(Text, __spreadValues({ display: "inline" }, props));
-var useClasses39 = makeClasses((props) => {
+var useClasses40 = makeClasses((props) => {
   var _a, _b, _c, _d, _e, _f, _g, _h;
   const preset = PRESETS[props.preset];
   return {
@@ -10465,7 +10638,7 @@ var TruncatedText = (_a) => {
     "wordBoundaryRatio",
     "wordBreak"
   ]);
-  const { css, cx } = useClasses40({ lineClamp });
+  const { css, cx } = useClasses41({ lineClamp });
   const { isTruncated, preview } = getTextTruncation(text, maxLength, wordBoundaryRatio);
   const shouldClamp = lineClamp > 0;
   return /* @__PURE__ */ (0, import_jsx_runtime75.jsxs)(
@@ -10500,7 +10673,7 @@ TruncatedText.Remainder = (_a) => {
   if (!isTruncated) return null;
   else return /* @__PURE__ */ (0, import_jsx_runtime75.jsx)(Text, __spreadProps(__spreadValues({}, textProps), { children: remainder }));
 };
-var useClasses40 = makeClasses((props) => ({
+var useClasses41 = makeClasses((props) => ({
   text: {
     WebkitBoxOrient: props.lineClamp > 0 ? "vertical" : void 0,
     WebkitLineClamp: props.lineClamp > 0 ? props.lineClamp : void 0
@@ -10508,7 +10681,7 @@ var useClasses40 = makeClasses((props) => ({
 }));
 
 // trabecula/components/toggles/accordion.tsx
-var import_react34 = require("react");
+var import_react35 = require("react");
 var import_material28 = require("@mui/material");
 var import_jsx_runtime76 = require("react/jsx-runtime");
 var shouldShowHeaderBorder = (props) => {
@@ -10517,7 +10690,7 @@ var shouldShowHeaderBorder = (props) => {
   else if (props.headerBorderMode === "expanded") return props.contentExpanded;
   else return props.showExpandToggle ? props.showBorder : true;
 };
-var useClasses41 = makeClasses((props) => {
+var useClasses42 = makeClasses((props) => {
   var _a;
   return {
     accordion: {
@@ -10557,9 +10730,9 @@ var useClasses41 = makeClasses((props) => {
 });
 
 // trabecula/components/toggles/accordion-group.tsx
-var import_react35 = require("react");
+var import_react36 = require("react");
 var import_jsx_runtime77 = require("react/jsx-runtime");
-var AccordionGroupContext = (0, import_react35.createContext)(null);
+var AccordionGroupContext = (0, import_react36.createContext)(null);
 
 // trabecula/components/toggles/checkbox.tsx
 var import_material29 = require("@mui/material");
@@ -10591,7 +10764,7 @@ var Checkbox = ({
   width = "100%"
 }) => {
   var _a, _b, _c;
-  const { css, cx } = useClasses42({
+  const { css, cx } = useClasses43({
     center,
     color: (ternary != null ? ternary : indeterminate) ? ternaryColor || indeterminateColor || color : color,
     disabled,
@@ -10632,7 +10805,7 @@ var Checkbox = ({
     }
   );
 };
-var useClasses42 = makeClasses((props) => ({
+var useClasses43 = makeClasses((props) => ({
   checkbox: __spreadProps(__spreadValues({}, makePadding(props.padding)), {
     color: `${UNCHECKED_TOGGLE_COLOR} !important`,
     opacity: props.disabled ? 0.5 : 1,
@@ -10662,7 +10835,7 @@ var useClasses42 = makeClasses((props) => ({
 var import_material30 = require("@mui/material");
 var import_color8 = __toESM(require("color"));
 var import_jsx_runtime79 = require("react/jsx-runtime");
-var useClasses43 = makeClasses((props) => ({
+var useClasses44 = makeClasses((props) => ({
   label: __spreadProps(__spreadValues({
     display: "flex",
     flex: props.flex,
@@ -10726,7 +10899,7 @@ var Tooltip = (_a) => {
     "title",
     "viewProps"
   ]);
-  const { css } = useClasses44({
+  const { css } = useClasses45({
     bgColor,
     borderColor,
     color,
@@ -10747,7 +10920,7 @@ var Tooltip = (_a) => {
     })
   );
 };
-var useClasses44 = makeClasses((props) => {
+var useClasses45 = makeClasses((props) => {
   const bgColor = (0, import_color9.default)(props.bgColor).fade(0.03).string();
   return {
     arrow: {
@@ -10875,7 +11048,7 @@ var Card = Comp(
       headerProps != null ? headerProps : {}
     );
     padding = deepMerge({ all: "0.5rem" }, padding);
-    const { css } = useClasses45({ boxShadow, elevated, hasHeader });
+    const { css } = useClasses46({ boxShadow, elevated, hasHeader });
     return /* @__PURE__ */ (0, import_jsx_runtime83.jsx)(
       HeaderWrapper,
       __spreadProps(__spreadValues(__spreadValues({}, sizeProps), viewProps), {
@@ -10920,7 +11093,7 @@ var Card = Comp(
     );
   }
 );
-var useClasses45 = makeClasses((props) => {
+var useClasses46 = makeClasses((props) => {
   var _a;
   return {
     root: {
@@ -10933,7 +11106,7 @@ var useClasses45 = makeClasses((props) => {
 
 // trabecula/components/wrappers/card-base/chip.tsx
 var import_jsx_runtime84 = require("react/jsx-runtime");
-var useClasses46 = makeClasses((props) => ({
+var useClasses47 = makeClasses((props) => ({
   chip: {
     position: "absolute",
     top: props.position.includes("top") ? props.flush ? 0 : "0.3rem" : void 0,
@@ -10949,7 +11122,7 @@ var useClasses46 = makeClasses((props) => ({
 // trabecula/components/wrappers/card-base/container.tsx
 var import_material32 = require("@mui/material");
 var import_jsx_runtime85 = require("react/jsx-runtime");
-var useClasses47 = makeClasses((props, theme) => {
+var useClasses48 = makeClasses((props, theme) => {
   var _a;
   return {
     container: __spreadProps(__spreadValues({
@@ -10986,7 +11159,7 @@ var useClasses47 = makeClasses((props, theme) => {
 
 // trabecula/components/wrappers/card-base/footer.tsx
 var import_jsx_runtime86 = require("react/jsx-runtime");
-var useClasses48 = makeClasses({
+var useClasses49 = makeClasses({
   footer: {
     position: "absolute",
     bottom: 0,
@@ -11008,9 +11181,9 @@ var useClasses48 = makeClasses({
 var import_jsx_runtime87 = require("react/jsx-runtime");
 
 // trabecula/components/wrappers/card-base/image.tsx
-var import_react36 = require("react");
+var import_react37 = require("react");
 var import_jsx_runtime88 = require("react/jsx-runtime");
-var useClasses49 = makeClasses((props) => {
+var useClasses50 = makeClasses((props) => {
   var _a;
   const radii = __spreadValues(__spreadValues({}, ["all", "top"].includes(props.rounded) && {
     borderTopLeftRadius: "inherit",
@@ -11069,7 +11242,7 @@ var CardGrid = Comp(
       "padding",
       "position"
     ]);
-    const { css, cx } = useClasses50({ flexFlow, hasCards: cards.length > 0, maxCards, position });
+    const { css, cx } = useClasses51({ flexFlow, hasCards: cards.length > 0, maxCards, position });
     return /* @__PURE__ */ (0, import_jsx_runtime90.jsxs)(View, __spreadProps(__spreadValues({}, props), { className: cx(css.root, className), children: [
       cards.length ? /* @__PURE__ */ (0, import_jsx_runtime90.jsx)(
         View,
@@ -11084,7 +11257,7 @@ var CardGrid = Comp(
     ] }));
   }
 );
-var useClasses50 = makeClasses((props, theme) => ({
+var useClasses51 = makeClasses((props, theme) => ({
   cards: __spreadProps(__spreadValues({
     display: "flex",
     flexFlow: props.flexFlow,
@@ -11161,7 +11334,7 @@ var Chip2 = Comp(
       "width"
     ]);
     const isFraction = denominator != null;
-    const { css, cx } = useClasses51({
+    const { css, cx } = useClasses52({
       bgColor,
       color,
       fontSize,
@@ -11194,7 +11367,7 @@ var Chip2 = Comp(
     );
   }
 );
-var useClasses51 = makeClasses((props) => {
+var useClasses52 = makeClasses((props) => {
   var _a;
   const chipColors = getChipColors(props.bgColor);
   const getFill = (tint) => props.overMedia ? `linear-gradient(${tint}, ${tint}), ${MEDIA_FILL}` : tint;
@@ -11247,7 +11420,7 @@ var ConditionalWrap = ({
 }) => condition ? wrap(children) : /* @__PURE__ */ (0, import_jsx_runtime92.jsx)(import_jsx_runtime92.Fragment, { children });
 
 // trabecula/components/wrappers/context-menu/context-menu.tsx
-var import_react37 = require("react");
+var import_react38 = require("react");
 var import_material34 = require("@mui/material");
 
 // trabecula/components/wrappers/context-menu/context-menu-sub-item.tsx
@@ -11255,7 +11428,7 @@ var import_jsx_runtime93 = require("react/jsx-runtime");
 
 // trabecula/components/wrappers/context-menu/context-menu-item.tsx
 var import_jsx_runtime94 = require("react/jsx-runtime");
-var useClasses52 = makeClasses({
+var useClasses53 = makeClasses({
   item: {
     padding: "0.35rem 1rem 0.35rem 0.7rem"
   }
@@ -11263,7 +11436,7 @@ var useClasses52 = makeClasses({
 
 // trabecula/components/wrappers/context-menu/context-menu.tsx
 var import_jsx_runtime95 = require("react/jsx-runtime");
-var useClasses53 = makeClasses({
+var useClasses54 = makeClasses({
   contextMenu: {
     background: colors.overlay
   },
@@ -11274,7 +11447,7 @@ var useClasses53 = makeClasses({
 
 // trabecula/components/wrappers/disabled-overlay.tsx
 var import_jsx_runtime96 = require("react/jsx-runtime");
-var useClasses54 = makeClasses((props) => ({
+var useClasses55 = makeClasses((props) => ({
   disabledOverlay: {
     position: "absolute",
     top: 0,
@@ -11317,7 +11490,7 @@ var Divider = Comp(
       "margins",
       "orientation"
     ]);
-    const { css, cx } = useClasses55({ alignSelf, borderWidth, color, height, margins, orientation });
+    const { css, cx } = useClasses56({ alignSelf, borderWidth, color, height, margins, orientation });
     return /* @__PURE__ */ (0, import_jsx_runtime97.jsx)(
       import_material35.Divider,
       __spreadProps(__spreadValues({}, props), {
@@ -11329,7 +11502,7 @@ var Divider = Comp(
     );
   }
 );
-var useClasses55 = makeClasses((props) => ({
+var useClasses56 = makeClasses((props) => ({
   divider: __spreadValues({
     alignSelf: props.alignSelf,
     borderColor: props.color,
@@ -11342,7 +11515,7 @@ var useClasses55 = makeClasses((props) => ({
 // trabecula/components/wrappers/drop-overlay.tsx
 var import_color11 = __toESM(require("color"));
 var import_jsx_runtime98 = require("react/jsx-runtime");
-var useClasses56 = makeClasses({
+var useClasses57 = makeClasses({
   overlay: {
     backgroundColor: (0, import_color11.default)(colors.custom.blue).fade(0.5).string(),
     border: `15px dashed ${colors.custom.blue}`,
@@ -11501,7 +11674,7 @@ var HeaderContent = ({ children, leftNode, rightNode }) => /* @__PURE__ */ (0, i
 var import_material36 = require("@mui/material");
 var import_jsx_runtime101 = require("react/jsx-runtime");
 var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
-  const { css } = useClasses57({ isLoading });
+  const { css } = useClasses58({ isLoading });
   return /* @__PURE__ */ (0, import_jsx_runtime101.jsxs)(import_jsx_runtime101.Fragment, { children: [
     children,
     /* @__PURE__ */ (0, import_jsx_runtime101.jsxs)(
@@ -11523,7 +11696,7 @@ var LoadingOverlay = ({ children, isLoading, spinnerSize, sub }) => {
     )
   ] });
 };
-var useClasses57 = makeClasses((props) => ({
+var useClasses58 = makeClasses((props) => ({
   loadingOverlay: {
     position: "absolute",
     top: 0,
@@ -11558,13 +11731,13 @@ var Pill = Comp(
 );
 
 // trabecula/components/wrappers/server-status-sync.tsx
-var import_react38 = require("react");
+var import_react39 = require("react");
 var import_jsx_runtime103 = require("react/jsx-runtime");
 
 // trabecula/components/wrappers/side-scroller.tsx
-var import_react39 = require("react");
+var import_react40 = require("react");
 var import_jsx_runtime104 = require("react/jsx-runtime");
-var useClasses58 = makeClasses((props) => ({
+var useClasses59 = makeClasses((props) => ({
   items: {
     display: "flex",
     flexFlow: "row nowrap",
@@ -11611,11 +11784,11 @@ var useClasses58 = makeClasses((props) => ({
 }));
 
 // trabecula/components/wrappers/tab-container.tsx
-var import_react40 = require("react");
+var import_react41 = require("react");
 var import_material37 = require("@mui/material");
 var import_color12 = __toESM(require("color"));
 var import_jsx_runtime105 = require("react/jsx-runtime");
-var useClasses59 = makeClasses((props) => {
+var useClasses60 = makeClasses((props) => {
   var _a;
   return {
     content: {
@@ -11680,10 +11853,10 @@ var useClasses59 = makeClasses((props) => {
 var import_jsx_runtime106 = require("react/jsx-runtime");
 var UniformList = (_a) => {
   var _b = _a, { children, uniformWidth } = _b, props = __objRest(_b, ["children", "uniformWidth"]);
-  const { css, cx } = useClasses60({ uniformWidth });
+  const { css, cx } = useClasses61({ uniformWidth });
   return /* @__PURE__ */ (0, import_jsx_runtime106.jsx)(View, __spreadProps(__spreadValues({}, props), { className: cx(css.uniform, props == null ? void 0 : props.className), children }));
 };
-var useClasses60 = makeClasses((props) => ({
+var useClasses61 = makeClasses((props) => ({
   uniform: {
     "& > *": {
       flexBasis: "100%",
@@ -11693,7 +11866,7 @@ var useClasses60 = makeClasses((props) => ({
 }));
 
 // trabecula/components/wrappers/view.tsx
-var import_react41 = require("react");
+var import_react42 = require("react");
 var View = Comp(
   (_a, ref) => {
     var _b = _a, {
@@ -11752,7 +11925,7 @@ var View = Comp(
       "wrap"
     ]);
     if (row) column = false;
-    const { css, cx } = useClasses61({
+    const { css, cx } = useClasses62({
       align,
       bgColor,
       borderRadiuses,
@@ -11777,14 +11950,14 @@ var View = Comp(
       width,
       wrap
     });
-    return (0, import_react41.createElement)(
+    return (0, import_react42.createElement)(
       component,
       __spreadProps(__spreadValues({}, props), { className: cx(className, css.view), ref }),
       children
     );
   }
 );
-var useClasses61 = makeClasses((props) => {
+var useClasses62 = makeClasses((props) => {
   var _a;
   return {
     view: __spreadValues(__spreadProps(__spreadValues(__spreadValues(__spreadValues(__spreadValues({
@@ -11815,13 +11988,13 @@ var useClasses61 = makeClasses((props) => {
 });
 
 // trabecula/views/mui-provider.tsx
-var import_react42 = require("react");
+var import_react43 = require("react");
 var import_cache = __toESM(require("@emotion/cache"));
-var import_react43 = require("@emotion/react");
+var import_react44 = require("@emotion/react");
 var import_material38 = require("@mui/material");
 var import_tss_react2 = require("tss-react");
 var import_jsx_runtime107 = require("react/jsx-runtime");
-var PortalContainerContext = (0, import_react42.createContext)(void 0);
+var PortalContainerContext = (0, import_react43.createContext)(void 0);
 
 // trabecula/utils/client/toast.tsx
 var import_jsx_runtime108 = require("react/jsx-runtime");
@@ -11846,7 +12019,7 @@ var Toaster = class {
   }
 };
 var ToastContainer = (props) => {
-  const { css } = useClasses62(null);
+  const { css } = useClasses63(null);
   return /* @__PURE__ */ (0, import_jsx_runtime108.jsx)(
     import_unstyled.ToastContainer,
     __spreadValues({
@@ -11888,7 +12061,7 @@ var STATUSES = {
     icon: "NewReleases"
   }
 };
-var useClasses62 = makeClasses({
+var useClasses63 = makeClasses({
   toast: {
     "& .Toastify__toast": {
       border: "none",
