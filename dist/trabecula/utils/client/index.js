@@ -9149,6 +9149,17 @@ var useClasses22 = makeClasses({
 
 // trabecula/components/kanban/kanban-card-editor.tsx
 var import_react23 = require("react");
+
+// trabecula/components/kanban/kanban-priorities.ts
+var KANBAN_PRIORITY_META = {
+  high: { color: colors.custom.orange, icon: "KeyboardArrowUp", label: "High" },
+  highest: { color: colors.custom.red, icon: "KeyboardDoubleArrowUp", label: "Highest" },
+  low: { color: colors.custom.blue, icon: "KeyboardArrowDown", label: "Low" },
+  lowest: { color: colors.palette.sky[300], icon: "KeyboardDoubleArrowDown", label: "Lowest" },
+  medium: { color: colors.custom.yellow, icon: "DragHandle", label: "Medium" }
+};
+
+// trabecula/components/kanban/kanban-card-editor.tsx
 var import_jsx_runtime48 = require("react/jsx-runtime");
 var PRIORITY_OPTIONS = KANBAN_PRIORITIES.map((priority) => ({
   label: KANBAN_PRIORITY_META[priority].label,
@@ -9519,15 +9530,6 @@ var useClasses23 = makeClasses({
     }
   }
 });
-
-// trabecula/components/kanban/kanban-priorities.ts
-var KANBAN_PRIORITY_META = {
-  high: { color: colors.custom.orange, icon: "KeyboardArrowUp", label: "High" },
-  highest: { color: colors.custom.red, icon: "KeyboardDoubleArrowUp", label: "Highest" },
-  low: { color: colors.custom.blue, icon: "KeyboardArrowDown", label: "Low" },
-  lowest: { color: colors.palette.sky[300], icon: "KeyboardDoubleArrowDown", label: "Lowest" },
-  medium: { color: colors.custom.yellow, icon: "DragHandle", label: "Medium" }
-};
 
 // trabecula/components/list/detail-rows.tsx
 var import_jsx_runtime50 = require("react/jsx-runtime");

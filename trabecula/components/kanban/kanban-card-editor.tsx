@@ -10,7 +10,6 @@ import {
   DropdownOption,
   IconButton,
   Input,
-  KANBAN_PRIORITY_META,
   KanbanLabel,
   Modal,
   Text,
@@ -18,6 +17,7 @@ import {
 } from "trabecula/components";
 import { colors } from "trabecula/utils/client";
 import { KANBAN_PRIORITIES, KanbanPriority } from "trabecula/utils/common";
+import { KANBAN_PRIORITY_META } from "./kanban-priorities";
 
 const PRIORITY_OPTIONS: DropdownOption<KanbanPriority>[] = KANBAN_PRIORITIES.map((priority) => ({
   label: KANBAN_PRIORITY_META[priority].label,
