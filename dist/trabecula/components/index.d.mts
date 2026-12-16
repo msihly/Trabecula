@@ -341,7 +341,7 @@ interface DateRangeProps {
     /** A rolling window of this many days back from now, which replaces the start date while set. */
     lastDays?: number;
     setEndDate: (val: string) => void;
-    /** Shows the rolling window's field under the dates. */
+    /** Adds a toggle that swaps the start date for the rolling window's field. */
     setLastDays?: (val: number) => void;
     setStartDate: (val: string) => void;
     startDate: string;

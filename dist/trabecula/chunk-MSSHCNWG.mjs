@@ -1944,6 +1944,7 @@ var DateInput = Comp(
 );
 
 // trabecula/components/inputs/date-range.tsx
+import { useState as useState9 } from "react";
 import { jsx as jsx25, jsxs as jsxs13 } from "react/jsx-runtime";
 var DateRange = Comp(
   ({
@@ -1957,59 +1958,89 @@ var DateRange = Comp(
     setStartDate,
     startDate
   }) => {
+    const [isLastDaysPicked, setIsLastDaysPicked] = useState9(false);
     const hasLastDays = !!setLastDays;
+    const isLastDays = hasLastDays && (lastDays > 0 || isLastDaysPicked && !startDate);
     const viewProps = __spreadValues({ flex: 1, minWidth: 0 }, dateInputProps.viewProps);
-    const range = /* @__PURE__ */ jsx25(
+    const handleLastDaysChange = (val) => {
+      setIsLastDaysPicked(true);
+      setLastDays(val);
+    };
+    const toggleLastDays = () => {
+      setIsLastDaysPicked(!isLastDays);
+      if (isLastDays) setLastDays(null);
+      else setStartDate("");
+    };
+    const startInput = isLastDays ? /* @__PURE__ */ jsx25(
+      NumInput,
+      {
+        value: lastDays,
+        setValue: handleLastDaysChange,
+        placeholder: "Last",
+        adornment: "days",
+        minValue: 1,
+        disabled: dateInputProps.disabled,
+        textAlign: "center",
+        borderRadiuses: { all: 0 }
+      }
+    ) : /* @__PURE__ */ jsx25(
+      DateInput,
+      __spreadProps(__spreadValues({}, dateInputProps), {
+        value: startDate,
+        setValue: setStartDate,
+        inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
+          borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, right: 0 }
+        }),
+        viewProps
+      })
+    );
+    return /* @__PURE__ */ jsx25(
       RangeWrapper,
       {
         header,
         headerProps,
-        startInput: /* @__PURE__ */ jsx25(
-          DateInput,
-          __spreadProps(__spreadValues({}, dateInputProps), {
-            value: startDate,
-            setValue: setStartDate,
-            disabled: dateInputProps.disabled || lastDays > 0,
-            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
-              borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, right: 0 }
-            }),
-            viewProps
-          })
-        ),
+        startInput: !hasLastDays ? startInput : /* @__PURE__ */ jsxs13(View, { row: true, flex: 1, minWidth: 0, overflow: "hidden", children: [
+          /* @__PURE__ */ jsx25(
+            View,
+            {
+              column: true,
+              justify: "center",
+              bgColor: colors.input,
+              padding: { all: "0 0.2rem" },
+              borders: { all: `1px dotted ${colors.custom.grey}`, right: 0 },
+              borderRadiuses: { bottomLeft: CONTROL_RADIUS },
+              children: /* @__PURE__ */ jsx25(
+                IconButton,
+                {
+                  name: "History",
+                  tooltip: "Last N Days",
+                  color: isLastDays ? colors.custom.lightBlue : colors.custom.lightGrey,
+                  iconProps: { size: "1.1rem" },
+                  onClick: toggleLastDays,
+                  disabled: dateInputProps.disabled,
+                  padding: { all: "0.2rem" }
+                }
+              )
+            }
+          ),
+          startInput
+        ] }),
         endInput: /* @__PURE__ */ jsx25(
           DateInput,
           __spreadProps(__spreadValues({}, dateInputProps), {
             value: endDate,
             setValue: setEndDate,
-            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
-              borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, left: 0 }
-            }),
+            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), { borderRadiuses: { top: 0, left: 0 } }),
             viewProps
           })
         )
       }
     );
-    return !hasLastDays ? range : /* @__PURE__ */ jsxs13(View, { column: true, children: [
-      range,
-      /* @__PURE__ */ jsx25(
-        NumInput,
-        {
-          value: lastDays,
-          setValue: setLastDays,
-          placeholder: "Last",
-          adornment: "days",
-          minValue: 1,
-          textAlign: "center",
-          borderRadiuses: { top: 0 },
-          borders: { top: 0 }
-        }
-      )
-    ] });
   }
 );
 
 // trabecula/components/inputs/dropdown.tsx
-import { useEffect as useEffect6, useRef as useRef4, useState as useState9 } from "react";
+import { useEffect as useEffect6, useRef as useRef4, useState as useState10 } from "react";
 import { Autocomplete as Autocomplete3 } from "@mui/material";
 import Color4 from "color";
 
@@ -2407,10 +2438,10 @@ function Dropdown(_a) {
   var _a2, _b2;
   const resolvedLabel = label != null ? label : header;
   const resolvedHeader = typeof resolvedLabel === "string" && required ? `${resolvedLabel} *` : resolvedLabel;
-  const [inputValue, setInputValue] = useState9(
+  const [inputValue, setInputValue] = useState10(
     () => getValueLabel(findValueOption(options, value), value, freeSolo)
   );
-  const [valueOption, setValueOption] = useState9(null);
+  const [valueOption, setValueOption] = useState10(null);
   const containerRef = useRef4(null);
   const isChangedRef = useRef4(false);
   const isTypingRef = useRef4(false);
@@ -2662,12 +2693,12 @@ var useClasses15 = makeClasses((props) => {
 import { useContext as useContext2, useId, useLayoutEffect, useRef as useRef5 } from "react";
 
 // trabecula/components/inputs/label-columns.tsx
-import { createContext as createContext2, useCallback as useCallback2, useState as useState10 } from "react";
+import { createContext as createContext2, useCallback as useCallback2, useState as useState11 } from "react";
 import { jsx as jsx29 } from "react/jsx-runtime";
 var LabelColumnsContext = createContext2(null);
 var LabelColumns = ({ children }) => {
   var _a;
-  const [labels, setLabels] = useState10({});
+  const [labels, setLabels] = useState11({});
   const columnWidths = {};
   for (const { left, width } of Object.values(labels))
     columnWidths[left] = Math.max((_a = columnWidths[left]) != null ? _a : 0, width);
@@ -2768,7 +2799,7 @@ var FilterHeader = Comp(({ label, mode, setMode }) => {
 });
 
 // trabecula/components/inputs/filter-menu/saved-search-menu.tsx
-import { useEffect as useEffect7, useState as useState11 } from "react";
+import { useEffect as useEffect7, useState as useState12 } from "react";
 
 // trabecula/components/inputs/filter-menu/saved-search-modal.tsx
 import { jsx as jsx32, jsxs as jsxs16 } from "react/jsx-runtime";
@@ -2796,8 +2827,8 @@ var SavedSearchModal = Comp(
 import { Fragment as Fragment3, jsx as jsx33, jsxs as jsxs17 } from "react/jsx-runtime";
 var SavedSearchMenu = Comp(({ searchFn, store }) => {
   var _a;
-  const [inputValue, setInputValue] = useState11("");
-  const [label, setLabel] = useState11("");
+  const [inputValue, setInputValue] = useState12("");
+  const [label, setLabel] = useState12("");
   const activeSearch = store.savedSearches.find((s) => s.id === store.selectedSavedSearchId);
   const options = store.savedSearches.map((savedSearch) => ({
     label: savedSearch.label,
@@ -3056,7 +3087,7 @@ var LogOpsInput = Comp(
 );
 
 // trabecula/components/inputs/multi-input.tsx
-import { useState as useState12 } from "react";
+import { useState as useState13 } from "react";
 
 // trabecula/components/inputs/multi-input-list/multi-input-list.tsx
 import { List } from "react-window";
@@ -3235,7 +3266,7 @@ var MultiInput = Comp(
   }, inputRef) => {
     const isMax = max > -1 && value.length >= max;
     const disabled = (inputProps == null ? void 0 : inputProps.disabled) || isMax;
-    const [inputValue, setInputValue] = useState12("");
+    const [inputValue, setInputValue] = useState13("");
     const onKeyDown = (e) => {
       if (e.key === "Enter" && !isMax) {
         e.preventDefault();
@@ -3275,7 +3306,7 @@ var MultiInput = Comp(
 );
 
 // trabecula/components/inputs/num-input.tsx
-import { useState as useState13 } from "react";
+import { useState as useState14 } from "react";
 import { jsx as jsx40 } from "react/jsx-runtime";
 var PARTIAL_NUMBER_REGEX = /^-?\d*\.?\d*$/;
 var NumInput = Comp(
@@ -3297,7 +3328,7 @@ var NumInput = Comp(
       "value",
       "valueDisplay"
     ]);
-    const [draft, setDraft] = useState13(null);
+    const [draft, setDraft] = useState14(null);
     const currentValue = value != null ? value : null;
     const error = setValueDisplay || currentValue === null ? null : maxValue != null && currentValue > maxValue ? `Max: ${maxValue}` : minValue != null && currentValue < minValue ? `Min: ${minValue}` : null;
     const text = valueDisplay != null ? valueDisplay : (draft == null ? void 0 : draft.value) === currentValue ? draft.text : currentValue !== null && !isNaN(+currentValue) ? String(currentValue) : "";
@@ -3539,7 +3570,7 @@ var useClasses21 = makeClasses((props) => ({
 }));
 
 // trabecula/components/inputs/time-input.tsx
-import { useEffect as useEffect8, useState as useState14 } from "react";
+import { useEffect as useEffect8, useState as useState15 } from "react";
 import { LocalizationProvider as LocalizationProvider2 } from "@mui/x-date-pickers";
 import { AdapterDayjs as AdapterDayjs2 } from "@mui/x-date-pickers/AdapterDayjs";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
@@ -3564,7 +3595,7 @@ var TimeInput = (_a) => {
     "viewProps",
     "width"
   ]);
-  const [timeValue, setTimeValue] = useState14(
+  const [timeValue, setTimeValue] = useState15(
     (value == null ? void 0 : value.length) ? dayjs(value, TIME_FORMAT) : null
   );
   useEffect8(() => {
@@ -3683,7 +3714,7 @@ var useClasses22 = makeClasses({
 });
 
 // trabecula/components/kanban/kanban-card-editor.tsx
-import { useState as useState15 } from "react";
+import { useState as useState16 } from "react";
 import { jsx as jsx48, jsxs as jsxs25 } from "react/jsx-runtime";
 var KanbanCardEditor = Comp(
   ({
@@ -3703,7 +3734,7 @@ var KanbanCardEditor = Comp(
     setTitle,
     title
   }) => {
-    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState15(false);
+    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState16(false);
     const handleDelete = () => setIsConfirmDeleteOpen(true);
     const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
     return /* @__PURE__ */ jsxs25(Modal.Container, { isLoading, onClose: onCancel, height: "80%", width: "40rem", children: [
@@ -3781,7 +3812,7 @@ var KanbanCardEditor = Comp(
 );
 
 // trabecula/components/kanban/kanban-column.tsx
-import { useState as useState16 } from "react";
+import { useState as useState17 } from "react";
 import { jsx as jsx49, jsxs as jsxs26 } from "react/jsx-runtime";
 var CARD_DRAG_TYPE = "trabecula/kanban-card";
 var KanbanColumn = Comp(
@@ -3794,8 +3825,8 @@ var KanbanColumn = Comp(
     onRemove,
     onRename
   }) => {
-    const [draftTitle, setDraftTitle] = useState16(null);
-    const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState16(false);
+    const [draftTitle, setDraftTitle] = useState17(null);
+    const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState17(false);
     const cardCount = column.cards.length;
     const confirmRemove = () => __async(null, null, function* () {
       onRemove(column.id);
@@ -4041,7 +4072,7 @@ var useHandleClasses = makeClasses({
 });
 
 // trabecula/components/list/sortable-list/sortable-list.tsx
-import { useRef as useRef6, useState as useState17 } from "react";
+import { useRef as useRef6, useState as useState18 } from "react";
 import { jsx as jsx54 } from "react/jsx-runtime";
 var HANDLE_SELECTOR = "[data-sortable-handle]";
 var SortableList = Comp(
@@ -4068,7 +4099,7 @@ var SortableList = Comp(
       "row"
     ]);
     const { css, cx } = useClasses26({ row });
-    const [dropIndex, setDropIndex] = useState17(null);
+    const [dropIndex, setDropIndex] = useState18(null);
     const listRef = useRef6(null);
     const isEmptyTarget = dropIndex !== null && items.length === 0;
     const getDropIndex = (event) => {
@@ -4277,7 +4308,7 @@ var useClasses27 = makeClasses((props) => {
 });
 
 // trabecula/components/modals/confirm-modal.tsx
-import { useState as useState18 } from "react";
+import { useState as useState19 } from "react";
 import { jsx as jsx56, jsxs as jsxs29 } from "react/jsx-runtime";
 var ConfirmModal = ({
   cancelColor,
@@ -4295,7 +4326,7 @@ var ConfirmModal = ({
   subText,
   width = "25rem"
 }) => {
-  const [isLoading, setIsLoading] = useState18(false);
+  const [isLoading, setIsLoading] = useState19(false);
   const handleClose = () => setVisible(false);
   const handleCancel = () => {
     if (!isLoading) {
@@ -4350,7 +4381,7 @@ var ConfirmModal = ({
 };
 
 // trabecula/components/modals/modal/container.tsx
-import { createContext as createContext3, useContext as useContext3, useState as useState19 } from "react";
+import { createContext as createContext3, useContext as useContext3, useState as useState20 } from "react";
 import { Dialog } from "@mui/material";
 
 // trabecula/components/modals/modal/container/draggable-paper.tsx
@@ -4409,7 +4440,7 @@ var Container = (_a) => {
   ]);
   const group = useContext3(ModalGroupContext);
   const { css, cx } = useClasses28({ height, margin, maxHeight, maxWidth, width });
-  const [ownerGroup, setOwnerGroup] = useState19(group);
+  const [ownerGroup, setOwnerGroup] = useState20(group);
   if (!visible && ownerGroup !== group) setOwnerGroup(group);
   const isGroupActive = ownerGroup === group;
   const handleClose = (_, reason) => {
@@ -4633,7 +4664,7 @@ var useClasses32 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/data-grid.tsx
-import { useEffect as useEffect9, useMemo as useMemo2, useState as useState20 } from "react";
+import { useEffect as useEffect9, useMemo as useMemo2, useState as useState21 } from "react";
 import { jsx as jsx64, jsxs as jsxs33 } from "react/jsx-runtime";
 var DataGrid = ({
   alternatingBgColor = colors.foregroundCard,
@@ -4666,14 +4697,14 @@ var DataGrid = ({
   spacing = "0.3rem",
   textPreset = "default"
 }) => {
-  const [columnResize, setColumnResize] = useState20(null);
-  const [columnWidths, setColumnWidths] = useState20(
+  const [columnResize, setColumnResize] = useState21(null);
+  const [columnWidths, setColumnWidths] = useState21(
     {}
   );
-  const [expandedRows, setExpandedRows] = useState20(/* @__PURE__ */ new Set());
-  const [page, setPage] = useState20(1);
-  const [search, setSearch] = useState20("");
-  const [sort, setSort] = useState20(initialSort != null ? initialSort : null);
+  const [expandedRows, setExpandedRows] = useState21(/* @__PURE__ */ new Set());
+  const [page, setPage] = useState21(1);
+  const [search, setSearch] = useState21("");
+  const [sort, setSort] = useState21(initialSort != null ? initialSort : null);
   useEffect9(() => {
     if (isExpanded === false) setExpandedRows(/* @__PURE__ */ new Set());
   }, [isExpanded]);
@@ -4887,7 +4918,7 @@ var getDataGridPixelValue = (value) => {
 // trabecula/components/table/data-grid-header.tsx
 import {
   useRef as useRef8,
-  useState as useState21
+  useState as useState22
 } from "react";
 import { jsx as jsx65, jsxs as jsxs34 } from "react/jsx-runtime";
 var DataGridHeader = ({
@@ -4904,7 +4935,7 @@ var DataGridHeader = ({
   textPreset
 }) => {
   const { css, cx } = useClasses33(null);
-  const [hoveredColumnKey, setHoveredColumnKey] = useState21(null);
+  const [hoveredColumnKey, setHoveredColumnKey] = useState22(null);
   const suppressSortClickRef = useRef8(false);
   return /* @__PURE__ */ jsxs34(
     View,
@@ -5163,7 +5194,7 @@ var useClasses34 = makeClasses({
 });
 
 // trabecula/components/table/pagination.tsx
-import { useState as useState22 } from "react";
+import { useState as useState23 } from "react";
 import {
   Pagination as PaginationBase,
   PaginationItem
@@ -5189,8 +5220,8 @@ var Pagination = Comp(
       "viewProps"
     ]);
     const { css, cx } = useClasses35({ inline });
-    const [isJumpModalOpen, setIsJumpModalOpen] = useState22(false);
-    const [jumpPage, setJumpPage] = useState22(null);
+    const [isJumpModalOpen, setIsJumpModalOpen] = useState23(false);
+    const [jumpPage, setJumpPage] = useState23(null);
     const hasError = !Number.isInteger(jumpPage) || jumpPage < 1 || jumpPage > count;
     const handleChange = (_, page) => onChange(page);
     const handleJump = () => {
@@ -5305,7 +5336,7 @@ var useClasses35 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/table.tsx
-import { useMemo as useMemo3, useState as useState23 } from "react";
+import { useMemo as useMemo3, useState as useState24 } from "react";
 import {
   Paper as Paper2,
   Table as MuiTable,
@@ -5364,8 +5395,8 @@ var Table = ({
   rowCountOptions = [10, 25, 50],
   rows
 }) => {
-  const [page, setPage] = useState23(0);
-  const [rowsPerPage, setRowsPerPage] = useState23(rowCountOptions[0]);
+  const [page, setPage] = useState24(0);
+  const [rowsPerPage, setRowsPerPage] = useState24(rowCountOptions[0]);
   const displayedRows = useMemo3(
     () => rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
     [page, rowsPerPage, rows]
@@ -5809,7 +5840,7 @@ var useClasses40 = makeClasses((props) => ({
 }));
 
 // trabecula/components/toggles/accordion.tsx
-import { useState as useState24 } from "react";
+import { useState as useState25 } from "react";
 import {
   Accordion as MuiAccordion
 } from "@mui/material";
@@ -5869,7 +5900,7 @@ var Accordion = (rawProps) => {
     "toggleButtonProps",
     "width"
   ]);
-  const [internalExpanded, setInternalExpanded] = useState24(expanded != null ? expanded : false);
+  const [internalExpanded, setInternalExpanded] = useState25(expanded != null ? expanded : false);
   const effectiveExpanded = isExpanded != null ? isExpanded : internalExpanded;
   const contentExpanded = showExpandToggle ? effectiveExpanded : true;
   const hasHeaderWrapper = title !== void 0 || headerBgColor !== void 0 || headerBorderColor !== void 0 || headerPadding !== void 0;
@@ -5991,7 +6022,7 @@ var useClasses41 = makeClasses((props) => {
 });
 
 // trabecula/components/toggles/accordion-group.tsx
-import { createContext as createContext4, useContext as useContext4, useEffect as useEffect10, useMemo as useMemo4, useState as useState25 } from "react";
+import { createContext as createContext4, useContext as useContext4, useEffect as useEffect10, useMemo as useMemo4, useState as useState26 } from "react";
 import { jsx as jsx77 } from "react/jsx-runtime";
 var AccordionGroupContext = createContext4(null);
 var AccordionGroup = ({
@@ -5999,7 +6030,7 @@ var AccordionGroup = ({
   defaultExpanded = true,
   sectionIds
 }) => {
-  const [expandedSections, setExpandedSections] = useState25(
+  const [expandedSections, setExpandedSections] = useState26(
     () => getInitialExpandedSections(sectionIds, defaultExpanded)
   );
   useEffect10(() => {
@@ -6635,7 +6666,7 @@ var FooterText = (props) => {
 };
 
 // trabecula/components/wrappers/card-base/image.tsx
-import { useEffect as useEffect11, useState as useState26 } from "react";
+import { useEffect as useEffect11, useState as useState27 } from "react";
 import { jsx as jsx88, jsxs as jsxs41 } from "react/jsx-runtime";
 var Image = ({
   autoAnimate = false,
@@ -6653,10 +6684,10 @@ var Image = ({
   title
 }) => {
   var _a;
-  const [hasError, setHasError] = useState26(false);
-  const [imagePos, setImagePos] = useState26(null);
-  const [isHovered, setIsHovered] = useState26(false);
-  const [thumbIndex, setThumbIndex] = useState26(0);
+  const [hasError, setHasError] = useState27(false);
+  const [imagePos, setImagePos] = useState27(null);
+  const [isHovered, setIsHovered] = useState27(false);
+  const [thumbIndex, setThumbIndex] = useState27(0);
   const { css, cx } = useClasses49({ fit, height, imagePos, rounded });
   const thumbPath = (_a = thumbPaths == null ? void 0 : thumbPaths[thumbIndex]) != null ? _a : thumbPaths == null ? void 0 : thumbPaths[0];
   useEffect11(() => {
@@ -6978,7 +7009,7 @@ var ConditionalWrap = ({
 }) => condition ? wrap(children) : /* @__PURE__ */ jsx92(Fragment9, { children });
 
 // trabecula/components/wrappers/context-menu/context-menu.tsx
-import { useState as useState27 } from "react";
+import { useState as useState28 } from "react";
 import { Menu as Menu2 } from "@mui/material";
 
 // trabecula/components/wrappers/context-menu/context-menu-sub-item.tsx
@@ -7043,8 +7074,8 @@ import { jsx as jsx95, jsxs as jsxs44 } from "react/jsx-runtime";
 var ContextMenu = (_a) => {
   var _b = _a, { children, disabled, id, menuItems } = _b, props = __objRest(_b, ["children", "disabled", "id", "menuItems"]);
   const { css } = useClasses53(null);
-  const [mouseX, setMouseX] = useState27(null);
-  const [mouseY, setMouseY] = useState27(null);
+  const [mouseX, setMouseX] = useState28(null);
+  const [mouseY, setMouseY] = useState28(null);
   const handleContext = (event) => {
     event.preventDefault();
     if (disabled) return;
@@ -7385,7 +7416,7 @@ var Pill = Comp(
 );
 
 // trabecula/components/wrappers/server-status-sync.tsx
-import { useEffect as useEffect12, useRef as useRef9, useState as useState28 } from "react";
+import { useEffect as useEffect12, useRef as useRef9, useState as useState29 } from "react";
 import { Fragment as Fragment12, jsx as jsx103, jsxs as jsxs49 } from "react/jsx-runtime";
 var joinStatusLabels = (statuses) => statuses.map(({ label }) => label).join(" / ");
 var ServerStatusSync = ({
@@ -7396,9 +7427,9 @@ var ServerStatusSync = ({
   onStatusMessage,
   restartInstruction
 }) => {
-  const [hasStarted, setHasStarted] = useState28(false);
-  const [serverToaster] = useState28(() => new Toaster());
-  const [startupMessage, setStartupMessage] = useState28(`Starting ${appName} services...`);
+  const [hasStarted, setHasStarted] = useState29(false);
+  const [serverToaster] = useState29(() => new Toaster());
+  const [startupMessage, setStartupMessage] = useState29(`Starting ${appName} services...`);
   const pollInterval = useRef9(null);
   const previousStatusMessage = useRef9(null);
   const wasApplyingConfig = useRef9(false);
@@ -7508,12 +7539,12 @@ var ServerStatusSync = ({
 };
 
 // trabecula/components/wrappers/side-scroller.tsx
-import { useEffect as useEffect13, useRef as useRef10, useState as useState29 } from "react";
+import { useEffect as useEffect13, useRef as useRef10, useState as useState30 } from "react";
 import { jsx as jsx104, jsxs as jsxs50 } from "react/jsx-runtime";
 var SideScroller = ({ children, className, innerClassName }) => {
   const ref = useRef10(null);
   const { width } = useElementResize(ref);
-  const [buttonVisibility, setButtonVisibility] = useState29({
+  const [buttonVisibility, setButtonVisibility] = useState30({
     isLeftButtonVisible: false,
     isRightButtonVisible: false
   });
@@ -7613,7 +7644,7 @@ var useClasses58 = makeClasses((props) => ({
 }));
 
 // trabecula/components/wrappers/tab-container.tsx
-import { useState as useState30 } from "react";
+import { useState as useState31 } from "react";
 import { Tab, Tabs } from "@mui/material";
 import Color11 from "color";
 import { jsx as jsx105, jsxs as jsxs51 } from "react/jsx-runtime";
@@ -7640,7 +7671,7 @@ var TabContainer = ({
     tabHeight,
     withBorder
   });
-  const [selectedTab, setSelectedTab] = useState30("0");
+  const [selectedTab, setSelectedTab] = useState31("0");
   const currentTab = activeTab != null ? activeTab : selectedTab;
   const pillBgColor = Color11(color).isDark() ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.25)";
   const handleChange = (_event, tabIndex) => {
@@ -7895,7 +7926,7 @@ var useClasses61 = makeClasses((props) => {
 });
 
 // trabecula/views/mui-provider.tsx
-import { createContext as createContext5, StrictMode, useContext as useContext5, useState as useState31 } from "react";
+import { createContext as createContext5, StrictMode, useContext as useContext5, useState as useState32 } from "react";
 import createCache from "@emotion/cache";
 import { CacheProvider } from "@emotion/react";
 import { createTheme, ThemeProvider } from "@mui/material";
@@ -7919,11 +7950,11 @@ var MuiProvider = ({
   styleContainer,
   titleBarHeight
 }) => {
-  const [theme] = useState31(() => makeTheme({ portalContainer, titleBarHeight }));
-  const [muiCache] = useState31(
+  const [theme] = useState32(() => makeTheme({ portalContainer, titleBarHeight }));
+  const [muiCache] = useState32(
     () => createCache({ container: styleContainer, key: "mui", prepend: true, stylisPlugins: [] })
   );
-  const [tssCache] = useState31(
+  const [tssCache] = useState32(
     () => createCache({ container: styleContainer, key: "tss", stylisPlugins: [] })
   );
   return /* @__PURE__ */ jsx107(StrictMode, { children: /* @__PURE__ */ jsx107(CacheProvider, { value: muiCache, children: /* @__PURE__ */ jsx107(TssCacheProvider, { value: tssCache, children: /* @__PURE__ */ jsx107(ThemeProvider, { theme, children: /* @__PURE__ */ jsx107(PortalContainerContext.Provider, { value: portalContainer, children }) }) }) }) });
@@ -8173,4 +8204,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-KOC3YDLA.mjs.map
+//# sourceMappingURL=chunk-MSSHCNWG.mjs.map

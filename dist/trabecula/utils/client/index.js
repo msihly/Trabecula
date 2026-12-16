@@ -7442,6 +7442,7 @@ var DateInput = Comp(
 );
 
 // trabecula/components/inputs/date-range.tsx
+var import_react13 = require("react");
 var import_jsx_runtime25 = require("react/jsx-runtime");
 var DateRange = Comp(
   ({
@@ -7455,59 +7456,89 @@ var DateRange = Comp(
     setStartDate,
     startDate
   }) => {
+    const [isLastDaysPicked, setIsLastDaysPicked] = (0, import_react13.useState)(false);
     const hasLastDays = !!setLastDays;
+    const isLastDays = hasLastDays && (lastDays > 0 || isLastDaysPicked && !startDate);
     const viewProps = __spreadValues({ flex: 1, minWidth: 0 }, dateInputProps.viewProps);
-    const range = /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+    const handleLastDaysChange = (val) => {
+      setIsLastDaysPicked(true);
+      setLastDays(val);
+    };
+    const toggleLastDays = () => {
+      setIsLastDaysPicked(!isLastDays);
+      if (isLastDays) setLastDays(null);
+      else setStartDate("");
+    };
+    const startInput = isLastDays ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+      NumInput,
+      {
+        value: lastDays,
+        setValue: handleLastDaysChange,
+        placeholder: "Last",
+        adornment: "days",
+        minValue: 1,
+        disabled: dateInputProps.disabled,
+        textAlign: "center",
+        borderRadiuses: { all: 0 }
+      }
+    ) : /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+      DateInput,
+      __spreadProps(__spreadValues({}, dateInputProps), {
+        value: startDate,
+        setValue: setStartDate,
+        inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
+          borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, right: 0 }
+        }),
+        viewProps
+      })
+    );
+    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
       RangeWrapper,
       {
         header,
         headerProps,
-        startInput: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
-          DateInput,
-          __spreadProps(__spreadValues({}, dateInputProps), {
-            value: startDate,
-            setValue: setStartDate,
-            disabled: dateInputProps.disabled || lastDays > 0,
-            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
-              borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, right: 0 }
-            }),
-            viewProps
-          })
-        ),
+        startInput: !hasLastDays ? startInput : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(View, { row: true, flex: 1, minWidth: 0, overflow: "hidden", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+            View,
+            {
+              column: true,
+              justify: "center",
+              bgColor: colors.input,
+              padding: { all: "0 0.2rem" },
+              borders: { all: `1px dotted ${colors.custom.grey}`, right: 0 },
+              borderRadiuses: { bottomLeft: CONTROL_RADIUS },
+              children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+                IconButton,
+                {
+                  name: "History",
+                  tooltip: "Last N Days",
+                  color: isLastDays ? colors.custom.lightBlue : colors.custom.lightGrey,
+                  iconProps: { size: "1.1rem" },
+                  onClick: toggleLastDays,
+                  disabled: dateInputProps.disabled,
+                  padding: { all: "0.2rem" }
+                }
+              )
+            }
+          ),
+          startInput
+        ] }),
         endInput: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
           DateInput,
           __spreadProps(__spreadValues({}, dateInputProps), {
             value: endDate,
             setValue: setEndDate,
-            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
-              borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, left: 0 }
-            }),
+            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), { borderRadiuses: { top: 0, left: 0 } }),
             viewProps
           })
         )
       }
     );
-    return !hasLastDays ? range : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(View, { column: true, children: [
-      range,
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
-        NumInput,
-        {
-          value: lastDays,
-          setValue: setLastDays,
-          placeholder: "Last",
-          adornment: "days",
-          minValue: 1,
-          textAlign: "center",
-          borderRadiuses: { top: 0 },
-          borders: { top: 0 }
-        }
-      )
-    ] });
   }
 );
 
 // trabecula/components/inputs/dropdown.tsx
-var import_react13 = require("react");
+var import_react14 = require("react");
 var import_material10 = require("@mui/material");
 var import_color5 = __toESM(require("color"));
 
@@ -7803,7 +7834,7 @@ var useClasses14 = makeClasses((props) => {
 
 // trabecula/components/inputs/dropdown.tsx
 var import_jsx_runtime28 = require("react/jsx-runtime");
-var import_react14 = require("react");
+var import_react15 = require("react");
 function findValueOption(options, value) {
   var _a;
   return value === "" ? null : (_a = options.find((option) => option.value === value)) != null ? _a : null;
@@ -7905,13 +7936,13 @@ function Dropdown(_a) {
   var _a2, _b2;
   const resolvedLabel = label != null ? label : header;
   const resolvedHeader = typeof resolvedLabel === "string" && required ? `${resolvedLabel} *` : resolvedLabel;
-  const [inputValue, setInputValue] = (0, import_react13.useState)(
+  const [inputValue, setInputValue] = (0, import_react14.useState)(
     () => getValueLabel(findValueOption(options, value), value, freeSolo)
   );
-  const [valueOption, setValueOption] = (0, import_react13.useState)(null);
-  const containerRef = (0, import_react13.useRef)(null);
-  const isChangedRef = (0, import_react13.useRef)(false);
-  const isTypingRef = (0, import_react13.useRef)(false);
+  const [valueOption, setValueOption] = (0, import_react14.useState)(null);
+  const containerRef = (0, import_react14.useRef)(null);
+  const isChangedRef = (0, import_react14.useRef)(false);
+  const isTypingRef = (0, import_react14.useRef)(false);
   const { width: inputWidth } = useElementResize(containerRef);
   const { css, cx } = useClasses15({
     dense,
@@ -7937,7 +7968,7 @@ function Dropdown(_a) {
     paperWidth: props.width || inputWidth,
     textColor
   });
-  (0, import_react13.useEffect)(() => {
+  (0, import_react14.useEffect)(() => {
     const matched = findValueOption(options, value);
     setValueOption(matched);
     if (!isTypingRef.current) setInputValue(getValueLabel(matched, value, freeSolo));
@@ -8025,7 +8056,7 @@ function Dropdown(_a) {
       value: params.slotProps.htmlInput.value
     })
   );
-  const renderOption = (itemProps, option) => /* @__PURE__ */ (0, import_react14.createElement)(
+  const renderOption = (itemProps, option) => /* @__PURE__ */ (0, import_react15.createElement)(
     View,
     __spreadProps(__spreadValues({}, itemProps), {
       key: String(option.value),
@@ -8157,12 +8188,12 @@ var useClasses15 = makeClasses((props) => {
 });
 
 // trabecula/components/inputs/field.tsx
-var import_react16 = require("react");
+var import_react17 = require("react");
 
 // trabecula/components/inputs/label-columns.tsx
-var import_react15 = require("react");
+var import_react16 = require("react");
 var import_jsx_runtime29 = require("react/jsx-runtime");
-var LabelColumnsContext = (0, import_react15.createContext)(null);
+var LabelColumnsContext = (0, import_react16.createContext)(null);
 
 // trabecula/components/inputs/field.tsx
 var import_jsx_runtime30 = require("react/jsx-runtime");
@@ -8197,7 +8228,7 @@ var FilterHeader = Comp(({ label, mode, setMode }) => {
 });
 
 // trabecula/components/inputs/filter-menu/saved-search-menu.tsx
-var import_react17 = require("react");
+var import_react18 = require("react");
 
 // trabecula/components/inputs/filter-menu/saved-search-modal.tsx
 var import_jsx_runtime32 = require("react/jsx-runtime");
@@ -8225,17 +8256,17 @@ var SavedSearchModal = Comp(
 var import_jsx_runtime33 = require("react/jsx-runtime");
 var SavedSearchMenu = Comp(({ searchFn, store }) => {
   var _a;
-  const [inputValue, setInputValue] = (0, import_react17.useState)("");
-  const [label, setLabel] = (0, import_react17.useState)("");
+  const [inputValue, setInputValue] = (0, import_react18.useState)("");
+  const [label, setLabel] = (0, import_react18.useState)("");
   const activeSearch = store.savedSearches.find((s) => s.id === store.selectedSavedSearchId);
   const options = store.savedSearches.map((savedSearch) => ({
     label: savedSearch.label,
     value: savedSearch.id
   }));
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     store.loadSavedSearches();
   }, [store]);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     var _a2;
     setInputValue((_a2 = activeSearch == null ? void 0 : activeSearch.label) != null ? _a2 : "");
   }, [activeSearch == null ? void 0 : activeSearch.id, activeSearch == null ? void 0 : activeSearch.label]);
@@ -8485,7 +8516,7 @@ var LogOpsInput = Comp(
 );
 
 // trabecula/components/inputs/multi-input.tsx
-var import_react18 = require("react");
+var import_react19 = require("react");
 
 // trabecula/components/inputs/multi-input-list/multi-input-list.tsx
 var import_react_window = require("react-window");
@@ -8664,7 +8695,7 @@ var MultiInput = Comp(
   }, inputRef) => {
     const isMax = max > -1 && value.length >= max;
     const disabled = (inputProps == null ? void 0 : inputProps.disabled) || isMax;
-    const [inputValue, setInputValue] = (0, import_react18.useState)("");
+    const [inputValue, setInputValue] = (0, import_react19.useState)("");
     const onKeyDown = (e) => {
       if (e.key === "Enter" && !isMax) {
         e.preventDefault();
@@ -8704,7 +8735,7 @@ var MultiInput = Comp(
 );
 
 // trabecula/components/inputs/num-input.tsx
-var import_react19 = require("react");
+var import_react20 = require("react");
 var import_jsx_runtime40 = require("react/jsx-runtime");
 var PARTIAL_NUMBER_REGEX = /^-?\d*\.?\d*$/;
 var NumInput = Comp(
@@ -8726,7 +8757,7 @@ var NumInput = Comp(
       "value",
       "valueDisplay"
     ]);
-    const [draft, setDraft] = (0, import_react19.useState)(null);
+    const [draft, setDraft] = (0, import_react20.useState)(null);
     const currentValue = value != null ? value : null;
     const error = setValueDisplay || currentValue === null ? null : maxValue != null && currentValue > maxValue ? `Max: ${maxValue}` : minValue != null && currentValue < minValue ? `Min: ${minValue}` : null;
     const text = valueDisplay != null ? valueDisplay : (draft == null ? void 0 : draft.value) === currentValue ? draft.text : currentValue !== null && !isNaN(+currentValue) ? String(currentValue) : "";
@@ -8968,7 +8999,7 @@ var useClasses21 = makeClasses((props) => ({
 }));
 
 // trabecula/components/inputs/time-input.tsx
-var import_react20 = require("react");
+var import_react21 = require("react");
 var import_x_date_pickers2 = require("@mui/x-date-pickers");
 var import_AdapterDayjs2 = require("@mui/x-date-pickers/AdapterDayjs");
 var import_TimePicker = require("@mui/x-date-pickers/TimePicker");
@@ -9062,7 +9093,7 @@ var useClasses22 = makeClasses({
 });
 
 // trabecula/components/kanban/kanban-card-editor.tsx
-var import_react21 = require("react");
+var import_react22 = require("react");
 var import_jsx_runtime48 = require("react/jsx-runtime");
 var KanbanCardEditor = Comp(
   ({
@@ -9082,7 +9113,7 @@ var KanbanCardEditor = Comp(
     setTitle,
     title
   }) => {
-    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = (0, import_react21.useState)(false);
+    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = (0, import_react22.useState)(false);
     const handleDelete = () => setIsConfirmDeleteOpen(true);
     const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
     return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Modal.Container, { isLoading, onClose: onCancel, height: "80%", width: "40rem", children: [
@@ -9160,7 +9191,7 @@ var KanbanCardEditor = Comp(
 );
 
 // trabecula/components/kanban/kanban-column.tsx
-var import_react22 = require("react");
+var import_react23 = require("react");
 var import_jsx_runtime49 = require("react/jsx-runtime");
 var CARD_DRAG_TYPE = "trabecula/kanban-card";
 var KanbanColumn = Comp(
@@ -9173,8 +9204,8 @@ var KanbanColumn = Comp(
     onRemove,
     onRename
   }) => {
-    const [draftTitle, setDraftTitle] = (0, import_react22.useState)(null);
-    const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = (0, import_react22.useState)(false);
+    const [draftTitle, setDraftTitle] = (0, import_react23.useState)(null);
+    const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = (0, import_react23.useState)(false);
     const cardCount = column.cards.length;
     const confirmRemove = () => __async(null, null, function* () {
       onRemove(column.id);
@@ -9334,7 +9365,7 @@ var useHandleClasses = makeClasses({
 });
 
 // trabecula/components/list/sortable-list/sortable-list.tsx
-var import_react23 = require("react");
+var import_react24 = require("react");
 var import_jsx_runtime54 = require("react/jsx-runtime");
 var HANDLE_SELECTOR = "[data-sortable-handle]";
 var SortableList = Comp(
@@ -9361,8 +9392,8 @@ var SortableList = Comp(
       "row"
     ]);
     const { css, cx } = useClasses26({ row });
-    const [dropIndex, setDropIndex] = (0, import_react23.useState)(null);
-    const listRef = (0, import_react23.useRef)(null);
+    const [dropIndex, setDropIndex] = (0, import_react24.useState)(null);
+    const listRef = (0, import_react24.useRef)(null);
     const isEmptyTarget = dropIndex !== null && items.length === 0;
     const getDropIndex = (event) => {
       const elements = [...listRef.current.querySelectorAll(":scope > [data-sortable-id]")];
@@ -9471,7 +9502,7 @@ var useClasses26 = makeClasses((props) => {
 // trabecula/components/media/icon.tsx
 var import_material14 = require("@mui/material");
 var import_jsx_runtime55 = require("react/jsx-runtime");
-var import_react24 = require("react");
+var import_react25 = require("react");
 var Icon = (_a) => {
   var _b = _a, {
     className,
@@ -9503,7 +9534,7 @@ var Icon = (_a) => {
     rotation,
     size
   });
-  return /* @__PURE__ */ (0, import_jsx_runtime55.jsx)(View, __spreadProps(__spreadValues({ column: true, margins, className: cx(css.root, className) }, viewProps), { children: (layers == null ? void 0 : layers.length) ? layers.map((layer, i) => /* @__PURE__ */ (0, import_react24.createElement)(
+  return /* @__PURE__ */ (0, import_jsx_runtime55.jsx)(View, __spreadProps(__spreadValues({ column: true, margins, className: cx(css.root, className) }, viewProps), { children: (layers == null ? void 0 : layers.length) ? layers.map((layer, i) => /* @__PURE__ */ (0, import_react25.createElement)(
     import_material14.Icon,
     __spreadProps(__spreadValues({}, props), {
       baseClassName: getIconClassName(layer.name),
@@ -9570,7 +9601,7 @@ var useClasses27 = makeClasses((props) => {
 });
 
 // trabecula/components/modals/confirm-modal.tsx
-var import_react25 = require("react");
+var import_react26 = require("react");
 var import_jsx_runtime56 = require("react/jsx-runtime");
 var ConfirmModal = ({
   cancelColor,
@@ -9588,7 +9619,7 @@ var ConfirmModal = ({
   subText,
   width = "25rem"
 }) => {
-  const [isLoading, setIsLoading] = (0, import_react25.useState)(false);
+  const [isLoading, setIsLoading] = (0, import_react26.useState)(false);
   const handleClose = () => setVisible(false);
   const handleCancel = () => {
     if (!isLoading) {
@@ -9643,17 +9674,17 @@ var ConfirmModal = ({
 };
 
 // trabecula/components/modals/modal/container.tsx
-var import_react27 = require("react");
+var import_react28 = require("react");
 var import_material16 = require("@mui/material");
 
 // trabecula/components/modals/modal/container/draggable-paper.tsx
-var import_react26 = require("react");
+var import_react27 = require("react");
 var import_react_draggable = __toESM(require("react-draggable"));
 var import_material15 = require("@mui/material");
 var import_jsx_runtime57 = require("react/jsx-runtime");
 var DraggablePaper = (props) => {
   const { css, cx } = useDraggableClasses(null);
-  const ref = (0, import_react26.useRef)(null);
+  const ref = (0, import_react27.useRef)(null);
   return /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(import_react_draggable.default, { nodeRef: ref, cancel: '[class*="MuiDialogContent-root"]', children: /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(import_material15.Paper, __spreadProps(__spreadValues({}, props), { ref, className: cx(props.className, css.draggable) })) });
 };
 var useDraggableClasses = makeClasses({
@@ -9667,7 +9698,7 @@ var useDraggableClasses = makeClasses({
 
 // trabecula/components/modals/modal/container.tsx
 var import_jsx_runtime58 = require("react/jsx-runtime");
-var ModalGroupContext = (0, import_react27.createContext)(void 0);
+var ModalGroupContext = (0, import_react28.createContext)(void 0);
 var Container = (_a) => {
   var _b = _a, {
     children,
@@ -9700,9 +9731,9 @@ var Container = (_a) => {
     "visible",
     "width"
   ]);
-  const group = (0, import_react27.useContext)(ModalGroupContext);
+  const group = (0, import_react28.useContext)(ModalGroupContext);
   const { css, cx } = useClasses28({ height, margin, maxHeight, maxWidth, width });
-  const [ownerGroup, setOwnerGroup] = (0, import_react27.useState)(group);
+  const [ownerGroup, setOwnerGroup] = (0, import_react28.useState)(group);
   if (!visible && ownerGroup !== group) setOwnerGroup(group);
   const isGroupActive = ownerGroup === group;
   const handleClose = (_, reason) => {
@@ -9926,7 +9957,7 @@ var useClasses32 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/data-grid.tsx
-var import_react28 = require("react");
+var import_react29 = require("react");
 var import_jsx_runtime64 = require("react/jsx-runtime");
 
 // trabecula/components/table/data-grid.utils.ts
@@ -9950,7 +9981,7 @@ var dataGridCellClasses = {
 };
 
 // trabecula/components/table/data-grid-header.tsx
-var import_react29 = require("react");
+var import_react30 = require("react");
 var import_jsx_runtime65 = require("react/jsx-runtime");
 var useClasses33 = makeClasses({
   cell: dataGridCellClasses.cell,
@@ -9967,7 +9998,7 @@ var useClasses33 = makeClasses({
 });
 
 // trabecula/components/table/data-grid-row.tsx
-var import_react30 = __toESM(require("react"));
+var import_react31 = __toESM(require("react"));
 var import_material22 = require("@mui/material");
 var import_jsx_runtime66 = require("react/jsx-runtime");
 var useClasses34 = makeClasses({
@@ -9990,7 +10021,7 @@ var useClasses34 = makeClasses({
 });
 
 // trabecula/components/table/pagination.tsx
-var import_react31 = require("react");
+var import_react32 = require("react");
 var import_material23 = require("@mui/material");
 var import_jsx_runtime67 = require("react/jsx-runtime");
 var Pagination = Comp(
@@ -10013,8 +10044,8 @@ var Pagination = Comp(
       "viewProps"
     ]);
     const { css, cx } = useClasses35({ inline });
-    const [isJumpModalOpen, setIsJumpModalOpen] = (0, import_react31.useState)(false);
-    const [jumpPage, setJumpPage] = (0, import_react31.useState)(null);
+    const [isJumpModalOpen, setIsJumpModalOpen] = (0, import_react32.useState)(false);
+    const [jumpPage, setJumpPage] = (0, import_react32.useState)(null);
     const hasError = !Number.isInteger(jumpPage) || jumpPage < 1 || jumpPage > count;
     const handleChange = (_, page) => onChange(page);
     const handleJump = () => {
@@ -10129,7 +10160,7 @@ var useClasses35 = makeClasses((props) => ({
 }));
 
 // trabecula/components/table/table.tsx
-var import_react32 = require("react");
+var import_react33 = require("react");
 var import_material25 = require("@mui/material");
 
 // trabecula/components/table/table/table-cell-trunc.tsx
@@ -10477,7 +10508,7 @@ var useClasses40 = makeClasses((props) => ({
 }));
 
 // trabecula/components/toggles/accordion.tsx
-var import_react33 = require("react");
+var import_react34 = require("react");
 var import_material28 = require("@mui/material");
 var import_jsx_runtime76 = require("react/jsx-runtime");
 var shouldShowHeaderBorder = (props) => {
@@ -10526,9 +10557,9 @@ var useClasses41 = makeClasses((props) => {
 });
 
 // trabecula/components/toggles/accordion-group.tsx
-var import_react34 = require("react");
+var import_react35 = require("react");
 var import_jsx_runtime77 = require("react/jsx-runtime");
-var AccordionGroupContext = (0, import_react34.createContext)(null);
+var AccordionGroupContext = (0, import_react35.createContext)(null);
 
 // trabecula/components/toggles/checkbox.tsx
 var import_material29 = require("@mui/material");
@@ -10977,7 +11008,7 @@ var useClasses48 = makeClasses({
 var import_jsx_runtime87 = require("react/jsx-runtime");
 
 // trabecula/components/wrappers/card-base/image.tsx
-var import_react35 = require("react");
+var import_react36 = require("react");
 var import_jsx_runtime88 = require("react/jsx-runtime");
 var useClasses49 = makeClasses((props) => {
   var _a;
@@ -11216,7 +11247,7 @@ var ConditionalWrap = ({
 }) => condition ? wrap(children) : /* @__PURE__ */ (0, import_jsx_runtime92.jsx)(import_jsx_runtime92.Fragment, { children });
 
 // trabecula/components/wrappers/context-menu/context-menu.tsx
-var import_react36 = require("react");
+var import_react37 = require("react");
 var import_material34 = require("@mui/material");
 
 // trabecula/components/wrappers/context-menu/context-menu-sub-item.tsx
@@ -11527,11 +11558,11 @@ var Pill = Comp(
 );
 
 // trabecula/components/wrappers/server-status-sync.tsx
-var import_react37 = require("react");
+var import_react38 = require("react");
 var import_jsx_runtime103 = require("react/jsx-runtime");
 
 // trabecula/components/wrappers/side-scroller.tsx
-var import_react38 = require("react");
+var import_react39 = require("react");
 var import_jsx_runtime104 = require("react/jsx-runtime");
 var useClasses58 = makeClasses((props) => ({
   items: {
@@ -11580,7 +11611,7 @@ var useClasses58 = makeClasses((props) => ({
 }));
 
 // trabecula/components/wrappers/tab-container.tsx
-var import_react39 = require("react");
+var import_react40 = require("react");
 var import_material37 = require("@mui/material");
 var import_color12 = __toESM(require("color"));
 var import_jsx_runtime105 = require("react/jsx-runtime");
@@ -11662,7 +11693,7 @@ var useClasses60 = makeClasses((props) => ({
 }));
 
 // trabecula/components/wrappers/view.tsx
-var import_react40 = require("react");
+var import_react41 = require("react");
 var View = Comp(
   (_a, ref) => {
     var _b = _a, {
@@ -11746,7 +11777,7 @@ var View = Comp(
       width,
       wrap
     });
-    return (0, import_react40.createElement)(
+    return (0, import_react41.createElement)(
       component,
       __spreadProps(__spreadValues({}, props), { className: cx(className, css.view), ref }),
       children
@@ -11784,13 +11815,13 @@ var useClasses61 = makeClasses((props) => {
 });
 
 // trabecula/views/mui-provider.tsx
-var import_react41 = require("react");
+var import_react42 = require("react");
 var import_cache = __toESM(require("@emotion/cache"));
-var import_react42 = require("@emotion/react");
+var import_react43 = require("@emotion/react");
 var import_material38 = require("@mui/material");
 var import_tss_react2 = require("tss-react");
 var import_jsx_runtime107 = require("react/jsx-runtime");
-var PortalContainerContext = (0, import_react41.createContext)(void 0);
+var PortalContainerContext = (0, import_react42.createContext)(void 0);
 
 // trabecula/utils/client/toast.tsx
 var import_jsx_runtime108 = require("react/jsx-runtime");
