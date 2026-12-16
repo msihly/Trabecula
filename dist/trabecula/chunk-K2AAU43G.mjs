@@ -2743,6 +2743,7 @@ var Field = ({
   const { css, cx } = useClasses16(null);
   const id = useId();
   const labelRef = useRef5(null);
+  const rowRef = useRef5(null);
   useLayoutEffect(() => {
     const labelEl = labelRef.current;
     const measure = () => {
@@ -2753,6 +2754,7 @@ var Field = ({
     };
     const observer2 = new ResizeObserver(measure);
     observer2.observe(labelEl);
+    observer2.observe(rowRef.current);
     window.addEventListener("resize", measure);
     measure();
     return () => {
@@ -2761,7 +2763,7 @@ var Field = ({
       columns.removeLabel(id);
     };
   }, []);
-  return /* @__PURE__ */ jsxs15(View, { row: true, align: "center", minWidth: 0, spacing, children: [
+  return /* @__PURE__ */ jsxs15(View, { ref: rowRef, row: true, align: "center", minWidth: 0, spacing, children: [
     /* @__PURE__ */ jsx30(View, { row: true, flex: "none", minWidth: columns.getWidth(id), className: cx(alignTop && css.top), children: /* @__PURE__ */ jsxs15(View, { ref: labelRef, row: true, align: "center", spacing: "0.3rem", children: [
       typeof label === "string" ? /* @__PURE__ */ jsx30(Text, __spreadProps(__spreadValues({}, labelProps), { color: labelColor, children: label })) : label,
       description && /* @__PURE__ */ jsx30(InfoTooltip, { text: description })
@@ -8447,4 +8449,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-4DCCAETY.mjs.map
+//# sourceMappingURL=chunk-K2AAU43G.mjs.map

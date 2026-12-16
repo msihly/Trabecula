@@ -8067,6 +8067,7 @@ var Field = ({
   const { css, cx } = useClasses17(null);
   const id = (0, import_react17.useId)();
   const labelRef = (0, import_react17.useRef)(null);
+  const rowRef = (0, import_react17.useRef)(null);
   (0, import_react17.useLayoutEffect)(() => {
     const labelEl = labelRef.current;
     const measure = () => {
@@ -8077,6 +8078,7 @@ var Field = ({
     };
     const observer2 = new ResizeObserver(measure);
     observer2.observe(labelEl);
+    observer2.observe(rowRef.current);
     window.addEventListener("resize", measure);
     measure();
     return () => {
@@ -8085,7 +8087,7 @@ var Field = ({
       columns.removeLabel(id);
     };
   }, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(View, { row: true, align: "center", minWidth: 0, spacing, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(View, { ref: rowRef, row: true, align: "center", minWidth: 0, spacing, children: [
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(View, { row: true, flex: "none", minWidth: columns.getWidth(id), className: cx(alignTop && css.top), children: /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(View, { ref: labelRef, row: true, align: "center", spacing: "0.3rem", children: [
       typeof label === "string" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Text, __spreadProps(__spreadValues({}, labelProps), { color: labelColor, children: label })) : label,
       description && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(InfoTooltip, { text: description })

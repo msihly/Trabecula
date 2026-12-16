@@ -37,6 +37,7 @@ export const Field = ({
 
   const id = useId();
   const labelRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const labelEl = labelRef.current;
@@ -53,6 +54,7 @@ export const Field = ({
     const observer = new ResizeObserver(measure);
 
     observer.observe(labelEl);
+    observer.observe(rowRef.current);
     window.addEventListener("resize", measure);
     measure();
 
@@ -64,7 +66,7 @@ export const Field = ({
   }, []);
 
   return (
-    <View row align="center" minWidth={0} spacing={spacing}>
+    <View ref={rowRef} row align="center" minWidth={0} spacing={spacing}>
       <View row flex="none" minWidth={columns.getWidth(id)} className={cx(alignTop && css.top)}>
         <View ref={labelRef} row align="center" spacing="0.3rem">
           {typeof label === "string" ? (
