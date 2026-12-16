@@ -50,6 +50,7 @@ import {
   IconPicker,
   InfoTooltip,
   Input,
+  KANBAN_PRIORITY_META,
   Kanban,
   KanbanCard,
   KanbanCardEditor,
@@ -118,9 +119,9 @@ import {
   useAccordionGroup,
   useAccordionGroupSection,
   usePortalContainer
-} from "../chunk-ICZBPLWY.mjs";
+} from "../chunk-7IVHRTRX.mjs";
 import "../chunk-G36S4QKQ.mjs";
-import "../chunk-2SH3RRNO.mjs";
+import "../chunk-ERRIWTBG.mjs";
 import "../chunk-5Q6I7MMU.mjs";
 export {
   Accordion,
@@ -174,6 +175,7 @@ export {
   IconPicker,
   InfoTooltip,
   Input,
+  KANBAN_PRIORITY_META,
   Kanban,
   KanbanCard,
   KanbanCardEditor,

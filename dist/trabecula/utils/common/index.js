@@ -66,9 +66,11 @@ var __async = (__this, __arguments, generator) => {
 var common_exports = {};
 __export(common_exports, {
   CONTROL_RADIUS: () => CONTROL_RADIUS,
+  DEFAULT_KANBAN_PRIORITY: () => DEFAULT_KANBAN_PRIORITY,
   DENSE_FORM_ROW_HEIGHT: () => DENSE_FORM_ROW_HEIGHT,
   FORM_ROW_HEIGHT: () => FORM_ROW_HEIGHT,
   Fmt: () => Fmt,
+  KANBAN_PRIORITIES: () => KANBAN_PRIORITIES,
   LOGICAL_OPS: () => LOGICAL_OPS,
   PALETTE: () => PALETTE,
   PALETTE_SWATCHES: () => PALETTE_SWATCHES,
@@ -525,6 +527,10 @@ var Fmt = {
   titleCase
 };
 var getCountLabel = (count, noun) => `${commas(count)} ${noun}${count === 1 ? "" : "s"}`;
+
+// trabecula/utils/common/kanban.ts
+var KANBAN_PRIORITIES = ["highest", "high", "medium", "low", "lowest"];
+var DEFAULT_KANBAN_PRIORITY = "medium";
 
 // trabecula/utils/common/math.ts
 var LOGICAL_OPS = ["=", "!=", ">", ">=", "<", "<="];
@@ -1022,9 +1028,11 @@ var SERVER_STATUS_IPC = {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CONTROL_RADIUS,
+  DEFAULT_KANBAN_PRIORITY,
   DENSE_FORM_ROW_HEIGHT,
   FORM_ROW_HEIGHT,
   Fmt,
+  KANBAN_PRIORITIES,
   LOGICAL_OPS,
   PALETTE,
   PALETTE_SWATCHES,

@@ -3,6 +3,7 @@ export * from "./constants";
 export * from "./date-and-time";
 export * from "./files";
 export * from "./formatting";
+export * from "./kanban";
 export * from "./math";
 export * from "./miscellaneous";
 export * from "./palette";

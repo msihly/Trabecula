@@ -1,3 +1,7 @@
+declare const KANBAN_PRIORITIES: readonly ["highest", "high", "medium", "low", "lowest"];
+type KanbanPriority = (typeof KANBAN_PRIORITIES)[number];
+declare const DEFAULT_KANBAN_PRIORITY: KanbanPriority;
+
 declare const LOGICAL_OPS: readonly ["=", "!=", ">", ">=", "<", "<="];
 type LogicalOp = (typeof LOGICAL_OPS)[number];
 declare const compareLogicOps: (operator: LogicalOp, a: number, b: number) => boolean;
@@ -9,5 +13,5 @@ declare const logicOpsToMongo: (op: LogicalOp | "") => "$eq" | "$ne" | "$gt" | "
 declare const round: (num: number, decimals?: number) => number;
 declare const secondsToDuration: (input: number) => string;
 
-export { LOGICAL_OPS as L, compareLogicOps as b, compareLogic as c, durationRegex as d, durationToSeconds as e, fractionStringToNumber as f, logicOpsToMongo as l, round as r, secondsToDuration as s };
-export type { LogicalOp as a };
+export { DEFAULT_KANBAN_PRIORITY as D, KANBAN_PRIORITIES as K, LOGICAL_OPS as L, compareLogic as c, compareLogicOps as d, durationRegex as e, durationToSeconds as f, fractionStringToNumber as g, logicOpsToMongo as l, round as r, secondsToDuration as s };
+export type { KanbanPriority as a, LogicalOp as b };

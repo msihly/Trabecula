@@ -8,6 +8,7 @@ import {
   DENSE_FORM_ROW_HEIGHT,
   FORM_ROW_HEIGHT,
   Fmt,
+  KANBAN_PRIORITIES,
   LOGICAL_OPS,
   PALETTE,
   PALETTE_SWATCHES,
@@ -22,7 +23,7 @@ import {
   getPaletteColorName,
   handleErrors,
   isDeepEqual
-} from "./chunk-2SH3RRNO.mjs";
+} from "./chunk-ERRIWTBG.mjs";
 import {
   __async,
   __objRest,
@@ -3642,7 +3643,8 @@ var Kanban = Comp(
     onOpenCard,
     onRemoveColumn,
     onRenameColumn,
-    onResizeColumn
+    onResizeColumn,
+    onSortColumnByPriority
   }) => {
     const [columnResize, setColumnResize] = useState16(null);
     const [resizeWidth, setResizeWidth] = useState16(null);
@@ -3703,7 +3705,8 @@ var Kanban = Comp(
                 onRemove: onRemoveColumn,
                 onRename: onRenameColumn,
                 onResizeReset: onResizeColumn ? handleResizeReset : void 0,
-                onResizeStart: onResizeColumn ? handleResizeStart : void 0
+                onResizeStart: onResizeColumn ? handleResizeStart : void 0,
+                onSortByPriority: onSortColumnByPriority
               }
             )
           };
@@ -3725,6 +3728,7 @@ import { jsx as jsx47, jsxs as jsxs24 } from "react/jsx-runtime";
 var KanbanCard = Comp(({ card, labelsById, onOpen }) => {
   const { css } = useClasses22(null);
   const labels = card.labelIds.map((id) => labelsById.get(id)).filter(Boolean);
+  const priority = card.priority ? KANBAN_PRIORITY_META[card.priority] : null;
   const handleClick = () => onOpen(card.id);
   const handleExtraClick = (event) => event.stopPropagation();
   return /* @__PURE__ */ jsxs24(
@@ -3740,7 +3744,10 @@ var KanbanCard = Comp(({ card, labelsById, onOpen }) => {
           var _a;
           return /* @__PURE__ */ jsx47(Chip2, { label: label.label, bgColor: (_a = label.color) != null ? _a : void 0 }, label.id);
         }) }),
-        /* @__PURE__ */ jsx47(Text, { overflowWrap: "anywhere", whiteSpace: "normal", children: card.title }),
+        /* @__PURE__ */ jsxs24(View, { row: true, align: "center", spacing: "0.3rem", children: [
+          priority && /* @__PURE__ */ jsx47(TooltipWrapper, { tooltip: priority.label, children: /* @__PURE__ */ jsx47(Icon, { name: priority.icon, color: priority.color, size: "1.2em" }) }),
+          /* @__PURE__ */ jsx47(Text, { minWidth: 0, overflowWrap: "anywhere", whiteSpace: "normal", children: card.title })
+        ] }),
         card.notes && /* @__PURE__ */ jsx47(Text, { preset: "sub-text", whiteSpace: "pre-wrap", className: css.notes, children: card.notes }),
         card.extra && /* @__PURE__ */ jsx47(View, { onClick: handleExtraClick, children: card.extra })
       ]
@@ -3762,6 +3769,10 @@ var useClasses22 = makeClasses({
 // trabecula/components/kanban/kanban-card-editor.tsx
 import { useState as useState17 } from "react";
 import { jsx as jsx48, jsxs as jsxs25 } from "react/jsx-runtime";
+var PRIORITY_OPTIONS = KANBAN_PRIORITIES.map((priority) => ({
+  label: KANBAN_PRIORITY_META[priority].label,
+  value: priority
+}));
 var KanbanCardEditor = Comp(
   ({
     children,
@@ -3776,22 +3787,63 @@ var KanbanCardEditor = Comp(
     onDelete,
     onRemoveLabel,
     onSave,
+    priority,
     setLabelIds,
     setNotes,
+    setPriority,
     setTitle,
     title
   }) => {
     const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState17(false);
+    const [isConfirmRemoveLabelOpen, setIsConfirmRemoveLabelOpen] = useState17(false);
+    const [labelToRemove, setLabelToRemove] = useState17(null);
+    const confirmRemoveLabel = () => __async(null, null, function* () {
+      onRemoveLabel(labelToRemove.id);
+      return true;
+    });
     const handleDelete = () => setIsConfirmDeleteOpen(true);
+    const handleRemoveLabel = (label) => {
+      setLabelToRemove(label);
+      setIsConfirmRemoveLabelOpen(true);
+    };
     const toggleLabel = (id, isChecked) => setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
     return /* @__PURE__ */ jsxs25(Modal.Container, { isLoading, onClose: onCancel, height: "auto", width: "64rem", children: [
       /* @__PURE__ */ jsx48(Modal.Header, { children: /* @__PURE__ */ jsx48(Text, { preset: "title", children: isNew ? "Add Card" : "Edit Card" }) }),
       /* @__PURE__ */ jsx48(Modal.Content, { children: /* @__PURE__ */ jsxs25(View, { row: true, align: "flex-start", spacing: "0.5rem", children: [
-        /* @__PURE__ */ jsxs25(View, { column: true, flex: 2, minWidth: 0, spacing: "0.5rem", children: [
-          /* @__PURE__ */ jsx48(Input, { header: "Title", value: title, setValue: setTitle, autoFocus: true }),
-          /* @__PURE__ */ jsx48(Input, { header: "Notes", value: notes, setValue: setNotes, multiline: true, minRows: 12 })
+        /* @__PURE__ */ jsxs25(View, { column: true, flex: 2, minWidth: 0, children: [
+          /* @__PURE__ */ jsx48(
+            Input,
+            {
+              placeholder: "Title",
+              value: title,
+              setValue: setTitle,
+              borders: { bottom: "none" },
+              borderRadiuses: { bottom: 0 },
+              autoFocus: true
+            }
+          ),
+          /* @__PURE__ */ jsx48(
+            Input,
+            {
+              placeholder: "Notes",
+              value: notes,
+              setValue: setNotes,
+              borderRadiuses: { top: 0 },
+              multiline: true,
+              minRows: 12
+            }
+          )
         ] }),
         /* @__PURE__ */ jsxs25(View, { column: true, flex: 1, minWidth: 0, spacing: "0.5rem", children: [
+          setPriority && /* @__PURE__ */ jsx48(Card, { header: "Priority", children: /* @__PURE__ */ jsx48(
+            Dropdown,
+            {
+              options: PRIORITY_OPTIONS,
+              value: priority,
+              setValue: setPriority,
+              dense: true
+            }
+          ) }),
           /* @__PURE__ */ jsxs25(Card, { header: "Labels", spacing: "0.3rem", children: [
             labels.map((label) => /* @__PURE__ */ jsxs25(View, { row: true, align: "center", spacing: "0.5rem", children: [
               /* @__PURE__ */ jsx48(
@@ -3825,7 +3877,7 @@ var KanbanCardEditor = Comp(
                 {
                   name: "Delete",
                   tooltip: "Remove Label",
-                  onClick: () => onRemoveLabel(label.id)
+                  onClick: () => handleRemoveLabel(label)
                 }
               )
             ] }, label.id)),
@@ -3846,6 +3898,16 @@ var KanbanCardEditor = Comp(
           subText: "Delete this card?",
           onConfirm: onDelete,
           setVisible: setIsConfirmDeleteOpen
+        }
+      ),
+      isConfirmRemoveLabelOpen && /* @__PURE__ */ jsx48(
+        ConfirmModal,
+        {
+          headerText: "Remove Label",
+          subText: `Remove ${labelToRemove.label} from every card?`,
+          confirmText: "Remove",
+          onConfirm: confirmRemoveLabel,
+          setVisible: setIsConfirmRemoveLabelOpen
         }
       )
     ] });
@@ -3868,6 +3930,7 @@ var KanbanColumn = Comp(
     onRename,
     onResizeReset,
     onResizeStart,
+    onSortByPriority,
     width
   }) => {
     var _a;
@@ -3906,6 +3969,10 @@ var KanbanColumn = Comp(
       event.preventDefault();
       event.stopPropagation();
       onResizeStart(column.id, (_b = (_a2 = event.currentTarget.parentElement) == null ? void 0 : _a2.offsetWidth) != null ? _b : 0, event.clientX);
+    };
+    const handleSortByPriority = (onClose) => {
+      onClose();
+      onSortByPriority(column.id);
     };
     const handleStartRename = (onClose) => {
       onClose();
@@ -3980,6 +4047,15 @@ var KanbanColumn = Comp(
                   onClick: () => handleOpenColor(onClose)
                 },
                 "color"
+              ),
+              onSortByPriority && /* @__PURE__ */ jsx49(
+                ListItem,
+                {
+                  text: "Sort by Priority",
+                  icon: "Sort",
+                  onClick: () => handleSortByPriority(onClose)
+                },
+                "sort"
               ),
               /* @__PURE__ */ jsx49(
                 ListItem,
@@ -4062,6 +4138,15 @@ var useClasses23 = makeClasses({
     }
   }
 });
+
+// trabecula/components/kanban/kanban-priorities.ts
+var KANBAN_PRIORITY_META = {
+  high: { color: colors.custom.orange, icon: "KeyboardArrowUp", label: "High" },
+  highest: { color: colors.custom.red, icon: "KeyboardDoubleArrowUp", label: "Highest" },
+  low: { color: colors.custom.blue, icon: "KeyboardArrowDown", label: "Low" },
+  lowest: { color: colors.palette.sky[300], icon: "KeyboardDoubleArrowDown", label: "Lowest" },
+  medium: { color: colors.custom.yellow, icon: "DragHandle", label: "Medium" }
+};
 
 // trabecula/components/list/detail-rows.tsx
 import { jsx as jsx50, jsxs as jsxs27 } from "react/jsx-runtime";
@@ -8295,6 +8380,7 @@ export {
   KanbanCard,
   KanbanCardEditor,
   KanbanColumn,
+  KANBAN_PRIORITY_META,
   DetailRows,
   List2 as List,
   ListItem,
@@ -8359,4 +8445,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-ICZBPLWY.mjs.map
+//# sourceMappingURL=chunk-7IVHRTRX.mjs.map

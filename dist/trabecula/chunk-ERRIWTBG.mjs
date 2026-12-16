@@ -406,6 +406,10 @@ var Fmt = {
 };
 var getCountLabel = (count, noun) => `${commas(count)} ${noun}${count === 1 ? "" : "s"}`;
 
+// trabecula/utils/common/kanban.ts
+var KANBAN_PRIORITIES = ["highest", "high", "medium", "low", "lowest"];
+var DEFAULT_KANBAN_PRIORITY = "medium";
+
 // trabecula/utils/common/math.ts
 var LOGICAL_OPS = ["=", "!=", ">", ">=", "<", "<="];
 var compareLogicOps = (operator, a, b) => {
@@ -932,6 +936,8 @@ export {
   isArchiveFirstPart,
   Fmt,
   getCountLabel,
+  KANBAN_PRIORITIES,
+  DEFAULT_KANBAN_PRIORITY,
   LOGICAL_OPS,
   compareLogicOps,
   compareLogic,
@@ -965,4 +971,4 @@ export {
   getSelectionRange,
   SERVER_STATUS_IPC
 };
-//# sourceMappingURL=chunk-2SH3RRNO.mjs.map
+//# sourceMappingURL=chunk-ERRIWTBG.mjs.map

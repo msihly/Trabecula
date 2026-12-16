@@ -6,14 +6,23 @@ import {
   ColorPicker,
   Comp,
   ConfirmModal,
+  Dropdown,
+  DropdownOption,
   IconButton,
   Input,
+  KANBAN_PRIORITY_META,
   KanbanLabel,
   Modal,
   Text,
   View,
 } from "trabecula/components";
 import { colors } from "trabecula/utils/client";
+import { KANBAN_PRIORITIES, KanbanPriority } from "trabecula/utils/common";
+
+const PRIORITY_OPTIONS: DropdownOption<KanbanPriority>[] = KANBAN_PRIORITIES.map((priority) => ({
+  label: KANBAN_PRIORITY_META[priority].label,
+  value: priority,
+}));
 
 export interface KanbanCardEditorProps {
   /** More sections below the labels, such as pickers for the items the card links. */
@@ -31,8 +40,10 @@ export interface KanbanCardEditorProps {
   onDelete: () => Promise<boolean>;
   onRemoveLabel: (id: string) => void;
   onSave: () => void;
+  priority?: KanbanPriority;
   setLabelIds: (labelIds: string[]) => void;
   setNotes: (notes: string) => void;
+  setPriority?: (priority: KanbanPriority) => void;
   setTitle: (title: string) => void;
   title: string;
 }
@@ -51,14 +62,28 @@ export const KanbanCardEditor = Comp(
     onDelete,
     onRemoveLabel,
     onSave,
+    priority,
     setLabelIds,
     setNotes,
+    setPriority,
     setTitle,
     title,
   }: KanbanCardEditorProps) => {
     const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+    const [isConfirmRemoveLabelOpen, setIsConfirmRemoveLabelOpen] = useState(false);
+    const [labelToRemove, setLabelToRemove] = useState<KanbanLabel>(null);
+
+    const confirmRemoveLabel = async () => {
+      onRemoveLabel(labelToRemove.id);
+      return true;
+    };
 
     const handleDelete = () => setIsConfirmDeleteOpen(true);
+
+    const handleRemoveLabel = (label: KanbanLabel) => {
+      setLabelToRemove(label);
+      setIsConfirmRemoveLabelOpen(true);
+    };
 
     const toggleLabel = (id: string, isChecked: boolean) =>
       setLabelIds(isChecked ? [...labelIds, id] : labelIds.filter((labelId) => labelId !== id));
@@ -71,13 +96,38 @@ export const KanbanCardEditor = Comp(
 
         <Modal.Content>
           <View row align="flex-start" spacing="0.5rem">
-            <View column flex={2} minWidth={0} spacing="0.5rem">
-              <Input header="Title" value={title} setValue={setTitle} autoFocus />
+            <View column flex={2} minWidth={0}>
+              <Input
+                placeholder="Title"
+                value={title}
+                setValue={setTitle}
+                borders={{ bottom: "none" }}
+                borderRadiuses={{ bottom: 0 }}
+                autoFocus
+              />
 
-              <Input header="Notes" value={notes} setValue={setNotes} multiline minRows={12} />
+              <Input
+                placeholder="Notes"
+                value={notes}
+                setValue={setNotes}
+                borderRadiuses={{ top: 0 }}
+                multiline
+                minRows={12}
+              />
             </View>
 
             <View column flex={1} minWidth={0} spacing="0.5rem">
+              {setPriority && (
+                <Card header="Priority">
+                  <Dropdown
+                    options={PRIORITY_OPTIONS}
+                    value={priority}
+                    setValue={setPriority}
+                    dense
+                  />
+                </Card>
+              )}
+
               <Card header="Labels" spacing="0.3rem">
                 {labels.map((label) => (
                   <View key={label.id} row align="center" spacing="0.5rem">
@@ -104,7 +154,7 @@ export const KanbanCardEditor = Comp(
                     <IconButton
                       name="Delete"
                       tooltip="Remove Label"
-                      onClick={() => onRemoveLabel(label.id)}
+                      onClick={() => handleRemoveLabel(label)}
                     />
                   </View>
                 ))}
@@ -133,6 +183,16 @@ export const KanbanCardEditor = Comp(
             subText="Delete this card?"
             onConfirm={onDelete}
             setVisible={setIsConfirmDeleteOpen}
+          />
+        )}
+
+        {isConfirmRemoveLabelOpen && (
+          <ConfirmModal
+            headerText="Remove Label"
+            subText={`Remove ${labelToRemove.label} from every card?`}
+            confirmText="Remove"
+            onConfirm={confirmRemoveLabel}
+            setVisible={setIsConfirmRemoveLabelOpen}
           />
         )}
       </Modal.Container>

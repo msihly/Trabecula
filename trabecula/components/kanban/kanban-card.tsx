@@ -1,5 +1,16 @@
 import { MouseEvent } from "react";
-import { Card, Chip, Comp, KanbanBoardCard, KanbanLabel, Text, View } from "trabecula/components";
+import {
+  Card,
+  Chip,
+  Comp,
+  Icon,
+  KANBAN_PRIORITY_META,
+  KanbanBoardCard,
+  KanbanLabel,
+  Text,
+  TooltipWrapper,
+  View,
+} from "trabecula/components";
 import { colors, makeClasses } from "trabecula/utils/client";
 
 export interface KanbanCardProps {
@@ -12,6 +23,7 @@ export const KanbanCard = Comp(({ card, labelsById, onOpen }: KanbanCardProps) =
   const { css } = useClasses(null);
 
   const labels = card.labelIds.map((id) => labelsById.get(id)).filter(Boolean);
+  const priority = card.priority ? KANBAN_PRIORITY_META[card.priority] : null;
 
   const handleClick = () => onOpen(card.id);
 
@@ -33,9 +45,17 @@ export const KanbanCard = Comp(({ card, labelsById, onOpen }: KanbanCardProps) =
         </View>
       )}
 
-      <Text overflowWrap="anywhere" whiteSpace="normal">
-        {card.title}
-      </Text>
+      <View row align="center" spacing="0.3rem">
+        {priority && (
+          <TooltipWrapper tooltip={priority.label}>
+            <Icon name={priority.icon} color={priority.color} size="1.2em" />
+          </TooltipWrapper>
+        )}
+
+        <Text minWidth={0} overflowWrap="anywhere" whiteSpace="normal">
+          {card.title}
+        </Text>
+      </View>
 
       {card.notes && (
         <Text preset="sub-text" whiteSpace="pre-wrap" className={css.notes}>

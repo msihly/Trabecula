@@ -35,6 +35,7 @@ export interface KanbanColumnProps {
   onRename: (columnId: string, title: string) => void;
   onResizeReset?: (columnId: string) => void;
   onResizeStart?: (columnId: string, startWidth: number, startClientX: number) => void;
+  onSortByPriority?: (columnId: string) => void;
   width?: number;
 }
 
@@ -50,6 +51,7 @@ export const KanbanColumn = Comp(
     onRename,
     onResizeReset,
     onResizeStart,
+    onSortByPriority,
     width,
   }: KanbanColumnProps) => {
     const { css } = useClasses(null);
@@ -100,6 +102,11 @@ export const KanbanColumn = Comp(
       event.preventDefault();
       event.stopPropagation();
       onResizeStart(column.id, event.currentTarget.parentElement?.offsetWidth ?? 0, event.clientX);
+    };
+
+    const handleSortByPriority = (onClose: () => void) => {
+      onClose();
+      onSortByPriority(column.id);
     };
 
     const handleStartRename = (onClose: () => void) => {
@@ -174,6 +181,14 @@ export const KanbanColumn = Comp(
                         text="Color"
                         icon="Palette"
                         onClick={() => handleOpenColor(onClose)}
+                      />
+                    ),
+                    onSortByPriority && (
+                      <ListItem
+                        key="sort"
+                        text="Sort by Priority"
+                        icon="Sort"
+                        onClick={() => handleSortByPriority(onClose)}
                       />
                     ),
                     <ListItem

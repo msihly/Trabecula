@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Comp, KanbanColumn, SortableList, SortableListMove } from "trabecula/components";
 import { CssColor } from "trabecula/utils/client";
+import { KanbanPriority } from "trabecula/utils/common";
 
 const COLUMN_DRAG_TYPE = "trabecula/kanban-column";
 
@@ -12,6 +13,7 @@ export interface KanbanBoardCard {
   id: string;
   labelIds: string[];
   notes?: string;
+  priority?: KanbanPriority;
   title: string;
 }
 
@@ -41,6 +43,7 @@ export interface KanbanProps {
   onRemoveColumn: (columnId: string) => void;
   onRenameColumn: (columnId: string, title: string) => void;
   onResizeColumn?: (columnId: string, width: number | null) => void;
+  onSortColumnByPriority?: (columnId: string) => void;
 }
 
 interface ColumnResize {
@@ -61,6 +64,7 @@ export const Kanban = Comp(
     onRemoveColumn,
     onRenameColumn,
     onResizeColumn,
+    onSortColumnByPriority,
   }: KanbanProps) => {
     const [columnResize, setColumnResize] = useState<ColumnResize>(null);
     const [resizeWidth, setResizeWidth] = useState<number>(null);
@@ -133,6 +137,7 @@ export const Kanban = Comp(
                 onRename={onRenameColumn}
                 onResizeReset={onResizeColumn ? handleResizeReset : undefined}
                 onResizeStart={onResizeColumn ? handleResizeStart : undefined}
+                onSortByPriority={onSortColumnByPriority}
               />
             ),
           };

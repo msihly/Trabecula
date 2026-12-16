@@ -1,8 +1,10 @@
 import {
   CONTROL_RADIUS,
+  DEFAULT_KANBAN_PRIORITY,
   DENSE_FORM_ROW_HEIGHT,
   FORM_ROW_HEIGHT,
   Fmt,
+  KANBAN_PRIORITIES,
   LOGICAL_OPS,
   PALETTE,
   PALETTE_SWATCHES,
@@ -56,13 +58,15 @@ import {
   uniqueArrayFilter,
   uniqueArrayMerge,
   uuid
-} from "../../chunk-2SH3RRNO.mjs";
+} from "../../chunk-ERRIWTBG.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {
   CONTROL_RADIUS,
+  DEFAULT_KANBAN_PRIORITY,
   DENSE_FORM_ROW_HEIGHT,
   FORM_ROW_HEIGHT,
   Fmt,
+  KANBAN_PRIORITIES,
   LOGICAL_OPS,
   PALETTE,
   PALETTE_SWATCHES,

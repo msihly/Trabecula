@@ -7,7 +7,7 @@ import { IconName as IconName$1 } from '../_generated/client/index.js';
 import { ResponsiveLayouts } from 'react-grid-layout';
 import { DatePickerProps } from '@mui/x-date-pickers/DatePicker';
 import { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField';
-import { LogicalOp } from '../utils/common/index.js';
+import { LogicalOp, KanbanPriority } from '../utils/common/index.js';
 import { RowComponentProps } from 'react-window';
 import { TimePickerProps } from '@mui/x-date-pickers/TimePicker';
 import { ServerProcessStatus } from '../utils/common/index.js';
@@ -655,6 +655,7 @@ interface KanbanBoardCard {
     id: string;
     labelIds: string[];
     notes?: string;
+    priority?: KanbanPriority;
     title: string;
 }
 interface KanbanBoardColumn {
@@ -681,6 +682,7 @@ interface KanbanProps {
     onRemoveColumn: (columnId: string) => void;
     onRenameColumn: (columnId: string, title: string) => void;
     onResizeColumn?: (columnId: string, width: number | null) => void;
+    onSortColumnByPriority?: (columnId: string) => void;
 }
 declare const Kanban: react.ForwardRefExoticComponent<KanbanProps & react.RefAttributes<HTMLDivElement>>;
 
@@ -707,8 +709,10 @@ interface KanbanCardEditorProps {
     onDelete: () => Promise<boolean>;
     onRemoveLabel: (id: string) => void;
     onSave: () => void;
+    priority?: KanbanPriority;
     setLabelIds: (labelIds: string[]) => void;
     setNotes: (notes: string) => void;
+    setPriority?: (priority: KanbanPriority) => void;
     setTitle: (title: string) => void;
     title: string;
 }
@@ -725,9 +729,16 @@ interface KanbanColumnProps {
     onRename: (columnId: string, title: string) => void;
     onResizeReset?: (columnId: string) => void;
     onResizeStart?: (columnId: string, startWidth: number, startClientX: number) => void;
+    onSortByPriority?: (columnId: string) => void;
     width?: number;
 }
 declare const KanbanColumn: react.ForwardRefExoticComponent<KanbanColumnProps & react.RefAttributes<HTMLDivElement>>;
+
+declare const KANBAN_PRIORITY_META: Record<KanbanPriority, {
+    color: CssColor;
+    icon: IconName;
+    label: string;
+}>;
 
 type Row = {
     label: string | ReactNode;
@@ -1517,5 +1528,5 @@ declare const MuiProvider: ({ children, portalContainer, styleContainer, titleBa
     titleBarHeight?: MakeThemeOptions["titleBarHeight"];
 }) => react.JSX.Element;
 
-export { Accordion, AccordionGroup, ActivityModal, ActivityOperationCard, AreaChart, AutoComplete, Button, ButtonWithInset, Card, CardBase, CardGrid, CenteredText, Checkbox, Chip, ChipInput, ColorPicker, Comp, ConditionalWrap, ConfirmModal, ContextMenu, ContextMenuItem, ContextMenuSubItem, DASHBOARD_DRAG_HANDLE_CLASS, DEFAULT_INPUT_HEADER_PROPS, DENSE_INPUT_PADDING, DashboardCard, DashboardEditingContext, DashboardGrid, DataGrid, DataGridHeader, DataGridRow, DateDetail, DateInput, DateRange, DeselectAllButton, Detail, DetailRows, DisabledOverlay, Divider, DropOverlay, Dropdown, Field, FilterHeader, FilterMenu, HeaderContent, HeaderWrapper, Icon, IconButton, IconPicker, InfoTooltip, Input, Kanban, KanbanCard, KanbanCardEditor, KanbanColumn, LabelColumns, LabelColumnsContext, Link, List, ListItem, LoadingOverlay, LogOpsInput, MULTI_INPUT_ROW_HEIGHT, MenuButton, Modal, ModalGroupContext, MuiProvider, MultiActionButton, MultiInput, MultiInputList, MultiInputListRow, MultiInputRow, NumInput, NumRange, Pagination, PickerField, Pill, ProgressBar, ProgressCircle, Radio, RangeWrapper, SelectAllButton, SelectAllInQueryButton, SelectionButtons, ServerStatusSync, SideScroller, Slider, SortMenu, SortRow, SortableHandle, SortableList, PRESETS as TEXT_PRESETS, TabContainer, Table, TaskQueue, TaskQueueRow, Text, TimeInput, Tooltip, TooltipWrapper, TruncatedText, UNCHECKED_TOGGLE_COLOR, UniformList, View, clampDataGridColumnWidth, compareDataGridValues, createAutoCompleteOptions, dataGridCellClasses, deselectAll, getDataGridCellLayout, getDataGridColumnValue, getDataGridValueText, getTextTruncation, makeTheme, selectAllInQuery, selectAllInView, useAccordionGroup, useAccordionGroupSection, usePortalContainer };
+export { Accordion, AccordionGroup, ActivityModal, ActivityOperationCard, AreaChart, AutoComplete, Button, ButtonWithInset, Card, CardBase, CardGrid, CenteredText, Checkbox, Chip, ChipInput, ColorPicker, Comp, ConditionalWrap, ConfirmModal, ContextMenu, ContextMenuItem, ContextMenuSubItem, DASHBOARD_DRAG_HANDLE_CLASS, DEFAULT_INPUT_HEADER_PROPS, DENSE_INPUT_PADDING, DashboardCard, DashboardEditingContext, DashboardGrid, DataGrid, DataGridHeader, DataGridRow, DateDetail, DateInput, DateRange, DeselectAllButton, Detail, DetailRows, DisabledOverlay, Divider, DropOverlay, Dropdown, Field, FilterHeader, FilterMenu, HeaderContent, HeaderWrapper, Icon, IconButton, IconPicker, InfoTooltip, Input, KANBAN_PRIORITY_META, Kanban, KanbanCard, KanbanCardEditor, KanbanColumn, LabelColumns, LabelColumnsContext, Link, List, ListItem, LoadingOverlay, LogOpsInput, MULTI_INPUT_ROW_HEIGHT, MenuButton, Modal, ModalGroupContext, MuiProvider, MultiActionButton, MultiInput, MultiInputList, MultiInputListRow, MultiInputRow, NumInput, NumRange, Pagination, PickerField, Pill, ProgressBar, ProgressCircle, Radio, RangeWrapper, SelectAllButton, SelectAllInQueryButton, SelectionButtons, ServerStatusSync, SideScroller, Slider, SortMenu, SortRow, SortableHandle, SortableList, PRESETS as TEXT_PRESETS, TabContainer, Table, TaskQueue, TaskQueueRow, Text, TimeInput, Tooltip, TooltipWrapper, TruncatedText, UNCHECKED_TOGGLE_COLOR, UniformList, View, clampDataGridColumnWidth, compareDataGridValues, createAutoCompleteOptions, dataGridCellClasses, deselectAll, getDataGridCellLayout, getDataGridColumnValue, getDataGridValueText, getTextTruncation, makeTheme, selectAllInQuery, selectAllInView, useAccordionGroup, useAccordionGroupSection, usePortalContainer };
 export type { AccordionProps, ActivityModalProps, ActivityOperationCardProps, AreaChartProps, AreaChartSeries, AutoCompleteOption, AutoCompleteProps, ButtonProps, ButtonWithInsetProps, CardGridProps, CardProps, CenteredTextProps, CheckboxProps, ChipInputProps, ChipOption, ChipProps, ColorPickerProps, ConfirmModalProps, ContainerProps$1 as ContainerProps, ContentProps, ContextMenuProps, DashboardCardProps, DashboardGridItem, DashboardGridProps, DashboardGridSize, DashboardLayouts, DataGridCellLayoutProps, DataGridColumn, DataGridColumnConfig, DataGridColumnKey, DataGridHeaderProps, DataGridProps, DataGridRender, DataGridRenderContext, DataGridRowData, DataGridRowProps, DataGridSort, DataGridSortDirection, DataGridValue, DateDetailProps, DateInputProps, DateRangeProps, DetailProps, DisabledOverlayProps, DividerProps, DropOverlayProps, DropdownOption, DropdownProps, FieldProps, FilterHeaderProps, FilterMenuProps, FooterProps$1 as FooterProps, HeaderContentProps, HeaderProps, HeaderWrapperProps, IconButtonProps, IconLayer, IconName, IconPickerProps, IconProps, InfoTooltipProps, InputProps, KanbanBoardCard, KanbanBoardColumn, KanbanCardEditorProps, KanbanCardProps, KanbanColumnProps, KanbanLabel, KanbanProps, LabelBox, LabelColumnsContextValue, LabelColumnsProps, ListItemProps, ListProps, LoadingOverlayProps, LogOpsInputProps, MakeThemeOptions, MenuButtonProps, MultiActionButtonProps, MultiInputListProps, MultiInputProps, MultiInputRowOption, MultiInputRowProps, NumInputProps, NumRangeProps, PaginationProps, PickerFieldProps, PillProps, ProgressBarProps, ProgressCircleProps, RadioProps, RangeWrapperProps, SelectionButtonProps, SelectionButtonsProps, ServerStatusIpc, ServerStatusMessageType, ServerStatusSyncProps, SliderMark, SliderProps, SortMenuProps, SortRowProps, SortableHandleProps, SortableListItem, SortableListMove, SortableListProps, TabContainerProps, TableColumn, TableProps, TaskQueueProps, TaskQueueTask, TextPreset, TextProps, TextTruncation, TimeInputProps, TooltipProps$1 as TooltipProps, TooltipWrapperProps, TruncatedTextProps, TruncatedTextRemainderProps, UniformListProps, ViewProps };
