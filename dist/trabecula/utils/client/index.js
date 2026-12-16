@@ -7012,7 +7012,7 @@ var import_react8 = require("react");
 var import_jsx_runtime18 = require("react/jsx-runtime");
 var DashboardCard = Comp(
   (_a, ref) => {
-    var _b = _a, { children, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerRightNode", "onRemove", "title"]);
+    var _b = _a, { children, headerLeftNode, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerLeftNode", "headerRightNode", "onRemove", "title"]);
     const isEditing = (0, import_react8.useContext)(DashboardEditingContext);
     const { css } = useClasses10(null);
     return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
@@ -7031,7 +7031,10 @@ var DashboardCard = Comp(
           padding: { all: "0 0.45rem" }
         },
         header: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(View, { className: css.header, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(View, { row: true, align: "center", children: isEditing && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(View, { row: true, align: "center", children: [
+            isEditing && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }),
+            headerLeftNode
+          ] }),
           /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Text, { preset: "title", minWidth: 0, children: title }),
           /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(View, { row: true, align: "center", justify: "flex-end", children: [
             headerRightNode,

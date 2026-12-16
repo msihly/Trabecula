@@ -1505,7 +1505,7 @@ import { useContext } from "react";
 import { jsx as jsx18, jsxs as jsxs11 } from "react/jsx-runtime";
 var DashboardCard = Comp(
   (_a, ref) => {
-    var _b = _a, { children, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerRightNode", "onRemove", "title"]);
+    var _b = _a, { children, headerLeftNode, headerRightNode, onRemove, title } = _b, props = __objRest(_b, ["children", "headerLeftNode", "headerRightNode", "onRemove", "title"]);
     const isEditing = useContext(DashboardEditingContext);
     const { css } = useClasses10(null);
     return /* @__PURE__ */ jsx18(
@@ -1524,7 +1524,10 @@ var DashboardCard = Comp(
           padding: { all: "0 0.45rem" }
         },
         header: /* @__PURE__ */ jsxs11(View, { className: css.header, children: [
-          /* @__PURE__ */ jsx18(View, { row: true, align: "center", children: isEditing && /* @__PURE__ */ jsx18(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }) }),
+          /* @__PURE__ */ jsxs11(View, { row: true, align: "center", children: [
+            isEditing && /* @__PURE__ */ jsx18(Icon, { name: "DragIndicator", color: colors.custom.lightGrey }),
+            headerLeftNode
+          ] }),
           /* @__PURE__ */ jsx18(Text, { preset: "title", minWidth: 0, children: title }),
           /* @__PURE__ */ jsxs11(View, { row: true, align: "center", justify: "flex-end", children: [
             headerRightNode,
@@ -8449,4 +8452,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-K2AAU43G.mjs.map
+//# sourceMappingURL=chunk-CZGVC2ZG.mjs.map

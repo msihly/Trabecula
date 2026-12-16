@@ -13,6 +13,7 @@ import {
 import { colors, makeClasses } from "trabecula/utils/client";
 
 export interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
+  headerLeftNode?: ReactNode;
   /** Controls at the header's right, such as Refresh or Configure, with Remove after them while editing. */
   headerRightNode?: ReactNode;
   onRemove?: () => void;
@@ -20,7 +21,10 @@ export interface DashboardCardProps extends Omit<CardProps, "header" | "headerPr
 }
 
 export const DashboardCard = Comp(
-  ({ children, headerRightNode, onRemove, title, ...props }: DashboardCardProps, ref) => {
+  (
+    { children, headerLeftNode, headerRightNode, onRemove, title, ...props }: DashboardCardProps,
+    ref,
+  ) => {
     const isEditing = useContext(DashboardEditingContext);
 
     const { css } = useClasses(null);
@@ -43,6 +47,8 @@ export const DashboardCard = Comp(
           <View className={css.header}>
             <View row align="center">
               {isEditing && <Icon name="DragIndicator" color={colors.custom.lightGrey} />}
+
+              {headerLeftNode}
             </View>
 
             <Text preset="title" minWidth={0}>

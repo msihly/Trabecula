@@ -239,6 +239,7 @@ interface AreaChartProps {
 declare const AreaChart: react.ForwardRefExoticComponent<AreaChartProps & react.RefAttributes<HTMLDivElement>>;
 
 interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
+    headerLeftNode?: ReactNode;
     /** Controls at the header's right, such as Refresh or Configure, with Remove after them while editing. */
     headerRightNode?: ReactNode;
     onRemove?: () => void;
