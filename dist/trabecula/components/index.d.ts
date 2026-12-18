@@ -241,9 +241,8 @@ declare const AreaChart: react.ForwardRefExoticComponent<AreaChartProps & react.
 declare const DASHBOARD_HOVER_ONLY_CLASS = "dashboard-hover-only";
 interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
     headerLeftNode?: ReactNode;
-    /** Controls at the header's right, such as Refresh or Configure, with Remove after them while editing. */
+    /** Controls at the header's right, such as Refresh or Configure. */
     headerRightNode?: ReactNode;
-    onRemove?: () => void;
     title: string;
 }
 declare const DashboardCard: react.ForwardRefExoticComponent<DashboardCardProps & react.RefAttributes<HTMLDivElement>>;

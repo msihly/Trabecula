@@ -58,13 +58,17 @@ interface ClassesProps extends Pick<PickerFieldProps, "borderRadiuses"> {
 const useClasses = makeClasses((props: ClassesProps) => ({
   field: {
     width: "100%",
+    "& .MuiInputAdornment-root": {
+      marginLeft: "0.25rem",
+    },
     "& .MuiInputAdornment-root svg": {
       color: colors.custom.grey,
     },
     "& .MuiPickersOutlinedInput-root": {
       background: colors.input,
       height: FORM_ROW_HEIGHT,
-      paddingLeft: "0.5rem",
+      paddingLeft: "0.25rem",
+      paddingRight: "0.25rem",
       "& fieldset": {
         transition: "all 200ms ease-in-out",
         borderStyle: "dotted",
@@ -77,7 +81,7 @@ const useClasses = makeClasses((props: ClassesProps) => ({
       },
     },
     "& .MuiIconButton-root": {
-      padding: "0.2rem",
+      padding: 0,
     },
     "& .MuiPickersInputBase-sectionsContainer": {
       paddingBottom: 0,

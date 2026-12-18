@@ -7013,21 +7013,7 @@ var import_jsx_runtime18 = require("react/jsx-runtime");
 var DASHBOARD_HOVER_ONLY_CLASS = "dashboard-hover-only";
 var DashboardCard = Comp(
   (_a, ref) => {
-    var _b = _a, {
-      children,
-      className,
-      headerLeftNode,
-      headerRightNode,
-      onRemove,
-      title
-    } = _b, props = __objRest(_b, [
-      "children",
-      "className",
-      "headerLeftNode",
-      "headerRightNode",
-      "onRemove",
-      "title"
-    ]);
+    var _b = _a, { children, className, headerLeftNode, headerRightNode, title } = _b, props = __objRest(_b, ["children", "className", "headerLeftNode", "headerRightNode", "title"]);
     const isEditing = (0, import_react8.useContext)(DashboardEditingContext);
     const { css, cx } = useClasses10(null);
     return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
@@ -7052,10 +7038,7 @@ var DashboardCard = Comp(
             headerLeftNode
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Text, { preset: "title", minWidth: 0, children: title }),
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(View, { row: true, align: "center", justify: "flex-end", children: [
-            headerRightNode,
-            isEditing && onRemove && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(IconButton, { name: "Close", tooltip: "Remove", onClick: onRemove })
-          ] })
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(View, { row: true, align: "center", justify: "flex-end", children: headerRightNode })
         ] }),
         children
       })
@@ -7499,60 +7482,48 @@ var DateRange = Comp(
       if (isLastDays) setLastDays(null);
       else setStartDate("");
     };
-    const startInput = isLastDays ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
-      NumInput,
-      {
-        value: lastDays,
-        setValue: handleLastDaysChange,
-        placeholder: "Last",
-        adornment: "days",
-        minValue: 1,
-        disabled: dateInputProps.disabled,
-        textAlign: "center",
-        borderRadiuses: { all: 0 }
-      }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
-      DateInput,
-      __spreadProps(__spreadValues({}, dateInputProps), {
-        value: startDate,
-        setValue: setStartDate,
-        inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), {
-          borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, right: 0 }
-        }),
-        viewProps
-      })
-    );
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
       RangeWrapper,
       {
-        header,
-        headerProps,
-        startInput: !hasLastDays ? startInput : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(View, { row: true, flex: 1, minWidth: 0, overflow: "hidden", children: [
+        header: !hasLastDays ? header : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(View, { row: true, flex: 1, align: "center", minWidth: 0, spacing: "0.3rem", children: [
           /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
-            View,
+            IconButton,
             {
-              column: true,
-              justify: "center",
-              bgColor: colors.input,
-              padding: { all: "0 0.2rem" },
-              borders: { all: `1px dotted ${colors.custom.grey}`, right: 0 },
-              borderRadiuses: { bottomLeft: CONTROL_RADIUS },
-              children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
-                IconButton,
-                {
-                  name: "History",
-                  tooltip: "Last N Days",
-                  color: isLastDays ? colors.custom.lightBlue : colors.custom.lightGrey,
-                  iconProps: { size: "1.1rem" },
-                  onClick: toggleLastDays,
-                  disabled: dateInputProps.disabled,
-                  padding: { all: "0.2rem" }
-                }
-              )
+              name: "History",
+              tooltip: "Last N Days",
+              color: isLastDays ? colors.custom.lightBlue : colors.custom.lightGrey,
+              iconProps: { size: "0.8rem" },
+              onClick: toggleLastDays,
+              disabled: dateInputProps.disabled,
+              padding: { all: 0 }
             }
           ),
-          startInput
+          typeof header === "string" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Text, { flex: 1, fontSize: "0.8em", textAlign: "center", children: header }) : header
         ] }),
+        headerProps,
+        startInput: isLastDays ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+          NumInput,
+          {
+            value: lastDays,
+            setValue: handleLastDaysChange,
+            placeholder: "Last",
+            adornment: "days",
+            minValue: 1,
+            disabled: dateInputProps.disabled,
+            textAlign: "center",
+            borderRadiuses: { top: 0, right: 0 },
+            flex: 1,
+            minWidth: 0
+          }
+        ) : /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+          DateInput,
+          __spreadProps(__spreadValues({}, dateInputProps), {
+            value: startDate,
+            setValue: setStartDate,
+            inputProps: __spreadProps(__spreadValues({}, dateInputProps.inputProps), { borderRadiuses: { top: 0, right: 0 } }),
+            viewProps
+          })
+        ),
         endInput: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
           DateInput,
           __spreadProps(__spreadValues({}, dateInputProps), {
@@ -8911,13 +8882,17 @@ var useClasses20 = makeClasses((props) => {
   return {
     field: {
       width: "100%",
+      "& .MuiInputAdornment-root": {
+        marginLeft: "0.25rem"
+      },
       "& .MuiInputAdornment-root svg": {
         color: colors.custom.grey
       },
       "& .MuiPickersOutlinedInput-root": {
         background: colors.input,
         height: FORM_ROW_HEIGHT,
-        paddingLeft: "0.5rem",
+        paddingLeft: "0.25rem",
+        paddingRight: "0.25rem",
         "& fieldset": __spreadValues({
           transition: "all 200ms ease-in-out",
           borderStyle: "dotted"
@@ -8929,7 +8904,7 @@ var useClasses20 = makeClasses((props) => {
         }
       },
       "& .MuiIconButton-root": {
-        padding: "0.2rem"
+        padding: 0
       },
       "& .MuiPickersInputBase-sectionsContainer": {
         paddingBottom: 0,

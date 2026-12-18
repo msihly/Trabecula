@@ -6,7 +6,6 @@ import {
   DASHBOARD_DRAG_HANDLE_CLASS,
   DashboardEditingContext,
   Icon,
-  IconButton,
   Text,
   View,
 } from "trabecula/components";
@@ -16,23 +15,14 @@ export const DASHBOARD_HOVER_ONLY_CLASS = "dashboard-hover-only";
 
 export interface DashboardCardProps extends Omit<CardProps, "header" | "headerProps"> {
   headerLeftNode?: ReactNode;
-  /** Controls at the header's right, such as Refresh or Configure, with Remove after them while editing. */
+  /** Controls at the header's right, such as Refresh or Configure. */
   headerRightNode?: ReactNode;
-  onRemove?: () => void;
   title: string;
 }
 
 export const DashboardCard = Comp(
   (
-    {
-      children,
-      className,
-      headerLeftNode,
-      headerRightNode,
-      onRemove,
-      title,
-      ...props
-    }: DashboardCardProps,
+    { children, className, headerLeftNode, headerRightNode, title, ...props }: DashboardCardProps,
     ref,
   ) => {
     const isEditing = useContext(DashboardEditingContext);
@@ -68,10 +58,6 @@ export const DashboardCard = Comp(
 
             <View row align="center" justify="flex-end">
               {headerRightNode}
-
-              {isEditing && onRemove && (
-                <IconButton name="Close" tooltip="Remove" onClick={onRemove} />
-              )}
             </View>
           </View>
         }

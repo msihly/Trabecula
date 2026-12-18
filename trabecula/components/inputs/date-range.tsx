@@ -7,10 +7,10 @@ import {
   IconButton,
   NumInput,
   RangeWrapper,
+  Text,
   View,
 } from "trabecula/components";
 import { colors } from "trabecula/utils/client";
-import { CONTROL_RADIUS } from "trabecula/utils/common";
 
 export interface DateRangeProps {
   dateInputProps?: Partial<DateInputProps>;
@@ -56,60 +56,56 @@ export const DateRange = Comp(
       else setStartDate("");
     };
 
-    const startInput = isLastDays ? (
-      <NumInput
-        value={lastDays}
-        setValue={handleLastDaysChange}
-        placeholder="Last"
-        adornment="days"
-        minValue={1}
-        disabled={dateInputProps.disabled}
-        textAlign="center"
-        borderRadiuses={{ all: 0 }}
-      />
-    ) : (
-      <DateInput
-        {...dateInputProps}
-        value={startDate}
-        setValue={setStartDate}
-        inputProps={{
-          ...dateInputProps.inputProps,
-          borderRadiuses: hasLastDays ? { all: 0 } : { top: 0, right: 0 },
-        }}
-        viewProps={viewProps}
-      />
-    );
-
     return (
       <RangeWrapper
-        header={header}
+        header={
+          !hasLastDays ? (
+            header
+          ) : (
+            <View row flex={1} align="center" minWidth={0} spacing="0.3rem">
+              <IconButton
+                name="History"
+                tooltip="Last N Days"
+                color={isLastDays ? colors.custom.lightBlue : colors.custom.lightGrey}
+                iconProps={{ size: "0.8rem" }}
+                onClick={toggleLastDays}
+                disabled={dateInputProps.disabled}
+                padding={{ all: 0 }}
+              />
+
+              {typeof header === "string" ? (
+                <Text flex={1} fontSize="0.8em" textAlign="center">
+                  {header}
+                </Text>
+              ) : (
+                header
+              )}
+            </View>
+          )
+        }
         headerProps={headerProps}
         startInput={
-          !hasLastDays ? (
-            startInput
+          isLastDays ? (
+            <NumInput
+              value={lastDays}
+              setValue={handleLastDaysChange}
+              placeholder="Last"
+              adornment="days"
+              minValue={1}
+              disabled={dateInputProps.disabled}
+              textAlign="center"
+              borderRadiuses={{ top: 0, right: 0 }}
+              flex={1}
+              minWidth={0}
+            />
           ) : (
-            <View row flex={1} minWidth={0} overflow="hidden">
-              <View
-                column
-                justify="center"
-                bgColor={colors.input}
-                padding={{ all: "0 0.2rem" }}
-                borders={{ all: `1px dotted ${colors.custom.grey}`, right: 0 }}
-                borderRadiuses={{ bottomLeft: CONTROL_RADIUS }}
-              >
-                <IconButton
-                  name="History"
-                  tooltip="Last N Days"
-                  color={isLastDays ? colors.custom.lightBlue : colors.custom.lightGrey}
-                  iconProps={{ size: "1.1rem" }}
-                  onClick={toggleLastDays}
-                  disabled={dateInputProps.disabled}
-                  padding={{ all: "0.2rem" }}
-                />
-              </View>
-
-              {startInput}
-            </View>
+            <DateInput
+              {...dateInputProps}
+              value={startDate}
+              setValue={setStartDate}
+              inputProps={{ ...dateInputProps.inputProps, borderRadiuses: { top: 0, right: 0 } }}
+              viewProps={viewProps}
+            />
           )
         }
         endInput={
