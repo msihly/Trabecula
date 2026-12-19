@@ -3475,6 +3475,7 @@ var useClasses20 = makeClasses((props) => {
         }
       },
       "& .MuiIconButton-root": {
+        marginRight: 0,
         padding: 0
       },
       "& .MuiPickersInputBase-sectionsContainer": {
@@ -8452,4 +8453,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-QKCJKRDG.mjs.map
+//# sourceMappingURL=chunk-QPQDC35O.mjs.map

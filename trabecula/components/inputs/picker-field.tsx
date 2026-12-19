@@ -81,6 +81,7 @@ const useClasses = makeClasses((props: ClassesProps) => ({
       },
     },
     "& .MuiIconButton-root": {
+      marginRight: 0,
       padding: 0,
     },
     "& .MuiPickersInputBase-sectionsContainer": {
