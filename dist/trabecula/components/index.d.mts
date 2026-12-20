@@ -1329,6 +1329,7 @@ interface ChipProps extends Omit<ChipProps$2, "color" | "icon"> {
     iconColor?: CssColor;
     iconProps?: Partial<IconProps>;
     label: ReactNode;
+    minWidth?: CSS["minWidth"];
     /** Lays the tint over a dark fill, keeping the chip readable over images. */
     overMedia?: boolean;
     padding?: Padding;

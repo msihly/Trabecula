@@ -7146,6 +7146,7 @@ var Chip2 = Comp(
       iconColor,
       iconProps,
       label,
+      minWidth,
       overMedia = false,
       padding,
       radiuses,
@@ -7163,6 +7164,7 @@ var Chip2 = Comp(
       "iconColor",
       "iconProps",
       "label",
+      "minWidth",
       "overMedia",
       "padding",
       "radiuses",
@@ -7176,6 +7178,7 @@ var Chip2 = Comp(
       fontSize,
       fontWeight,
       height,
+      minWidth,
       overMedia,
       padding,
       radiuses,
@@ -7211,6 +7214,7 @@ var useClasses52 = makeClasses((props) => {
     chip: __spreadProps(__spreadValues({}, makeBorderRadiuses(props.radiuses)), {
       height: props.height,
       width: props.width,
+      minWidth: props.minWidth,
       background: getFill(chipColors.background),
       border: chipColors.border,
       color: (_a = props.color) != null ? _a : chipColors.color,
@@ -8453,4 +8457,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-QPQDC35O.mjs.map
+//# sourceMappingURL=chunk-5LMO2BR5.mjs.map

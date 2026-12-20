@@ -32,6 +32,7 @@ export interface ChipProps extends Omit<MuiChipProps, "color" | "icon"> {
   iconColor?: CssColor;
   iconProps?: Partial<IconProps>;
   label: ReactNode;
+  minWidth?: CSS["minWidth"];
   /** Lays the tint over a dark fill, keeping the chip readable over images. */
   overMedia?: boolean;
   padding?: Padding;
@@ -52,6 +53,7 @@ export const Chip = Comp(
     iconColor,
     iconProps,
     label,
+    minWidth,
     overMedia = false,
     padding,
     radiuses,
@@ -67,6 +69,7 @@ export const Chip = Comp(
       fontSize,
       fontWeight,
       height,
+      minWidth,
       overMedia,
       padding,
       radiuses,
@@ -116,6 +119,7 @@ interface ClassesProps extends Pick<
   | "fontSize"
   | "fontWeight"
   | "height"
+  | "minWidth"
   | "overMedia"
   | "padding"
   | "radiuses"
@@ -132,6 +136,7 @@ const useClasses = makeClasses((props: ClassesProps) => {
       ...makeBorderRadiuses(props.radiuses),
       height: props.height,
       width: props.width,
+      minWidth: props.minWidth,
       background: getFill(chipColors.background),
       border: chipColors.border,
       color: props.color ?? chipColors.color,
