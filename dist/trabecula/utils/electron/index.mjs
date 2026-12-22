@@ -3,7 +3,7 @@ import {
   ServerManager,
   ownProcessTree,
   releaseProcessTreeForRelaunch
-} from "../../chunk-STJW37E2.mjs";
+} from "../../chunk-SM4I2CFB.mjs";
 import {
   INSTANCE_BUILD_FILE,
   INSTANCE_TEMP_FOLDER,
@@ -15,7 +15,7 @@ import {
   readInstances,
   readOrCreateInstanceKey,
   setLogsPath
-} from "../../chunk-D5QWD6NV.mjs";
+} from "../../chunk-JJSLJLRU.mjs";
 import {
   SERVER_STATUS_IPC,
   dayjs
@@ -48,7 +48,7 @@ var resolveInstance = ({
       const build = readInstanceBuild(appDir);
       if (!build)
         throw new Error(`${appDir} has no ${INSTANCE_BUILD_FILE} naming the instance it runs as.`);
-      folder = appDir;
+      folder = build.folder ? path.resolve(appDir, build.folder) : appDir;
       instances = build.instances;
       name = build.name;
     } else {

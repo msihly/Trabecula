@@ -701,7 +701,12 @@ var readInstanceBuild = (appDir) => {
   const instances = parseInstanceMap(build == null ? void 0 : build.instances, buildPath);
   if (!hasInstance(instances, build.name))
     throw new Error(`${buildPath} doesn't name one of its instances.`);
-  return { instances, name: build.name };
+  if (build.folder !== void 0) {
+    const relative = typeof build.folder === "string" && import_path2.default.relative(appDir, import_path2.default.resolve(appDir, build.folder));
+    if (!relative || relative.startsWith("..") || import_path2.default.isAbsolute(relative))
+      throw new Error(`${buildPath} needs "folder" to name a folder inside ${appDir}.`);
+  }
+  return { folder: build.folder, instances, name: build.name };
 };
 var updateOtherInstanceBuilds = (instances, name) => __async(null, null, function* () {
   for (const [otherName, folder] of Object.entries(instances)) {

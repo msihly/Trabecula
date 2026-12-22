@@ -23,6 +23,7 @@ declare const removeEmptyFolders: (dirPath?: string, options?: {
 
 type InstanceMap = Record<string, string>;
 interface InstanceBuild {
+    folder?: string;
     instances: InstanceMap;
     name: string;
 }

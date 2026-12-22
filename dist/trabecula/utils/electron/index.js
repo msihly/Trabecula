@@ -548,7 +548,12 @@ var readInstanceBuild = (appDir) => {
   const instances = parseInstanceMap(build == null ? void 0 : build.instances, buildPath);
   if (!hasInstance(instances, build.name))
     throw new Error(`${buildPath} doesn't name one of its instances.`);
-  return { instances, name: build.name };
+  if (build.folder !== void 0) {
+    const relative = typeof build.folder === "string" && import_path.default.relative(appDir, import_path.default.resolve(appDir, build.folder));
+    if (!relative || relative.startsWith("..") || import_path.default.isAbsolute(relative))
+      throw new Error(`${buildPath} needs "folder" to name a folder inside ${appDir}.`);
+  }
+  return { folder: build.folder, instances, name: build.name };
 };
 var getInstancesExample = (name = "main") => JSON.stringify({ instances: { [name]: `C:\\Instances\\${name}` } });
 var readInstances = (repoDir) => {
@@ -655,7 +660,7 @@ var resolveInstance = ({
       const build = readInstanceBuild(appDir);
       if (!build)
         throw new Error(`${appDir} has no ${INSTANCE_BUILD_FILE} naming the instance it runs as.`);
-      folder = appDir;
+      folder = build.folder ? import_path3.default.resolve(appDir, build.folder) : appDir;
       instances = build.instances;
       name = build.name;
     } else {

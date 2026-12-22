@@ -36,7 +36,7 @@ export const resolveInstance = ({
       if (!build)
         throw new Error(`${appDir} has no ${INSTANCE_BUILD_FILE} naming the instance it runs as.`);
 
-      folder = appDir;
+      folder = build.folder ? path.resolve(appDir, build.folder) : appDir;
       instances = build.instances;
       name = build.name;
     } else {

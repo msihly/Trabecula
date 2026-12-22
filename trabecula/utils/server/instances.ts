@@ -8,6 +8,7 @@ import { PALETTE } from "trabecula/utils/common";
 export type InstanceMap = Record<string, string>;
 
 export interface InstanceBuild {
+  folder?: string;
   instances: InstanceMap;
   name: string;
 }
@@ -135,7 +136,14 @@ export const readInstanceBuild = (appDir: string): InstanceBuild => {
   if (!hasInstance(instances, build.name))
     throw new Error(`${buildPath} doesn't name one of its instances.`);
 
-  return { instances, name: build.name };
+  if (build.folder !== undefined) {
+    const relative =
+      typeof build.folder === "string" && path.relative(appDir, path.resolve(appDir, build.folder));
+    if (!relative || relative.startsWith("..") || path.isAbsolute(relative))
+      throw new Error(`${buildPath} needs "folder" to name a folder inside ${appDir}.`);
+  }
+
+  return { folder: build.folder, instances, name: build.name };
 };
 
 const updateOtherInstanceBuilds = async (instances: InstanceMap, name: string) => {
