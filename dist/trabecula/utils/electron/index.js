@@ -1397,7 +1397,7 @@ var registerMainProcess = ({
       }
     }
   }
-  const appId = instanceDir ? getInstanceAppId(appName, instanceDir) : null;
+  const appId = instanceDir ? `${getInstanceAppId(appName, instanceDir)}.${isPackaged ? "App" : "Dev"}` : null;
   if (appId) import_electron2.app.setAppUserModelId(appId);
   import_electron2.app.setAppLogsPath(logsDir);
   const logsReady = setLogsPath(logsPath2).catch(

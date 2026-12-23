@@ -104,7 +104,9 @@ export const registerMainProcess = ({
     }
   }
 
-  const appId = instanceDir ? getInstanceAppId(appName, instanceDir) : null;
+  const appId = instanceDir
+    ? `${getInstanceAppId(appName, instanceDir)}.${isPackaged ? "App" : "Dev"}`
+    : null;
 
   if (appId) app.setAppUserModelId(appId);
 
