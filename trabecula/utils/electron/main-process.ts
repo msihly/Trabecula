@@ -26,6 +26,7 @@ import {
 export interface MainProcessOptions {
   appName: string;
   devPort: number;
+  iconPath?: string;
   mainDir: string;
   resourcesFolder: string;
 }
@@ -33,6 +34,7 @@ export interface MainProcessOptions {
 export const registerMainProcess = ({
   appName,
   devPort,
+  iconPath,
   mainDir,
   resourcesFolder,
 }: MainProcessOptions) => {
@@ -161,13 +163,16 @@ export const registerMainProcess = ({
         window.setTitle(`${title}${suffix}`);
       });
 
-      if (process.platform === "win32")
+      if (process.platform === "win32") {
+        if (iconPath) window.setIcon(iconPath);
+
         window.setAppDetails({
-          appIconPath: process.execPath,
+          appIconPath: iconPath ?? process.execPath,
           appId,
           relaunchCommand,
           relaunchDisplayName: instanceTitle,
         });
+      }
 
       window.on("show", () => applyInstanceBadge(window));
       applyInstanceBadge(window);

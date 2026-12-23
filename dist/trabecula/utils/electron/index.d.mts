@@ -5,10 +5,11 @@ import '../../server-status--9XlPe9S.mjs';
 interface MainProcessOptions {
     appName: string;
     devPort: number;
+    iconPath?: string;
     mainDir: string;
     resourcesFolder: string;
 }
-declare const registerMainProcess: ({ appName, devPort, mainDir, resourcesFolder, }: MainProcessOptions) => {
+declare const registerMainProcess: ({ appName, devPort, iconPath, mainDir, resourcesFolder, }: MainProcessOptions) => {
     addInstanceBadge: (icon: NativeImage) => Electron.NativeImage;
     appDir: string;
     baseUrl: string;

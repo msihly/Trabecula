@@ -176,6 +176,7 @@ var addBadgeToIcon = (icon, color) => {
 var registerMainProcess = ({
   appName,
   devPort,
+  iconPath,
   mainDir,
   resourcesFolder
 }) => {
@@ -279,13 +280,15 @@ var registerMainProcess = ({
         event.preventDefault();
         window.setTitle(`${title}${suffix}`);
       });
-      if (process.platform === "win32")
+      if (process.platform === "win32") {
+        if (iconPath) window.setIcon(iconPath);
         window.setAppDetails({
-          appIconPath: process.execPath,
+          appIconPath: iconPath != null ? iconPath : process.execPath,
           appId,
           relaunchCommand,
           relaunchDisplayName: instanceTitle
         });
+      }
       window.on("show", () => applyInstanceBadge(window));
       applyInstanceBadge(window);
     });
