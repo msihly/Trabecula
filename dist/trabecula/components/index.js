@@ -280,7 +280,17 @@ var AUDIO_CODECS_UNCOMMON = [
   "xma2"
 ];
 var AUDIO_CODECS = [...AUDIO_CODECS_COMMON, ...AUDIO_CODECS_UNCOMMON];
-var AUDIO_EXTS_COMMON = ["aac", "flac", "m4a", "mp3", "ogg", "opus", "wav", "wma"];
+var AUDIO_EXTS_COMMON = [
+  "aac",
+  "flac",
+  "m4a",
+  "m4b",
+  "mp3",
+  "ogg",
+  "opus",
+  "wav",
+  "wma"
+];
 var AUDIO_EXTS_UNCOMMON = [
   "ac3",
   "aif",
@@ -298,7 +308,7 @@ var AUDIO_EXTS_UNCOMMON = [
   "wv"
 ];
 var AUDIO_EXTS = [...AUDIO_EXTS_COMMON, ...AUDIO_EXTS_UNCOMMON];
-var IMAGE_EXTS_COMMON = ["gif", "heic", "jpeg", "jpg", "png", "webp"];
+var IMAGE_EXTS_COMMON = ["heic", "jpeg", "jpg", "png", "webp"];
 var IMAGE_EXTS_UNCOMMON = ["apng", "avif", "bmp", "jfif", "jif", "jiff", "svg", "tiff"];
 var IMAGE_EXTS = [...IMAGE_EXTS_COMMON, ...IMAGE_EXTS_UNCOMMON];
 var VIDEO_CODECS_COMMON = [
@@ -370,6 +380,7 @@ var VIDEO_EXTS_COMMON = [
   "avi",
   "f4v",
   "flv",
+  "gif",
   "m4v",
   "mkv",
   "mov",
@@ -387,7 +398,6 @@ var VIDEO_EXTS_UNCOMMON = [
   "m2t",
   "m2ts",
   "m2v",
-  "m4b",
   "m4p",
   "mpeg",
   "mpg",

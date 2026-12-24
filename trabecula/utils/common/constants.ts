@@ -60,7 +60,17 @@ const AUDIO_CODECS_UNCOMMON = [
 const AUDIO_CODECS = [...AUDIO_CODECS_COMMON, ...AUDIO_CODECS_UNCOMMON];
 export type AudioCodec = (typeof AUDIO_CODECS)[number];
 
-const AUDIO_EXTS_COMMON = ["aac", "flac", "m4a", "mp3", "ogg", "opus", "wav", "wma"] as const;
+const AUDIO_EXTS_COMMON = [
+  "aac",
+  "flac",
+  "m4a",
+  "m4b",
+  "mp3",
+  "ogg",
+  "opus",
+  "wav",
+  "wma",
+] as const;
 
 const AUDIO_EXTS_UNCOMMON = [
   "ac3",
@@ -82,7 +92,7 @@ const AUDIO_EXTS_UNCOMMON = [
 const AUDIO_EXTS = [...AUDIO_EXTS_COMMON, ...AUDIO_EXTS_UNCOMMON];
 export type AudioExt = (typeof AUDIO_EXTS)[number];
 
-const IMAGE_EXTS_COMMON = ["gif", "heic", "jpeg", "jpg", "png", "webp"] as const;
+const IMAGE_EXTS_COMMON = ["heic", "jpeg", "jpg", "png", "webp"] as const;
 
 const IMAGE_EXTS_UNCOMMON = ["apng", "avif", "bmp", "jfif", "jif", "jiff", "svg", "tiff"] as const;
 
@@ -162,6 +172,7 @@ const VIDEO_EXTS_COMMON = [
   "avi",
   "f4v",
   "flv",
+  "gif",
   "m4v",
   "mkv",
   "mov",
@@ -180,7 +191,6 @@ const VIDEO_EXTS_UNCOMMON = [
   "m2t",
   "m2ts",
   "m2v",
-  "m4b",
   "m4p",
   "mpeg",
   "mpg",

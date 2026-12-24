@@ -23,7 +23,7 @@ import {
   getPaletteColorName,
   handleErrors,
   isDeepEqual
-} from "./chunk-ERRIWTBG.mjs";
+} from "./chunk-TDTQKTIU.mjs";
 import {
   __async,
   __objRest,
@@ -8457,4 +8457,4 @@ export {
   makeTheme,
   MuiProvider
 };
-//# sourceMappingURL=chunk-5LMO2BR5.mjs.map
+//# sourceMappingURL=chunk-XF3DHENQ.mjs.map
