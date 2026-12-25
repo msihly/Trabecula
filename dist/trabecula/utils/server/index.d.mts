@@ -1,4 +1,6 @@
+import { RpcClient } from '../rpc/index.mjs';
 export { default as md5File } from 'md5-file';
+import '../../rpc-router-BcYhkeEw.mjs';
 
 declare const checkFileExists: (path: string) => Promise<boolean>;
 type TreeNode = {
@@ -54,6 +56,10 @@ declare const getInstancesExample: (name?: string) => string;
 declare const readInstances: (repoDir: string) => InstanceDefinitions;
 declare const ensureInstance: (repoDir: string, name: string) => Promise<InstanceDefinitions>;
 declare const readOrCreateInstanceKey: (folder: string) => string;
+declare const connectInstance: <Router>({ defaultPort, folder, }: {
+    defaultPort: number;
+    folder: string;
+}) => Promise<RpcClient<Router>>;
 declare const installBuild: ({ from, instances, name, }: {
     from: string;
     instances: InstanceMap;
@@ -72,5 +78,5 @@ declare const makePerfLog: (logTag: string, toFile?: boolean) => {
     perfLogTotal: (logStr: string) => void;
 };
 
-export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, INSTANCE_TEMP_FOLDER, checkFileExists, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, ensureInstance, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, getInstancesExample, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstanceColor, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
+export { APP_FILES_FILE, INSTANCES_FILE, INSTANCE_BUILD_FILE, INSTANCE_KEY_FILE, INSTANCE_TEMP_FOLDER, checkFileExists, connectInstance, createTree, deleteFile, dirToFilePaths, dirToFolderPaths, ensureInstance, extendFileName, fileLog, findInstanceClash, getInstanceId, getInstanceKey, getInstanceTempPath, getInstancesExample, hasInstance, installBuild, isSamePath, isWithinFolder, makeFolder, makePerfLog, matchesInstanceKey, pickInstanceColor, pickInstancePorts, readInstanceBuild, readInstances, readOrCreateInstanceKey, removeEmptyFolders, setLogsPath };
 export type { InstanceBuild, InstanceDefinitions, InstanceMap, InstanceResources, OtherInstanceResources, TreeNode };

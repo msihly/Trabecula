@@ -1,4 +1,7 @@
 import {
+  createHttpRpcClient
+} from "./chunk-CA5WSLL7.mjs";
+import {
   PALETTE,
   dayjs,
   handleErrors,
@@ -298,6 +301,29 @@ var readOrCreateInstanceKey = (folder) => {
   if (!key) throw new Error(`${keyPath} is empty.`);
   return key;
 };
+var connectInstance = (_0) => __async(null, [_0], function* ({
+  defaultPort,
+  folder
+}) {
+  var _a2, _b;
+  const configPath = path2.resolve(folder, "config.json");
+  const keyPath = path2.resolve(folder, "userData", INSTANCE_KEY_FILE);
+  let config;
+  let key;
+  try {
+    config = JSON.parse(yield fs2.promises.readFile(configPath, "utf-8"));
+    key = (yield fs2.promises.readFile(keyPath, "utf-8")).trim();
+  } catch (error) {
+    throw new Error(
+      error.code === "ENOENT" ? `${folder} isn't the folder of an instance that has run. Start that instance once, then try again.` : `${folder} can't be read as an instance folder: ${error.message}`
+    );
+  }
+  if (!key) throw new Error(`${keyPath} is empty.`);
+  return createHttpRpcClient({
+    key,
+    url: `http://127.0.0.1:${+((_b = (_a2 = config == null ? void 0 : config.ports) == null ? void 0 : _a2.server) != null ? _b : defaultPort)}`
+  });
+});
 var getIsAppFilePath = (relativePath) => {
   const parts = path2.normalize(relativePath).split(path2.sep);
   return !path2.isAbsolute(relativePath) && !parts.includes("..") && !parts.some((part) => /:|[. ]$/.test(part)) && !INSTANCE_DATA_NAMES.includes(parts[0].toLowerCase());
@@ -558,6 +584,7 @@ export {
   readInstances,
   ensureInstance,
   readOrCreateInstanceKey,
+  connectInstance,
   installBuild,
   findInstanceClash,
   pickInstancePorts,
@@ -566,4 +593,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-IHTR5Q46.mjs.map
+//# sourceMappingURL=chunk-JTEEY7Z3.mjs.map

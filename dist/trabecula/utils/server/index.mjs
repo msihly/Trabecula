@@ -5,6 +5,7 @@ import {
   INSTANCE_KEY_FILE,
   INSTANCE_TEMP_FOLDER,
   checkFileExists,
+  connectInstance,
   createTree,
   default as default2,
   deleteFile,
@@ -32,7 +33,8 @@ import {
   readOrCreateInstanceKey,
   removeEmptyFolders,
   setLogsPath
-} from "../../chunk-IHTR5Q46.mjs";
+} from "../../chunk-JTEEY7Z3.mjs";
+import "../../chunk-CA5WSLL7.mjs";
 import "../../chunk-TDTQKTIU.mjs";
 import "../../chunk-5Q6I7MMU.mjs";
 export {
@@ -42,6 +44,7 @@ export {
   INSTANCE_KEY_FILE,
   INSTANCE_TEMP_FOLDER,
   checkFileExists,
+  connectInstance,
   createTree,
   deleteFile,
   dirToFilePaths,

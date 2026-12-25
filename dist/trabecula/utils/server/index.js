@@ -72,6 +72,7 @@ __export(server_exports, {
   INSTANCE_KEY_FILE: () => INSTANCE_KEY_FILE,
   INSTANCE_TEMP_FOLDER: () => INSTANCE_TEMP_FOLDER,
   checkFileExists: () => checkFileExists,
+  connectInstance: () => connectInstance,
   createTree: () => createTree,
   deleteFile: () => deleteFile,
   dirToFilePaths: () => dirToFilePaths,
@@ -638,6 +639,66 @@ var import_path2 = __toESM(require("path"));
 var import_crypto = require("crypto");
 var import_os = __toESM(require("os"));
 var import_readline = __toESM(require("readline"));
+
+// trabecula/utils/rpc/rpc-router.ts
+var INSTANCE_KEY_HEADER = "x-instance-key";
+
+// trabecula/utils/rpc/rpc-client.ts
+var postJson = (url, key, body, signal) => __async(null, null, function* () {
+  var _a2;
+  const res = yield fetch(url, {
+    body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json", [INSTANCE_KEY_HEADER]: key },
+    method: "POST",
+    signal
+  });
+  if (!((_a2 = res.headers.get("Content-Type")) == null ? void 0 : _a2.startsWith("application/json")))
+    throw new Error(`RPC request to ${url} failed with HTTP ${res.status}`);
+  return yield res.json();
+});
+var readRpcResponse = (response) => {
+  if ("error" in response) throw new Error(response.error.message);
+  return response.data;
+};
+var createRpcClient = (send) => {
+  const makeProxy = (path4) => new Proxy(() => {
+  }, {
+    apply: (_target, _thisArg, [input, options]) => send({ input, path: path4.join(".") }, options),
+    get: (_target, key) => typeof key === "string" && key !== "then" ? makeProxy([...path4, key]) : void 0
+  });
+  return makeProxy([]);
+};
+var createHttpRpcClient = ({ batch, key, url }) => {
+  let queue = [];
+  const sendQueue = () => __async(null, null, function* () {
+    const calls = queue;
+    queue = [];
+    try {
+      const responses = yield postJson(
+        `${url}/?batch=1`,
+        key,
+        calls.map((call) => call.request)
+      );
+      if ("error" in responses) throw new Error(responses.error.message);
+      calls.forEach((call, index) => call.resolve(responses[index]));
+    } catch (error) {
+      calls.forEach((call) => call.reject(error));
+    }
+  });
+  const queueCall = (request) => new Promise((resolve, reject) => {
+    if (!queue.length) setTimeout(sendQueue);
+    queue.push({ reject, request, resolve });
+  });
+  const send = (request, options) => __async(null, null, function* () {
+    var _a2;
+    const isBatched = batch && !(options == null ? void 0 : options.signal) && !((_a2 = batch.exclude) == null ? void 0 : _a2.includes(request.path));
+    const response = isBatched ? yield queueCall(request) : yield postJson(`${url}/${request.path}`, key, request.input, options == null ? void 0 : options.signal);
+    return readRpcResponse(response);
+  });
+  return createRpcClient(send);
+};
+
+// trabecula/utils/server/instances.ts
 var APP_FILES_FILE = "app-files.json";
 var INSTANCE_BUILD_FILE = "instance.json";
 var INSTANCE_KEY_FILE = "instance.key";
@@ -810,6 +871,29 @@ var readOrCreateInstanceKey = (folder) => {
   if (!key) throw new Error(`${keyPath} is empty.`);
   return key;
 };
+var connectInstance = (_0) => __async(null, [_0], function* ({
+  defaultPort,
+  folder
+}) {
+  var _a2, _b;
+  const configPath = import_path2.default.resolve(folder, "config.json");
+  const keyPath = import_path2.default.resolve(folder, "userData", INSTANCE_KEY_FILE);
+  let config;
+  let key;
+  try {
+    config = JSON.parse(yield import_fs2.default.promises.readFile(configPath, "utf-8"));
+    key = (yield import_fs2.default.promises.readFile(keyPath, "utf-8")).trim();
+  } catch (error) {
+    throw new Error(
+      error.code === "ENOENT" ? `${folder} isn't the folder of an instance that has run. Start that instance once, then try again.` : `${folder} can't be read as an instance folder: ${error.message}`
+    );
+  }
+  if (!key) throw new Error(`${keyPath} is empty.`);
+  return createHttpRpcClient({
+    key,
+    url: `http://127.0.0.1:${+((_b = (_a2 = config == null ? void 0 : config.ports) == null ? void 0 : _a2.server) != null ? _b : defaultPort)}`
+  });
+});
 var getIsAppFilePath = (relativePath) => {
   const parts = import_path2.default.normalize(relativePath).split(import_path2.default.sep);
   return !import_path2.default.isAbsolute(relativePath) && !parts.includes("..") && !parts.some((part) => /:|[. ]$/.test(part)) && !INSTANCE_DATA_NAMES.includes(parts[0].toLowerCase());
@@ -1050,6 +1134,7 @@ var makePerfLog = (logTag, toFile = false) => {
   INSTANCE_KEY_FILE,
   INSTANCE_TEMP_FOLDER,
   checkFileExists,
+  connectInstance,
   createTree,
   deleteFile,
   dirToFilePaths,

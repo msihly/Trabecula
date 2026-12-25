@@ -4,6 +4,7 @@ import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import os from "os";
 import readline from "readline";
 import { PALETTE } from "trabecula/utils/common";
+import { createHttpRpcClient } from "trabecula/utils/rpc";
 
 export type InstanceMap = Record<string, string>;
 
@@ -259,6 +260,38 @@ export const readOrCreateInstanceKey = (folder: string) => {
   if (!key) throw new Error(`${keyPath} is empty.`);
 
   return key;
+};
+
+export const connectInstance = async <Router>({
+  defaultPort,
+  folder,
+}: {
+  defaultPort: number;
+  folder: string;
+}) => {
+  const configPath = path.resolve(folder, "config.json");
+  const keyPath = path.resolve(folder, "userData", INSTANCE_KEY_FILE);
+
+  let config: { ports?: { server?: number | string } };
+  let key: string;
+
+  try {
+    config = JSON.parse(await fs.promises.readFile(configPath, "utf-8"));
+    key = (await fs.promises.readFile(keyPath, "utf-8")).trim();
+  } catch (error) {
+    throw new Error(
+      error.code === "ENOENT"
+        ? `${folder} isn't the folder of an instance that has run. Start that instance once, then try again.`
+        : `${folder} can't be read as an instance folder: ${error.message}`,
+    );
+  }
+
+  if (!key) throw new Error(`${keyPath} is empty.`);
+
+  return createHttpRpcClient<Router>({
+    key,
+    url: `http://127.0.0.1:${+(config?.ports?.server ?? defaultPort)}`,
+  });
 };
 
 const getIsAppFilePath = (relativePath: string) => {
