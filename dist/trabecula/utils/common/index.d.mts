@@ -37,7 +37,7 @@ declare const AUDIO_CODECS: ("None" | "aac_he" | "aac_ld" | "aac" | "ac3" | "aif
 type AudioCodec = (typeof AUDIO_CODECS)[number];
 declare const AUDIO_EXTS: ("aac" | "ac3" | "aiff" | "flac" | "mp2" | "mp3" | "opus" | "tta" | "wav" | "ape" | "m4a" | "m4b" | "ogg" | "wma" | "aif" | "amr" | "au" | "caf" | "dsf" | "mka" | "mpa" | "oga" | "wv")[];
 type AudioExt = (typeof AUDIO_EXTS)[number];
-declare const IMAGE_EXTS: ("svg" | "heic" | "jpeg" | "jpg" | "png" | "webp" | "apng" | "avif" | "bmp" | "jfif" | "jif" | "jiff" | "tiff")[];
+declare const IMAGE_EXTS: ("heic" | "jpeg" | "jpg" | "png" | "webp" | "apng" | "avif" | "bmp" | "jfif" | "jif" | "jiff" | "svg" | "tiff")[];
 type ImageExt = (typeof IMAGE_EXTS)[number];
 declare const VIDEO_CODECS: ("av1" | "h264" | "hevc" | "mpeg4" | "prores" | "vp8" | "vp9" | "wmv1" | "amv" | "asv1" | "asv2" | "auravision" | "binkvideo" | "camstudio" | "cinepak" | "dirac" | "dnxhd" | "dnxhr" | "dvvideo" | "ffv1" | "flv1" | "h263" | "h263p" | "huffyuv" | "indeo3" | "indeo5" | "jpeg2000" | "jpegls" | "lagarith" | "mjpeg" | "mjpegb" | "mpeg1video" | "mpeg2video" | "msmpeg4v1" | "msmpeg4v2" | "msmpeg4v3" | "rawvideo" | "rv10" | "rv20" | "rv30" | "rv40" | "smacker" | "snow" | "sp5x" | "svq1" | "svq3" | "theora" | "tscc" | "utvideo" | "uyvy422" | "v210" | "vixl" | "vp6" | "vp6f" | "wmv2" | "wmv3" | "yuyv422" | "zlib" | "zmbv")[];
 type VideoCodec = (typeof VIDEO_CODECS)[number];

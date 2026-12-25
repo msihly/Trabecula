@@ -211,9 +211,16 @@ var updateOtherInstanceBuilds = (instances, name) => __async(null, null, functio
     const buildPath = path2.resolve(folder, INSTANCE_BUILD_FILE);
     if (otherName !== name && fs2.existsSync(buildPath)) {
       try {
+        const build = JSON.parse(
+          yield fs2.promises.readFile(buildPath, "utf-8")
+        );
         yield fs2.promises.writeFile(
           buildPath,
-          JSON.stringify({ instances, name: otherName }, null, 2)
+          JSON.stringify(
+            { folder: build.folder, instances, name: otherName },
+            null,
+            2
+          )
         );
       } catch (error) {
         console.error(`${buildPath} couldn't take the instance list: ${error.message}`);
@@ -559,4 +566,4 @@ export {
   fileLog,
   makePerfLog
 };
-//# sourceMappingURL=chunk-QH63AEF5.mjs.map
+//# sourceMappingURL=chunk-IHTR5Q46.mjs.map

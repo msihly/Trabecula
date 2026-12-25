@@ -723,9 +723,16 @@ var updateOtherInstanceBuilds = (instances, name) => __async(null, null, functio
     const buildPath = import_path2.default.resolve(folder, INSTANCE_BUILD_FILE);
     if (otherName !== name && import_fs2.default.existsSync(buildPath)) {
       try {
+        const build = JSON.parse(
+          yield import_fs2.default.promises.readFile(buildPath, "utf-8")
+        );
         yield import_fs2.default.promises.writeFile(
           buildPath,
-          JSON.stringify({ instances, name: otherName }, null, 2)
+          JSON.stringify(
+            { folder: build.folder, instances, name: otherName },
+            null,
+            2
+          )
         );
       } catch (error) {
         console.error(`${buildPath} couldn't take the instance list: ${error.message}`);

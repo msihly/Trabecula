@@ -152,9 +152,17 @@ const updateOtherInstanceBuilds = async (instances: InstanceMap, name: string) =
 
     if (otherName !== name && fs.existsSync(buildPath)) {
       try {
+        const build: Partial<InstanceBuild> = JSON.parse(
+          await fs.promises.readFile(buildPath, "utf-8"),
+        );
+
         await fs.promises.writeFile(
           buildPath,
-          JSON.stringify({ instances, name: otherName } satisfies InstanceBuild, null, 2),
+          JSON.stringify(
+            { folder: build.folder, instances, name: otherName } satisfies InstanceBuild,
+            null,
+            2,
+          ),
         );
       } catch (error) {
         console.error(`${buildPath} couldn't take the instance list: ${error.message}`);
